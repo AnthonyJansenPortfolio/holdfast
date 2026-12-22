@@ -9,7 +9,7 @@ async function play(name,upright,saved){
   p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"spd":3}'));
   await p.goto(url);await p.addStyleTag({content:'#app{--sl:45px!important;--sr:45px!important;--sb:21px!important}'});await w(500);
   if(saved){await p.evaluate(()=>{HF.newGame(4);HF.G.t=777;localStorage.setItem('holdfast.save.v1',JSON.stringify(HF.G))});await p.tap('[data-m=help]');await w(100);if(out)await p.screenshot({path:path.join(out,name+'-help.png')});await p.tap('[data-m=tour]')}
-  else await p.tap('[data-m=new]');
+  else{await p.tap('[data-m=new]');await p.tap('[data-m=start]')}
   const T=([x,y])=>upright?[402-y,x]:[x,y],seen=[],bad=[];let last='',n=0,wandered=0;
   for(const t0=Date.now();Date.now()-t0<75000;){
     await w(380);
@@ -36,7 +36,7 @@ async function play(name,upright,saved){
   ok(`${name}: the tour ends and is remembered`,!e.tour&&e.opt===1);
   if(saved)ok(`${name}: the saved game comes back untouched`,e.t>=777&&e.t<790&&e.save.diff===4&&!e.save.tour);
   else ok(`${name}: the same game goes on, camp beaten and farm built (${Math.round(e.t)} game seconds)`,e.camps>0&&e.bl===9&&!e.save.tour);
-  if(!upright&&!saved){await w(1500);await p.reload();await w(400);await p.tap('[data-m=new]');await p.tap('[data-m=new]');await w(400);ok('the next new game starts without a tour',await p.evaluate(()=>!HF.G.tour&&document.getElementById('tour').hidden))}
+  if(!upright&&!saved){await w(1500);await p.reload();await w(400);await p.tap('[data-m=new]');await p.tap('[data-m=start]');await w(400);ok('the next new game starts without a tour',await p.evaluate(()=>!HF.G.tour&&document.getElementById('tour').hidden))}
   if(out)await p.screenshot({path:path.join(out,name+'-end.png')});
   ok(`${name}: no page errors`,!errs.length);if(errs.length)console.log(errs.slice(0,4));await cx.close();
 }

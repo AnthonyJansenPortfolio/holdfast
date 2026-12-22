@@ -13,6 +13,7 @@ Same setup as Spire: everything is in `index.html`, no build step.
 - **Test:** `node tools/smoke.js [screenshot folder]`
 - **Armies and the All card:** `node tools/orders.js [screenshot folder]`
 - **Tour:** `node tools/tour.js [screenshot folder]` plays the whole tour by following its own hand
+- **Menus fit the screen:** `node tools/menus.js [screenshot folder]`
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,

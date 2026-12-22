@@ -2,6 +2,10 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.8.1
+
+- **The main menu fits the screen.** Choosing a difficulty now has its own page after you press New game.
+
 ## 0.8.0
 
 - **A real tour.** Cleopatra and Leonidas walk you through your first minutes on the map itself: gather, build, train, drag an army into a fight, and see what the island holds. Each step waits until you have done it, and you can skip a step or leave at any time. Rivals wait while you learn.
