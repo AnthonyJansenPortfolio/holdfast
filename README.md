@@ -59,3 +59,8 @@ Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game
 Scripted players, 8 matches each on island 1, one action every 15 (relaxed) or 10 (attentive) game seconds:
 Easy relaxed 8/8 wins, Normal relaxed 7/8, Normal attentive 8/8, Hard relaxed 1/8, Hard attentive 7/8.
 Small samples: read them as a rough guide. Nearly every win comes from the Crown soon after it opens.
+
+## Music
+
+`playBar` writes one bar at a time for a mood (town, map or war) and `music` keeps it playing.
+`node tools/music.js [folder]` checks loudness and the switches, and saves WAV samples to the folder.

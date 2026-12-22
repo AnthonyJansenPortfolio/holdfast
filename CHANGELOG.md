@@ -2,6 +2,11 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.5.0
+
+- **Music.** A calm lute and flute tune in the city, a slower one on the map, and drums when you fight or your city is under threat. It is made up as it plays, so it doesn't loop.
+- Music and sounds have separate switches in the pause menu.
+
 ## 0.4.0
 
 Your kingdom grows up. Your current game carries over.
