@@ -10,17 +10,20 @@ await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(900);awa
 await p.tap('[data-m=new]');await w(500);await shot('2map');
 const n=await p.evaluate(()=>{const l=HF.G.lords[0],n=HF.G.nodes.filter(n=>n.r==='w').sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];return{x:n.x,y:n.y,id:n.id,cx:l.x,cy:l.y}});
 await drag(await scr(n.cx,n.cy),await scr(n.x,n.y));await w(200);await shot('3drag');await p.mouse.up();await w(200);
-ok('drag from city opens the march panel',await p.isVisible('[data-a=march]'));await shot('4send');
+ok('drag from city opens the march panel',await p.isVisible('[data-a=march]'));await shot('4send');await w(250);
 await p.tap('[data-a=march]');await w(300);ok('army is out',await p.evaluate(()=>HF.G.armies.some(a=>a.o===0)));
 const h=await p.locator('[data-h=bram]').boundingBox(),camp=await p.evaluate(()=>{const l=HF.G.lords[0],s=HF.G.sites.filter(s=>s.k==='camp').sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];return[s.x,s.y]});
 await p.evaluate(([x,y])=>{HF.cam.x=x;HF.cam.y=y},camp);await w(100);
-await drag([h.x+30,h.y+30],await scr(...camp));await p.mouse.up();await w(200);ok('dragging a hero card opens the march panel',await p.isVisible('[data-a=march]'));await p.tap('[data-a=march]');
+await drag([h.x+30,h.y+30],await scr(...camp));await p.mouse.up();await w(200);ok('dragging a hero card opens the march panel',await p.isVisible('[data-a=march]'));await w(250);await p.tap('[data-a=march]');
 await w(9000);await shot('5fight');
 const a=await p.evaluate(()=>{const a=HF.G.armies.find(a=>a.o===0);if(!a)return null;HF.cam.x=a.x;HF.cam.y=a.y;return a.id});
 if(a){await w(60);const q=await p.evaluate(i=>{const a=HF.G.armies.find(x=>x.id===i);return[a.x,a.y]},a),s=await scr(...q);await drag([s[0],s[1]-8],[s[0]+150,s[1]-60]);await p.mouse.up();await w(100);ok('army can be redirected',await p.evaluate(i=>{const a=HF.G.armies.find(x=>x.id===i);return !!a&&(a.tg.k!=='node'||a.st==='go')},a))}
+await p.tap('[data-r=s]');await w(450);await shot('5b_fetch');ok('tapping a resource suggests a trip or says why not',await p.isVisible('[data-a=march]')||await p.evaluate(()=>document.querySelector('#toast').children.length>0));if(await p.isVisible('[data-a=close]'))await p.tap('[data-a=close]');
+const adv=await p.evaluate(()=>{const l=HF.G.lords[0],keep={...l.tr},out=l.heroes.map(h=>h.out);l.heroes.forEach(h=>h.out=0);l.tr={i:200,a:200,c:200};const s=HF.G.sites.find(s=>s.k==='camp'&&!s.back),was=s.u,r={};for(const t of ['i','a','c']){s.u={i:0,a:0,c:0};s.u[t]=40;const b=HF.best({k:'site',id:s.id},'tam');r[t]=Object.entries(b.u).sort((x,y)=>y[1]-x[1])[0][0]}s.u=was;l.tr=keep;l.heroes.forEach((h,i)=>h.out=out[i]);return r});
+ok('best army counters the enemy',adv.i==='a'&&adv.a==='c'&&adv.c==='i');
 await p.tap('#bView');await w(500);await shot('6town');
 await p.evaluate(()=>{const l=HF.G.lords[0];for(const r in l.res)l.res[r]=900});
-await p.tap('#cv',{position:{x:Math.round(437+24-150*1),y:Math.round(56+173+6+50)}});await w(450);await shot('7barracks');ok('opening tap does not press Upgrade',await p.evaluate(()=>!HF.G.lords[0].bq));ok('building panel opens',await p.isVisible('[data-a=build]'));
+const tp=await p.evaluate(()=>[HF.town.x+HF.SPOT.barracks[0]*HF.town.s,HF.town.y+(HF.SPOT.barracks[1]-18)*HF.town.s]);await p.tap('#cv',{position:{x:tp[0],y:tp[1]}});await w(450);await shot('7barracks');ok('opening tap does not press Upgrade',await p.evaluate(()=>!HF.G.lords[0].bq));ok('building panel opens',await p.isVisible('[data-a=build]'));
 if(await p.isVisible('[data-a=build]')){await p.tap('[data-a=build]');await w(300);ok('building starts',await p.evaluate(()=>!!HF.G.lords[0].bq))}
 if(await p.isVisible('[data-a=train]')){await p.locator('[data-a=train]').nth(1).tap();ok('training starts',await p.evaluate(()=>!!HF.G.lords[0].tq))}
 await p.evaluate(()=>{HF.G.auto=true;for(let i=0;i<15000;i++)HF.step(.1);HF.G.auto=false});await p.tap('[data-a=close]').catch(()=>{});await w(400);await shot('8latetown');
@@ -31,7 +34,7 @@ const box=await p.evaluate(()=>[document.querySelector('#app').clientWidth,docum
 const T=([x,y])=>[402-y,x],sc2=(x,y)=>p.evaluate(([x,y])=>{const c=HF.cam;return[(x-c.x)*c.z+437,(y-c.y)*c.z+201]},[x,y]);
 await p.evaluate(()=>{const G=HF.G,l=G.lords[0];G.armies=G.armies.filter(a=>a.o);for(const h of l.heroes)h.out=0;for(const k in l.tr)l.tr[k]=40;for(const n of G.nodes){n.back=0;n.amt=400}HF.cam.x=l.x+130;HF.cam.y=l.y-120;HF.cam.z=.8});await w(100);
 await drag(T(await sc2(n.cx,n.cy)),T(await sc2(n.x,n.y)));await w(150);await shot('11upright');await p.mouse.up();await w(500);ok('drag works held upright',await p.isVisible('[data-a=march]'));
-const sl=await p.locator('#r_i').boundingBox(),v0=await p.inputValue('#r_i');await drag([sl.x+sl.width/2,sl.y+sl.height*.5],[sl.x+sl.width/2,sl.y+6]);await p.mouse.up();ok('slider works held upright',await p.inputValue('#r_i')!==v0);
+await p.tap('[data-a=edit]');await w(100);const sl=await p.locator('#r_i').boundingBox(),v0=await p.inputValue('#r_i');await drag([sl.x+sl.width/2,sl.y+sl.height*.5],[sl.x+sl.width/2,sl.y+6]);await p.mouse.up();ok('slider works held upright',await p.inputValue('#r_i')!==v0);
 await p.tap('[data-a=march]');await w(200);ok('march works held upright',await p.evaluate(()=>HF.G.armies.some(a=>a.o===0)));
 await p.setViewportSize({width:874,height:402});await w(200);await p.tap('#bPause');await w(200);ok('pause opens',await p.isVisible('[data-m=resume]'));
 await p.reload();await w(500);await p.tap('[data-m=cont]');await w(400);ok('save is restored',await p.evaluate(()=>HF.G.t>1400));

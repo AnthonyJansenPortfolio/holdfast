@@ -21,7 +21,12 @@ Script order: game data (costs, heroes, personalities, difficulty), state, rules
 fighting, simulation, rival lords (`think`, `pickWar`), sound, art, map, town,
 input, panels, menus, save, loop.
 
+The send panel is advice first: `best(tg, hero)` picks hero and troops, `predict` plays the
+fight forward without skills. Keep `predict` in step with `strike` and `hurt`.
+
 Design rules from the owner:
+- The city view must not feel cramped: no hero cards there.
+- Tapping a target suggests the ideal hero and troops.
 - Horizontal only. iOS ignores the manifest's orientation, so when the phone is
   upright `#app` is turned 90 degrees in CSS and `XY()` turns touches to match.
   Use `XY(e)` for any new pointer code, and the `--sl/--sr/--st/--sb` safe areas.
