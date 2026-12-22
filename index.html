@@ -49,6 +49,7 @@ svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}
 #heroes{display:flex;gap:6px;flex:1;pointer-events:none}
 .hc{pointer-events:auto;width:62px;height:81px;padding:3px 2px;display:grid;justify-items:center;align-content:start;background:rgba(20,48,44,.92);touch-action:none;line-height:1.1;font-size:13px}
 .hc svg:first-child{width:42px;height:42px;display:block}.hc span{white-space:nowrap;font-size:13px;line-height:15px}.hc.out{border-color:var(--acc)}.hc.lock{opacity:.6}
+.hc.all svg:first-child{padding:8px}.hc.all.on{background:var(--acc);color:#2b2100}.pick .busy{color:var(--acc)}
 .hc.war{border-color:var(--bad);background:#7d2219}
 #right{display:grid;gap:6px;justify-items:end}
 #app.idle>:is(#top,#side,#goal,#bot,#crownbar){display:none}
@@ -111,7 +112,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.6.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.7.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -337,7 +338,7 @@ function send(l,hk,u,tg){
   const a={id:id(),o:l.id,h:hk,x:l.x,y:l.y+34,u,n0:sum(u),lost:{i:0,a:0,c:0},load:{f:0,w:0,s:0},st:'go',tg,rage:0,sh:0,hit:0,ht:-99,face:1,ph:R()*9};
   h.out=a.id;G.armies.push(a);warn(a);return a;
 }
-function order(a,tg){if(a.st==='flee')return;a.tg=tg;a.st=tg.k==='city'&&tg.id===a.o?'home':'go';warn(a)}
+function order(a,tg){if(a.st==='flee')return;a.pc=1;a.tg=tg;a.st=tg.k==='city'&&tg.id===a.o?'home':'go';warn(a)}
 function warn(a){ // tell the player when a rival marches on something of theirs
   if(!a.o)return;const e=find(a.tg),n=LORDS[a.o].n;if(!e)return;
   if(a.tg.k==='city'&&a.tg.id===0)toast(`${n} is marching on your city!`,a,1);
@@ -433,7 +434,7 @@ function end(win,why){if(G.over||(win&&G.free))return;G.over={win,why};sfx(win?'
 // ---------- Simulation ----------
 function move(a,x,y,r,dt){
   const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<=r)return true;
-  const v=pace(heroOf(a))*(a.st==='flee'?1.4:1)*dt,q=Math.min(1,v/d);
+  const v=pace(heroOf(a))*(a.st==='flee'?1.4:a.st==='go'?a.pc||1:1)*dt,q=Math.min(1,v/d);
   a.x+=dx*q;a.y+=dy*q;if(Math.abs(dx)>2)a.face=dx<0?-1:1;a.mv=G.t;return false;
 }
 function dock(a,l){
@@ -623,18 +624,29 @@ function foeAt(tg){
   return e.o?[e,'army',0]:null;
 }
 const freeHeroes=()=>me().heroes.filter(h=>!h.out&&heroOpen(me(),h));
+// Heroes in the field can be sent somewhere new as well, unless they are fleeing or already on this job.
+const outOf=h=>h.out?byId(G.armies,h.out):null;
+const onIt=(a,tg)=>a.tg.k===tg.k&&a.tg.id===tg.id&&a.st!=='home';
+const canGo=(h,tg)=>{const a=outOf(h);return heroOpen(me(),h)&&(!h.out||!!a&&a.st!=='flee'&&sum(a.u)>=1&&!onIt(a,tg))};
+const usable=tg=>me().heroes.filter(h=>canGo(h,tg));
+const inFight=a=>{const e=find(a.tg);return G.t-a.ht<2||!!e&&e.hit===a.id&&G.t-e.ht<2};
+// Worth suggesting without being asked: at home, marching, returning or waiting in the open. Not gathering, guarding or fighting.
+const spare=h=>{const a=outOf(h);return!a||!inFight(a)&&(a.st==='go'||a.st==='home'||a.st==='hold'&&a.tg.k==='pt')};
+const reachT=(h,tg,e)=>Math.max(0,dist(outOf(h)||me(),e)-REACH[tg.k])/pace(h);
 // The best hero and troops for a target. Gathering takes just enough to carry it all; fights try every mix in steps of 10%.
-function best(tg,only){
-  const l=me(),e=find(tg),foe=foeAt(tg),have={i:Math.floor(l.tr.i),a:Math.floor(l.tr.a),c:Math.floor(l.tr.c)},all=sum(have);let top=null,ts=-1;
-  if(!e||all<1)return null;
-  for(const h of freeHeroes()){
-    if(only&&h.k!==only)continue;
-    const cap=Math.min(armyCap(l,h),foe||tg.k!=='node'?all:Math.max(Math.min(all,12),Math.floor(all*.6)));let u,score; // gathering leaves troops at home for other heroes and defense
-    if(!foe){
-      const one=carry({o:0,h:h.k,u:{i:1,a:0,c:0}});let n=tg.k==='node'?Math.min(cap,Math.ceil(e.amt/one)):cap;const load=Math.min(e.amt||0,n*one);
+// An army in the field goes as it is. Home troops come from l.tr. only: this hero, whatever they are doing. skip: not these.
+function best(tg,only,skip=[]){
+  const l=me(),e=find(tg),foe=foeAt(tg),have={i:Math.floor(l.tr.i),a:Math.floor(l.tr.a),c:Math.floor(l.tr.c)},all=sum(have);let top=null,ts=-1e9;
+  if(!e)return null;
+  for(const h of usable(tg)){
+    if(only?h.k!==only:skip.includes(h.k)||!spare(h))continue;
+    const f=outOf(h);let u,score;if(!f&&all<1)continue;
+    const cap=Math.min(armyCap(l,h),foe||tg.k!=='node'?all:Math.max(Math.min(all,12),Math.floor(all*.6))); // gathering leaves troops at home for other heroes and defense
+    if(f)u={i:Math.floor(f.u.i),a:Math.floor(f.u.a),c:Math.floor(f.u.c)};
+    else if(!foe){
+      const one=carry({o:0,h:h.k,u:{i:1,a:0,c:0}});let n=tg.k==='node'?Math.min(cap,Math.ceil(e.amt/one)):cap;
       u={i:0,a:0,c:0};const left={...have},k=n/all;for(const t of TK){u[t]=Math.min(left[t],Math.floor(have[t]*k));n-=u[t]}
       for(const t of [...TK].sort((a,b)=>have[b]-u[b]-have[a]+u[a])){const q=Math.min(n,have[t]-u[t]);u[t]+=q;n-=q}
-      score=tg.k==='node'?load/(2*dist(l,e)/pace(h)+load/gRate(l,h,sum(u))):sum(u);
     }else{
       const v=units(foe[0],foe[1]);let bs=-1;
       for(let i=0;i<=10;i++)for(let a=0;a<=10-i;a++){
@@ -643,23 +655,44 @@ function best(tg,only){
         while(sum(w)>cap){const t=TK.find(t=>w[t]>0);w[t]--}
         const m={o:0,h:h.k,u:w},x=eff(m,'army',w,v)/Math.max(.1,eff(foe[0],foe[1],v,w))*sum(w);if(x>bs){bs=x;u=w}
       }
-      const p=predict({o:0,h:h.k,u},...foe);score=p.win?10+p.left/sum(u):1-p.foe;
     }
+    const n=sum(u),far=reachT(h,tg,e);if(n<1)continue;
+    if(foe){const p=predict({o:0,h:h.k,u},...foe);score=p.win?10+p.left/n:1-p.foe}
+    else if(tg.k==='node'){const load=Math.min(e.amt,roomIn(h,u));score=load/(far+dist(l,e)/pace(h)+load/gRate(l,h,n)+1)}
+    else score=n/100;
+    // Prefer whoever is close, and don't pull an army off a job or away with a load for a small gain.
+    if(foe||tg.k!=='node')score-=Math.min(.4,far/300)+(f?(f.st==='go'?.15:0)+.2*loadOf(f)/Math.max(1,carry(f)):0);
+    else if(f&&f.st==='go')score*=.6;
     if(score>ts){ts=score;top={h:h.k,u}}
   }
   return top;
 }
+const roomIn=(h,u)=>{const f=outOf(h);return Math.max(0,carry({o:0,h:h.k,u})-(f?loadOf(f):0))};
+// Troops for several heroes at once: armies in the field as they are, then each hero at home takes the best of what is left.
+function assign(tg,keys){
+  const l=me(),tr=l.tr,out=[];l.tr={...tr};
+  for(const h of usable(tg).filter(h=>keys.includes(h.k)).sort((a,b)=>!a.out-!b.out||(a.k==='tam')-(b.k==='tam')||b.lv-a.lv)){
+    const x=best(tg,h.k);if(!x)continue;out.push(x);if(!h.out)for(const t of TK)l.tr[t]-=x.u[t]}
+  l.tr=tr;return out;
+}
+// What to suggest: one hero if that is enough, otherwise as many as it takes to win.
+function suggest(tg){
+  const one=best(tg),foe=foeAt(tg);if(!one)return[];
+  if(foe&&!predict(whole([one]),...foe).win){const keys=[one.h];
+    for(let n=0;n<3;n++){const b=best(tg,null,keys);if(!b)break;keys.push(b.h);const all=assign(tg,keys);if(all.length&&predict(whole(all),...foe).win)return all}}
+  return[one];
+}
 function nearestNode(r){const l=me();return G.nodes.filter(n=>n.r===r&&!n.back&&n.amt>60&&!G.armies.some(a=>a.tg&&a.tg.k==='node'&&a.tg.id===n.id&&a.st!=='home'&&a.st!=='flee')).sort((a,b)=>dist(a,l)-dist(b,l))[0]}
 function fetchRes(r){
   const n=nearestNode(r);if(!n)return toast(`No free ${RES[r].n.toLowerCase()} on the map right now`);
-  if(!freeHeroes().length)return toast('All your heroes are out');
+  if(!usable({k:'node',id:n.id}).length)return toast('None of your heroes can go right now');
   setView('map');cam.x=n.x+150/cam.z;cam.y=n.y;openSend({k:'node',id:n.id});
 }
 function eta(a){ // seconds until this army finishes what it is doing
   const h=heroOf(a),l=me(),e=find(a.tg);
   if(a.st==='home'||a.st==='flee')return dist(a,l)/pace(h)/(a.st==='flee'?1.4:1);
   if(a.st==='gather'&&e)return Math.min(carry(a)-loadOf(a),e.amt)/gRate(l,h,sum(a.u));
-  if(a.st==='go'&&e)return Math.max(0,dist(a,e)-REACH[a.tg.k])/pace(h);
+  if(a.st==='go'&&e)return Math.max(0,dist(a,e)-REACH[a.tg.k])/pace(h)/(a.pc||1);
   return 0;
 }
 
@@ -859,7 +892,7 @@ function drawMap(dt){
   if(!paused)for(const e of [...G.armies,...G.sites,...G.lords])if(G.t-e.ht<.2&&see(e)&&R()<dt*14){const s=e.b?55:18;fx({k:'hit',x:e.x+(R()-.5)*s*1.5,y:e.y-6+(R()-.5)*s,t:.35});sfx('hit')}
   drawFX(g,dt,z);
   if(drag&&drag.on){const s=drag.from,t=drag.hit?drag.hit.e:drag.w,bad=drag.hit&&hostile(drag.hit);
-    const c=bad?'#ff4a35':'#ffc93c';g.strokeStyle='#14302c';g.lineWidth=9/z;g.lineCap='round';g.beginPath();g.moveTo(s.x,s.y);g.lineTo(t.x,t.y);g.stroke();g.strokeStyle=c;g.lineWidth=5/z;g.stroke();
+    const c=bad?'#ff4a35':'#ffc93c';g.strokeStyle='#14302c';g.lineWidth=9/z;g.lineCap='round';g.beginPath();for(const o of drag.all?[s,...armyOf(me()).filter(a=>a.st!=='flee')]:[s]){g.moveTo(o.x,o.y);g.lineTo(t.x,t.y)}g.stroke();g.strokeStyle=c;g.lineWidth=5/z;g.stroke();
     g.lineWidth=4/z;g.beginPath();g.ellipse(t.x,t.y,drag.hit?46:16/z,drag.hit?26:10/z,0,0,TAU);g.stroke();
     if(drag.hit)tag(g,t.x,t.y+44/Math.min(1,z),nameOf(drag.hit),bad?'#a62c1e':'#14302c',z)}
 }
@@ -947,9 +980,11 @@ cv.addEventListener('pointermove',e=>{e=XY(e);
   if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(Math.hypot(dx,dy)>8)pan.mv=true;if(pan.mv&&view==='map'){cam.x=pan.cx-dx/cam.z;cam.y=pan.cy-dy/cam.z;camFix()}else if(pan.mv){if(sheet)closeSheet();tc.x=pan.cx-dx/tc.z;tc.y=pan.cy-dy/tc.z;tcFix()}}
 });
 function dragMove(e){drag.px=e.clientX;drag.py=e.clientY;if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10){drag.on=true;closeSheet()}if(drag.on)dragAim()}
-function dragAim(){drag.w=toW(drag.px,drag.py);const h=hitAt(drag.w,drag.army);drag.hit=h&&!(h.k==='army'&&h.e.o===0)&&!(h.k==='city'&&h.e.id===0&&!drag.army)?h:null}
+function dragAim(){drag.w=toW(drag.px,drag.py);const h=hitAt(drag.w,drag.army);drag.hit=h&&!(h.k==='army'&&h.e.o===0)&&!(h.k==='city'&&h.e.id===0&&!drag.army&&!drag.all)?h:null}
+const allTo=h=>h.k==='city'&&h.e.id===0?recallAll():openSend(tgOf(h),'all');
 function dragDrop(){
   const d=drag;drag=null;if(!d.on)return false;
+  if(d.all){allOn=false;if(d.hit)allTo(d.hit);else{const as=armyOf(me()).filter(a=>a.st!=='flee');as.forEach((a,i)=>order(a,{k:'pt',x:clamp(d.w.x+(as.length>1?Math.cos(i*TAU/as.length)*34:0),20,W-20),y:clamp(d.w.y+(as.length>1?Math.sin(i*TAU/as.length)*24:0),20,W-20)}));if(as.length)sfx('march');else toast('Drop on a resource, camp, village or rival')}return true}
   if(d.army){
     if(!G.armies.includes(d.army)||d.army.st==='flee')return true;
     order(d.army,d.hit?tgOf(d.hit):{k:'pt',x:clamp(d.w.x,20,W-20),y:clamp(d.w.y,20,W-20)});sfx('march');
@@ -968,7 +1003,8 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(view!=='map'){tc.z*=Math.exp(-e.deltaY*.0015);return tcFix()}const q=XY(e),w=toW(q.clientX,q.clientY);cam.z*=Math.exp(-e.deltaY*.0015);camFix();const n=toW(q.clientX,q.clientY);cam.x+=w.x-n.x;cam.y+=w.y-n.y},{passive:true});
 function tapAt(x,y){
   if(view==='town')return tapTown((x-town.x)/town.s,(y-town.y)/town.s);
-  const h=hitAt(toW(x,y));if(!h)return closeSheet();sfx('tap');
+  const h=hitAt(toW(x,y)),all=allOn;allOn=false;if(!h)return closeSheet();sfx('tap');
+  if(all&&!(h.k==='army'&&h.e.o===0))return allTo(h);
   if(h.k==='city'&&h.e.id===0)return setView('town');
   if(h.k==='army'&&h.e.o===0)return openSheet('h',h.e.h);
   openSend(tgOf(h));
@@ -984,12 +1020,14 @@ function tapTown(wx,wy){
 }
 // Hero cards can be dragged straight onto the map.
 $('heroes').addEventListener('pointerdown',e=>{const q=XY(e);
-  const b=e.target.closest('.hc');if(!b||!playing)return;const h=me().heroes.find(x=>x.k===b.dataset.h);if(!heroOpen(me(),h))return void toast(`${HR[h.k].n} joins at Keep level ${HR[h.k].at}`);
+  const b=e.target.closest('.hc');if(!b||!playing)return;
+  if(b.dataset.h==='all'){try{b.setPointerCapture(e.pointerId)}catch(x){}drag={from:me(),army:null,all:true,hero:null,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a:null,k:'all'};return}
+  const h=me().heroes.find(x=>x.k===b.dataset.h);if(!heroOpen(me(),h))return void toast(`${HR[h.k].n} joins at Keep level ${HR[h.k].at}`);
   const a=h.out?byId(G.armies,h.out):null;try{b.setPointerCapture(e.pointerId)}catch(x){}
   drag={from:a||me(),army:a,hero:h.k,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a,k:h.k};
 });
 addEventListener('pointermove',e=>{if(!held||e.pointerId!==held.id||!drag)return;const was=drag.on;dragMove(XY(e));if(drag.on&&!was&&view!=='map')setView('map',true)});
-addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(a){setView('map');cam.x=a.x+150/cam.z;cam.y=a.y}openSheet('h',k)});
+addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(k==='all'){allOn=!allOn;closeSheet();hud();if(allOn)toast('Now tap a target for everyone, or your city to call them home');return}allOn=false;if(a){setView('map');cam.x=a.x+150/cam.z;cam.y=a.y}openSheet('h',k)});
 addEventListener('pointercancel',e=>{if(held&&e.pointerId===held.id){held=null;drag=null}});
 $('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;cam.x=fx*(W+200)-100;cam.y=(.5+(fy-.5)*80/92)*(W+200)-100;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
 
@@ -1074,53 +1112,69 @@ function about(tg,e){
   if(tg.k==='city')return`${LORDS[e.id].n} the ${PERS[e.id].t}. Keep ${e.b.keep}, ${Math.floor(sum(units(e,'city')))} defenders, walls ${Math.ceil(e.wall/wallMax(e.b.walls)*100)}%`;
   return`${Math.floor(e.u.i)} infantry, ${Math.floor(e.u.a)} archers, ${Math.floor(e.u.c)} cavalry`;
 }
-function openSend(tg,hero){draft={tg,h:hero||null,u:{i:0,a:0,c:0},own:false,edit:false};openedAt=performance.now();sheet={k:'s'};sheetHtml='';advise(hero)}
-const homeN=()=>TK.reduce((n,t)=>n+Math.floor(me().tr[t]),0);
-function advise(hero){
-  const b=best(draft.tg,hero);if(b){draft.h=b.h;draft.u=b.u}draft.own=false;draft.all=null;
-  if(foeAt(draft.tg)&&freeHeroes().length>1){ // everyone at once: each hero in turn takes the best of what is left
-    const l=me(),tr={...l.tr},out=[];for(const h of freeHeroes().sort((a,b)=>(a.k==='tam')-(b.k==='tam')||b.lv-a.lv)){const x=best(draft.tg,h.k);if(!x||sum(x.u)<5)continue;out.push(x);for(const t of TK)l.tr[t]-=x.u[t]}
-    l.tr=tr;if(out.length>1)draft.all=out;
-  }
-  sheetHtml='';if(b)drawSend();
+function openSend(tg,hero){draft={tg,picks:[],own:false,edit:false};openedAt=performance.now();sheet={k:'s'};sheetHtml='';advise(hero)}
+// Sorts out who goes: 'all', one hero, a list of heroes, or nobody named for the best pick.
+const group=tg=>tg.k!=='node'||!!foeAt(tg); // only one army fits at a resource
+function advise(who){
+  const d=draft;if(!find(d.tg))return closeSheet();
+  const keys=who==='all'?usable(d.tg).map(h=>h.k):who?[].concat(who):null;
+  d.picks=keys&&(who!=='all'||group(d.tg))?assign(d.tg,keys):suggest(d.tg);d.best=!keys;d.all=who==='all';d.own=false;d.edit=false;
+  if(who==='all'&&!group(d.tg))toast('Only one army can gather at a spot');
+  sheetHtml='';drawSend();
 }
-function setSize(f){const l=me(),h=l.heroes.find(x=>x.k===draft.h);draft.u=fill(l,Math.max(1,armyCap(l,h)*f));draft.own=true;drawSend()}
+function setSize(f){const l=me(),p=draft.picks[0];p.u=fill(l,Math.max(1,armyCap(l,l.heroes.find(x=>x.k===p.h))*f));draft.own=true;drawSend()}
+// Keeps the picks true while the panel is open: armies fight, come home or run while you decide.
+function freshen(d){
+  const l=me(),tr={i:Math.floor(l.tr.i),a:Math.floor(l.tr.a),c:Math.floor(l.tr.c)};
+  d.picks=d.picks.filter(p=>{const h=l.heroes.find(x=>x.k===p.h);if(!canGo(h,d.tg))return false;const a=outOf(h);
+    for(const t of TK){if(a)p.u[t]=Math.floor(a.u[t]);else{p.u[t]=Math.min(p.u[t],tr[t]);tr[t]-=p.u[t]}}
+    return sum(p.u)>=1||d.own});
+}
+const homeN=()=>TK.reduce((n,t)=>n+Math.floor(me().tr[t]),0);
 // Your armies already on their way to a target, or fighting there.
 const joining=tg=>G.armies.filter(a=>!a.o&&a.tg&&a.tg.k===tg.k&&a.tg.id===tg.id&&(a.st==='go'||a.st==='gather')).reduce((n,a)=>n+sum(a.u),0);
 function drawSend(){
   const l=me(),d=draft,e=find(d.tg);if(!e)return closeSheet();
-  const free=freeHeroes(),shut=d.tg.k==='site'&&sealed(e),home=homeN(),taken=d.tg.k==='node'&&G.armies.some(a=>!a.o&&a.st==='gather'&&a.tg.id===e.id),ready=!shut&&!taken&&free.length&&home>=1;
+  freshen(d);const can=usable(d.tg).filter(x=>x.out||homeN()>=1||d.picks.some(p=>p.h===x.k)),shut=d.tg.k==='site'&&sealed(e),taken=d.tg.k==='node'&&G.armies.some(a=>!a.o&&a.st==='gather'&&a.tg.id===e.id);
   let h=head(nameOf({k:d.tg.k,e}),about(d.tg,e)+'.');
-  if(!ready)h+=shut||taken?'':`<div class="out">${free.length?'No troops at home. Train some at the Barracks.':'All your heroes are out. One has to come home first.'}</div>`;
+  if(shut||taken);
+  else if(!can.length)h+=`<div class="out">${homeN()<1&&freeHeroes().length?'No troops at home. Train some at the Barracks.':joining(d.tg)?'Everyone who can go is already on the way.':'None of your heroes can go right now.'}</div>`;
   else{
-    if(!free.some(x=>x.k===d.h)||!sum(d.u)&&!d.own){const b=best(d.tg);if(b){d.h=b.h;d.u=b.u}else{d.h=free[0].k}}
-    for(const t of TK)d.u[t]=Math.min(d.u[t],Math.floor(l.tr[t]));
-    const out=`<div class="out">${outcome(e)}</div>`;
-    if(d.edit)h+=out+TK.map(t=>`<label class="r"><span class="k">${ico(t)} ${TR[t].n}</span><input type="range" id="r_${t}" data-t="${t}" min="0" max="${Math.floor(l.tr[t])}"><span class="n">${d.u[t]}</span></label>`).join('');
-    else h+=`<div class="pick">${free.map(x=>`<button class="hc ${x.k===d.h?'on':''}" data-a="hero" data-v="${x.k}">${face(x.k)}<span>${HR[x.k].n}</span><span>Lv ${x.lv}</span></button>`).join('')}</div><div class="mix">${TK.map(t=>`<div class="${d.u[t]?'':'z'}" aria-label="${TR[t].n}">${ico(t)} <span>${d.u[t]}</span></div>`).join('')}</div>`+out;
-    let all='';
-    if(d.all&&!d.edit&&d.all.every(x=>free.some(f=>f.k===x.h))){const w=predict(whole(d.all),...foeAt(d.tg)||[]),n=d.all.reduce((n,x)=>n+sum(x.u),0);h=h.replace(/ (Send more heroes together|Train more troops first)\.| [\dhmins ]+ away\.(?=<\/div>$)/g,'').replace(/<\/div>$/,` All ${d.all.length} heroes: <b class="odds ${w.win?'w':'l'}">${w.win?'you should win':'you would still lose'}</b>.</div>`);all=`<button data-a="all">Send all ${d.all.length}</button>`}
-    h+=d.edit?`<div class="two five"><button data-a="size" data-v=".5">Half</button><button data-a="size" data-v="1">Full</button><button data-a="best">Best</button><button data-a="edit">Done</button><button class="go" data-a="march">March</button></div>`:`<div class="two"><button data-a="edit">Adjust</button>${all}<button class="go" data-a="march">March</button></div>`;
+    const ps=d.picks,p0=ps.length===1?ps[0]:null,home1=p0&&!l.heroes.find(x=>x.k===p0.h).out;if(!home1)d.edit=false;
+    const u=ps.length?whole(ps).u:{i:0,a:0,c:0},out=`<div class="out">${ps.length?outcome(e):'Your heroes are busy. Tap one to send them here instead.'}</div>`;
+    if(d.edit)h+=out+TK.map(t=>`<label class="r"><span class="k">${ico(t)} ${TR[t].n}</span><input type="range" id="r_${t}" data-t="${t}" min="0" max="${Math.floor(l.tr[t])}"><span class="n">${d.picks[0].u[t]}</span></label>`).join('');
+    else h+=`<div class="pick">${can.map(x=>{const a=outOf(x),on=ps.some(p=>p.h===x.k);return`<button class="hc ${on?'on':''}" aria-pressed="${on}" data-a="hero" data-v="${x.k}">${face(x.k)}<span>${HR[x.k].n}</span><span class="${a?'busy':''}">${a?inFight(a)?'Fighting':TXT[a.st]:'Lv '+x.lv}</span></button>`}).join('')}</div><div class="mix">${TK.map(t=>`<div class="${u[t]?'':'z'}" aria-label="${TR[t].n}">${ico(t)} <span>${u[t]}</span></div>`).join('')}</div>`+out;
+    const multi=group(d.tg)&&can.length>1,every=ps.length===can.length||d.all;
+    h+=d.edit?`<div class="two five"><button data-a="size" data-v=".5">Half</button><button data-a="size" data-v="1">Full</button><button data-a="best">Best</button><button data-a="edit">Done</button><button class="go" data-a="march">March</button></div>`:`<div class="two">${home1?'<button data-a="edit">Adjust</button>':''}${multi?every?'<button data-a="auto">Best pick</button>':`<button data-a="all">All ${can.length}</button>`:''}<button class="go" data-a="march" ${ps.length?'':'disabled'}>March</button></div>`;
   }
   if(h!==sheetHtml){const first=!sheetHtml;sheetHtml=h;show($('sheet'),h);$('sheet').hidden=false;if(first)$('sheet').scrollTop=0}
-  if(d.edit)for(const t of TK){const i=$('r_'+t);if(i&&+i.value!==d.u[t])i.value=d.u[t]}
+  if(d.edit)for(const t of TK){const i=$('r_'+t);if(i&&+i.value!==d.picks[0].u[t])i.value=d.picks[0].u[t]}
 }
 // Several armies treated as one, led by the strongest hero.
 function whole(all){const u={i:0,a:0,c:0};for(const x of all)for(const t of TK)u[t]+=x.u[t];return{o:0,h:all[0].h,u}}
 function outcome(e){
-  const l=me(),d=draft,h=l.heroes.find(x=>x.k===d.h),n=sum(d.u),foe=foeAt(d.tg),m={o:0,h:h.k,u:d.u},sec=Math.max(0,dist(l,e)-REACH[d.tg.k])/pace(h);
+  const l=me(),d=draft,ps=d.picks,hs=ps.map(p=>l.heroes.find(x=>x.k===p.h)),h=hs[0],m=whole(ps),n=sum(m.u),foe=foeAt(d.tg),sec=Math.max(...hs.map(h=>reachT(h,d.tg,e))),many=ps.length>1;
   if(!n)return'Pick some troops.';
-  let s=d.own?'':'<b class="odds e">Best pick.</b> ';
+  let s=d.own||!d.best?'':'<b class="odds e">Best pick.</b> ';const go=many?` They arrive together in ${clock(sec)}.`:` ${clock(sec)} away.`;
   if(foe){
-    const more=joining(d.tg),k=1+more/n,p=predict({...m,u:{i:d.u.i*k,a:d.u.a*k,c:d.u.c*k}},...foe),left=p.left/k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall/(K.siege*Math.max(1,p.left)*atkOf(m,'army')))} to break the walls.`:'';
+    const more=joining(d.tg),k=1+more/n,p=predict({...m,u:{i:m.u.i*k,a:m.u.a*k,c:m.u.c*k}},...foe),left=p.left/k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall/(K.siege*Math.max(1,p.left)*atkOf(m,'army')))} to break the walls.`:'';
     if(more)s+=`With your ${fmt(more)} already going: `;
-    s+=p.win?`<b class="odds ${left>n*.5?'w':'e'}">${left>n*.5?'You should win':'A close win'}</b>, losing about ${lost} of ${n}.${wall}`:`<b class="odds l">You will probably lose</b>. About ${Math.round(p.foe*100)}% of them would be left. ${homeN()>n*1.3?'Send more heroes together.':'Train more troops first.'}`;
-    return s+` ${clock(sec)} away.`;
+    s+=p.win?`<b class="odds ${left>n*.5?'w':'e'}">${left>n*.5?'You should win':'A close win'}</b>, losing about ${lost} of ${n}.${wall}`:`<b class="odds l">You will probably lose</b>. About ${Math.round(p.foe*100)}% of them would be left. ${!d.all&&ps.length<usable(d.tg).length?'Add more heroes.':'Train more troops first.'}`;
+    return s+go;
   }
-  if(d.tg.k==='node'){const q=Math.min(e.amt,carry(m));return s+`Brings home <b>${fmt(q)} ${RES[e.r].n.toLowerCase()}</b> in about ${clock(2*sec+q/gRate(l,h,n))}.`}
-  return s+`${n} troops will hold it. ${clock(sec)} away.`;
+  if(d.tg.k==='node'){const q=Math.min(e.amt,roomIn(h,m.u));return q<1?s+`${HR[h.k].n} has no room left to carry more. Let them unload at home first.`:s+`Brings home <b>${fmt(q)} ${RES[e.r].n.toLowerCase()}</b> in about ${clock(sec+dist(l,e)/pace(h)+q/gRate(l,h,n))}.`}
+  return s+`${n} troops will hold it.${go}`;
 }
-$('sheet').addEventListener('input',e=>{const t=e.target.dataset.t;if(!t)return;const l=me(),cap=armyCap(l,l.heroes.find(x=>x.k===draft.h));draft.u[t]=0;draft.u[t]=Math.min(+e.target.value,cap-sum(draft.u));e.target.value=draft.u[t];draft.own=true;drawSend()});
+// Sends every pick. Armies in the field turn around; several armies slow down to match the last one, so they arrive together.
+function marchAll(){
+  const l=me(),d=draft,e=find(d.tg);if(!e)return 0;freshen(d);const go=d.picks.filter(p=>sum(p.u)>=1).map(p=>{const h=l.heroes.find(x=>x.k===p.h);return{p,h,t:reachT(h,d.tg,e)}}),last=Math.max(...go.map(x=>x.t));let n=0;
+  for(const {p,h,t} of go){let a=outOf(h);if(a)order(a,{...d.tg});else a=send(l,h.k,{...p.u},{...d.tg});if(a){n++;if(go.length>1&&last>0)a.pc=clamp(t/last,.05,1)}}
+  return n;
+}
+// Everyone at once: tap or drag the All card, then a target or your own city.
+let allOn=false;
+function recallAll(){const as=armyOf(me()).filter(a=>a.st!=='flee'&&a.st!=='home');for(const a of as)order(a,{k:'city',id:0});if(as.length)sfx('march');toast(as.length?'Everyone is coming home':'Nobody is out to call home')}
+$('sheet').addEventListener('input',e=>{const t=e.target.dataset.t;if(!t)return;const l=me(),p=draft.picks[0];if(!p)return;const cap=armyCap(l,l.heroes.find(x=>x.k===p.h));p.u[t]=0;p.u[t]=Math.min(+e.target.value,cap-sum(p.u));e.target.value=p.u[t];draft.own=true;drawSend()});
 $('sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled||performance.now()-openedAt<350)return;const a=b.dataset.a,v=b.dataset.v,l=me();sfx('tap');
   if(a==='close')closeSheet();
@@ -1140,11 +1194,11 @@ $('sheet').addEventListener('click',e=>{
   if(a==='skup'){const h=l.heroes.find(x=>x.k===v);if(canSk(l,h)){l.mat.gem-=skCost(h);h.sr++;sfx('skill')}drawSheet()}
   if(a==='fetch')fetchRes(v);
   if(a==='edit'){draft.edit=!draft.edit;drawSend()}
-  if(a==='best')advise(draft.h);
-  if(a==='all'&&draft.all){let n=0;for(const x of draft.all)if(send(l,x.h,{...x.u},{...draft.tg}))n++;if(n){sfx('march');closeSheet()}}
-  if(a==='hero')advise(v);
+  if(a==='best'&&draft.picks[0]){advise(draft.picks[0].h);if(draft.picks.length){draft.edit=true;drawSend()}}
+  if(a==='all')advise('all');if(a==='auto')advise();
+  if(a==='hero'){const on=draft.picks.map(p=>p.h),had=on.includes(v);if(!group(draft.tg))advise(v);else if(!had||on.length>1){advise(had?on.filter(k=>k!==v):[...on,v]);if(!had&&!draft.picks.some(p=>p.h===v))toast(`No troops left at home for ${HR[v].n}`)}}
   if(a==='size')setSize(+v);
-  if(a==='march'){if(sum(draft.u)<1)return toast('Pick some troops first');if(send(l,draft.h,{...draft.u},draft.tg)){sfx('march');closeSheet()}}
+  if(a==='march'){if(!draft.picks.some(p=>sum(p.u)>=1))return toast('Pick some troops first');if(marchAll()){sfx('march');closeSheet()}}
 });
 function face(k){const h=HR[k],hat={
    tam:`<path d="M10 33V18Q12 8 22 8t12 10v15h-5V20H15v13z" fill="${h.hair}"/><path d="M12 15q10-4 20 0v3q-10-4-20 0z" fill="#ffc93c"/><circle cx="22" cy="14" r="2.4" fill="#2ba6a0"/><path d="M10 36q12 9 24 0l-2 6H12z" fill="#ffc93c"/>`,
@@ -1171,7 +1225,7 @@ function hud(){
   const l=me(),cap=capOf(l);
   setH('top',['f','w','s'].map(r=>`<button data-r="${r}" aria-label="${RES[r].n}: send a hero for more" class="${l.res[r]>=cap-1?'full':''}">${ico(r)}<b>${fmt(l.res[r])}</b><small>${l.res[r]>=cap-1?'Full':(rate(l,r)<0?'−':'+')+Math.abs(rate(l,r)).toFixed(1)}</small></button>`).join('')+`<button data-r="t" aria-label="Troops">${ico('x')}<b>${fmt(troopsAll(l))}</b><small>of ${troopRoom(l)}</small></button>`);
   const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0,full=l.bl.filter(x=>MAKES[x.k]&&x.c>=FULL).length;
-  if(view==='map')setH('heroes',l.heroes.filter(h=>heroOpen(l,h)).map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join(''));
+  if(view==='map')setH('heroes',l.heroes.filter(h=>heroOpen(l,h)).map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(l.heroes.filter(h=>heroOpen(l,h)).length>1?`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All heroes">${ico('x')}<span>All</span><span>${allOn?'Tap target':'heroes'}</span></button>`:''));
   else{const soon=[...l.q].sort((a,b)=>a.t-b.t)[0];
     setH('heroes',`<div class="st"><button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
   const g=GOALS[G.goal];setH('goal',g?`${g[1]}${g[3]?` <small>+${g[3]} ${RES[g[2]].n.toLowerCase()}</small>`:''}`:'');$('goal').hidden=!g;
@@ -1185,7 +1239,7 @@ function toast(s,e,bad){
   const b=document.createElement('button');b.textContent=s;if(bad)b.className='bad';
   b.onclick=()=>{if(e){setView('map');cam.x=e.x;cam.y=e.y}b.remove()};$('toast').append(b);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>b.remove(),bad?5000:3000);
 }
-function setView(v,keep){view=v;if(!keep)closeSheet();hud()}
+function setView(v,keep){view=v;allOn=false;if(!keep)closeSheet();hud()}
 $('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map'){cam.x=me().x+130;cam.y=me().y-120}};
 $('top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!playing)return;sfx('tap');if(b.dataset.r==='t')toBarracks();else fetchRes(b.dataset.r)});
 $('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v!=='free')return openSheet('b',+v);
@@ -1200,7 +1254,7 @@ $('bSpeed').onclick=()=>{opt.spd=opt.spd%3+1;saveOpt();sfx('tap');hud()};
 $('bPause').onclick=()=>{if(G.over)return;sfx('tap');menu('pause')};
 
 // ---------- Menus ----------
-const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus, and tap full baskets to empty them. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: the 3rd on Brutal and Legend, the 4th on the rest. Troops beyond the first 100 eat food.</p>';
+const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Heroes already marching or returning can be picked too, and the All card sends or recalls everyone at once. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus, and tap full baskets to empty them. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: the 3rd on Brutal and Legend, the 4th on the rest. Troops beyond the first 100 eat food.</p>';
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
@@ -1234,7 +1288,7 @@ $('mbox').addEventListener('click',e=>{
 });
 // Forget every finger, for when the phone never reports one lifting.
 function letGo(){pt.clear();drag=null;pan=null;held=null}
-function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save()}
+function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save()}
 
 // ---------- Save ----------
 const saveOpt=()=>{try{localStorage.setItem(OPT,JSON.stringify(opt))}catch(e){}};
@@ -1319,7 +1373,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,collect,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,collect,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>

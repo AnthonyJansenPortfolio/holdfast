@@ -12,6 +12,7 @@ rules. Target device: iPhone 16 Pro, horizontal only. Working title.
 Same setup as Spire: everything is in `index.html`, no build step.
 
 - **Test:** `node tools/smoke.js [screenshot folder]`
+- **Armies and the All card:** `node tools/orders.js [screenshot folder]`
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
@@ -21,8 +22,10 @@ Script order: game data (costs, heroes, personalities, difficulty), state, rules
 fighting, simulation, rival lords (`think`, `pickWar`), sound, art, map, town,
 input, panels, menus, save, loop.
 
-The send panel is advice first: `best(tg, hero)` picks hero and troops, `predict` plays the
-fight forward without skills. Keep `predict` in step with `strike` and `hurt`.
+The send panel is advice first: `suggest(tg)` picks who goes, `best(tg, hero)` the troops for one hero,
+`assign(tg, heroes)` for several, and `predict` plays the fight forward without skills. Heroes in the field
+count too (`usable`), but only idle, marching or returning ones are suggested (`spare`). `a.pc` slows an army
+so a group arrives together; `order` clears it. Keep `predict` in step with `strike` and `hurt`.
 
 Design rules from the owner:
 - The city view must not feel cramped: no hero cards there.

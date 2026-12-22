@@ -2,6 +2,13 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.7.0
+
+- **Send armies that are already out.** Tap a target and heroes who are marching or returning are suggested too, so there is no need to chase them across the map. Heroes who are gathering, guarding or fighting show up as well, but only go if you tap them.
+- **Pick several heroes.** Tap heroes in the panel to add or remove them, or press All. If one hero isn't enough, the suggestion adds more.
+- **All card** next to your heroes. Tap it, then a target, to send everyone, or tap your city to call everyone home. You can also drag it.
+- Armies sent together now arrive together.
+
 ## 0.6.0
 
 - **Six difficulties:** Easy, Normal, Tough, Hard, Brutal and Legend. Easy is unchanged, and each step up makes rivals about 10% stronger instead of over 40%.
