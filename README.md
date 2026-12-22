@@ -13,7 +13,7 @@ Same setup as Spire: everything is in `index.html`, no build step.
 
 - **Test:** `node tools/smoke.js [screenshot folder]`
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
-  plays whole matches with the computer in every seat. An island took 50-60 minutes.
+  plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
@@ -34,4 +34,28 @@ Design rules from the owner:
   so there is always a reason to be out on the map.
 - It should be a game to get lost in for a long time.
 
+## Saves and save codes
+
+- `G` is the whole game, plain JSON. `G.v` is its shape (`SCHEMA`), separate from `VERSION`.
+- When the shape changes: raise `SCHEMA`, add a step to `migrate`, never remove old steps.
+  The raw save is kept once under `holdfast.save.before-v<SCHEMA>`. Loading a code keeps
+  the replaced game under `holdfast.save.prev`.
+- `G.log` samples the match every few minutes and `G.ev` keeps key events, so a save code
+  tells the story of a match. Read one with `node tools/decode.js <file>`.
+- `node tools/saves.js [old saves...]` checks codes and conversion.
+
+## Cities
+
+`l.bl` lists buildings as `{k, l, p, c}`: kind, level, plot, basket seconds. The Keep is plot
+-1 and the Walls -2. `l.q` is the builders' queue. `l.b` is only a summary made by `tally`:
+the level of one-of-a-kind buildings, the total of all levels for the rest. Call `tally`
+after changing `l.bl`. `whyNot` and `whyNoNew` say why something can't be built.
+Gear is `h.g[slot] = {k, t}` (kind, tier) and spare pieces are in `l.bag`. `gs(hero, stat)` sums it.
+
 Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game is closed.
+
+## Balance in 0.4.0
+
+Scripted players, 8 matches each on island 1, one action every 15 (relaxed) or 10 (attentive) game seconds:
+Easy relaxed 8/8 wins, Normal relaxed 7/8, Normal attentive 8/8, Hard relaxed 1/8, Hard attentive 7/8.
+Small samples: read them as a rough guide. Nearly every win comes from the Crown soon after it opens.

@@ -1,0 +1,12 @@
+// Checks save codes and the conversion of old saves.
+// Usage: node holdfast/tools/saves.js [old save JSON files...]
+const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto('file://'+path.resolve(__dirname,'../index.html'));
+const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
+for(const f of process.argv.slice(2)){const j=fs.readFileSync(f,'utf8'),o=JSON.parse(j);
+ const r=await p.evaluate(async j=>{localStorage.setItem('holdfast.save.v1',j);if(!HF.load())return null;const G=HF.G,l=G.lords[0],a={v:G.v,t:G.t,keep:l.b.keep,barracks:l.b.barracks,res:l.res.f,lv:l.heroes[0].lv,sites:G.sites.filter(s=>s.b).length,kept:!!localStorage.getItem('holdfast.save.before-v'+G.v)};G.auto=1.5;for(let i=0;i<6000&&!G.over;i++)HF.step(.1);a.after=G.t;a.nan=JSON.stringify(G).includes('null,')&&!isFinite(l.res.f);return a},j);
+ ok(path.basename(f)+' converts and plays on',r&&r.t===o.t&&r.keep===o.lords[0].b.keep&&r.barracks===o.lords[0].b.barracks&&r.res===o.lords[0].res.f&&r.lv===o.lords[0].heroes[0].lv&&r.sites===4&&r.kept&&!r.nan&&r.after>r.t)}
+const c=await p.evaluate(async()=>{HF.newGame(1);HF.G.auto=1.5;for(let i=0;i<9000&&!HF.G.over;i++)HF.step(.1);const j=JSON.stringify(HF.G),code=await HF.encode(j),wrapped=code.replace(/(.{70})/g,'$1\n');const same=await HF.decode('My save: '+wrapped)===j&&await HF.decode(code.replace('HOLD1','hold1'))===j&&await HF.decode(code.replace('HOLD1','Hold1')+' thanks!')===j;let bad=0;for(const x of ['','hello',code.slice(0,-9),code.replace('HOLD1','HOLD9'),code.slice(0,200)+'A'+code.slice(201)])try{await HF.decode(x)}catch(e){bad++}
+ let shapes=0;for(const x of [null,{},{v:1},{v:99,lords:[1,2,3,4],sites:[],armies:[],nodes:[]},{v:2,lords:[]}])try{HF.migrate(x)}catch(e){shapes++}return{same,bad,shapes,len:code.length,code}});
+ok('a code survives line breaks and extra text',c.same);ok('damaged codes are refused',c.bad===5);ok('things that are not saves are refused',c.shapes===5);console.log('  code is',c.len,'characters after 15 minutes');
+const tmp=path.join(require('os').tmpdir(),'holdfast-code-'+process.pid+'.txt');fs.writeFileSync(tmp,c.code);const out=require('child_process').execFileSync('node',[path.join(__dirname,'decode.js'),tmp]).toString();ok('decode.js reads the code',/Island 1, Normal/.test(out));if(process.env.SHOW)console.log(out);await b.close()})();

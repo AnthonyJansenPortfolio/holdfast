@@ -1,0 +1,17 @@
+// Reads a save code and prints how the match has gone, for balance work.
+// Usage: node holdfast/tools/decode.js <file with a code> [--json]
+const fs=require('fs'),z=require('zlib'),txt=fs.readFileSync(process.argv[2],'utf8').replace(/\s+/g,'');
+const m=/[Hh][Oo][Ll][Dd]1-([zp])-([\d.]+)-([0-9a-z]+)-([A-Za-z0-9~_]+)/.exec(txt);if(!m){console.log('No save code found');process.exit(1)}
+let b=Buffer.from(m[4].replace(/~/g,'+').replace(/_/g,'/'),'base64');if(m[1]==='z')b=z.inflateRawSync(b);const g=JSON.parse(b);
+if(process.argv[3]==='--json'){console.log(JSON.stringify(g,null,1));process.exit()}
+const L=g.lords[0],n=x=>Math.floor(x),sum=u=>n(u.i+u.a+u.c);
+console.log(`Saved by ${m[2]}. Started on ${g.meta.born}, played on ${g.meta.vers.join(', ')}. Schema ${g.v}`);
+console.log(`Island ${g.isl}, ${['Easy','Normal','Hard'][g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
+if(g.over)console.log('Over:',g.over.win?'won,':'lost,',g.over.why);
+console.log('Resources',n(L.res.f),n(L.res.w),n(L.res.s),'| materials',JSON.stringify(L.mat,(k,v)=>typeof v==='number'?n(v):v));
+console.log('Buildings',L.bl.map(x=>x.k+x.l).join(' '));
+console.log('Heroes',L.heroes.map(h=>`${h.k} L${h.lv} skill${h.sr} perks ${JSON.stringify(h.p)} gear ${Object.values(h.g).map(x=>x.k+x.t).join('+')||'-'}`).join('\n       '));
+console.log('Stats',JSON.stringify(g.st),'goal',g.goal);
+g.lords.forEach((l,i)=>console.log(`Lord ${i}`,l.alive?`keep ${l.b.keep}, levels ${l.bl.reduce((s,x)=>s+x.l,0)}, home troops ${sum(l.tr)}, wall ${n(l.wall)}`:'out'));
+console.log('\nmin | food wood stone | keep/troops/levels: you, raider, conqueror, wealthy');for(const e of g.log)console.log(String(e[0]).padStart(5),'|',e.slice(1,4).join(' ').padEnd(18),'|',[0,1,2,3].map(i=>e.slice(4+i*3,7+i*3).join('/')).join('  '));
+console.log('\nEvents');for(const e of g.ev)console.log(e[0],e[1]);

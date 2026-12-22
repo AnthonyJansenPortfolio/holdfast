@@ -2,6 +2,25 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.4.0
+
+Your kingdom grows up. Your current game carries over.
+
+- **Build your own city.** Empty plots, opened by the Keep, take any building you like: up to four each of farms, mills and quarries, three barracks, and more. Put the same kind side by side for a bonus. You can tear buildings down to change your mind.
+- **Baskets.** Farms, mills and quarries fill a basket while you are busy. Tap one to empty all of that kind.
+- **New buildings:** Armory, Market, Hospital and Hero hall. The Keep brings a second builder at level 4 and a third at level 9.
+- **Gear for heroes.** Forge weapons, armor and charms from iron, hide and gems, then upgrade them from Common to Legendary.
+- **Hero skills** can be improved with gems, five ranks each.
+- **Special lands:** Horse Pastures, Iron Hills, Old Yew Forest and Gem Caves buff your whole kingdom and bring in materials. Rivals want them too.
+- **Longer islands.** The Crown Keep opens after 2 hours, and after a win you can keep ruling or sail on. Heroes, gear and materials come along.
+- **A breach is no longer the end.** The first times rivals break in they sack your city and take supplies: three times on Easy, two on Normal, one on Hard. Rivals also space out their attacks.
+- **Rivals fight to the end.** They come after you later in the match and contest the Crown harder, and captured places hold out better.
+- **Send all heroes** together from the attack panel, with a forecast.
+- **Economy:** many buildings now cost food, big armies eat, and resource piles grow richer over time. Fierce perks are stronger; Commander perks and the War banner are weaker.
+- **Fixes:** finished matches and replaced games are no longer lost, dragging a hero works while another is out, sliders and buttons no longer slip from under your finger, and resources that don't fit stay in their baskets.
+- **New home screen icon file.**
+- **Save codes** in the menu: back up your kingdom, move it to another device, or share it to talk about balance.
+
 ## 0.3.0
 
 - **Best army, picked for you.** Tap any resource, camp, village or rival and the game chooses the hero and troops, says what you should bring home or lose, and waits for you to press March. Use Adjust to change it.
