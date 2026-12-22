@@ -6,7 +6,7 @@ let b=Buffer.from(m[4].replace(/~/g,'+').replace(/_/g,'/'),'base64');if(m[1]==='
 if(process.argv[3]==='--json'){console.log(JSON.stringify(g,null,1));process.exit()}
 const L=g.lords[0],n=x=>Math.floor(x),sum=u=>n(u.i+u.a+u.c);
 console.log(`Saved by ${m[2]}. Started on ${g.meta.born}, played on ${g.meta.vers.join(', ')}. Schema ${g.v}`);
-console.log(`Island ${g.isl}, ${['Easy','Normal','Hard'][g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
+console.log(`Island ${g.isl}, ${(g.v<3?['Easy','Normal','Hard']:['Easy','Normal','Tough','Hard','Brutal','Legend'])[g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
 if(g.over)console.log('Over:',g.over.win?'won,':'lost,',g.over.why);
 console.log('Resources',n(L.res.f),n(L.res.w),n(L.res.s),'| materials',JSON.stringify(L.mat,(k,v)=>typeof v==='number'?n(v):v));
 console.log('Buildings',L.bl.map(x=>x.k+x.l).join(' '));

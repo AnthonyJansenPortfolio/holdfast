@@ -54,11 +54,19 @@ Gear is `h.g[slot] = {k, t}` (kind, tier) and spare pieces are in `l.bag`. `gs(h
 
 Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game is closed.
 
-## Balance in 0.4.0
+## Balance in 0.6.0
 
-Scripted players, 8 matches each on island 1, one action every 15 (relaxed) or 10 (attentive) game seconds:
-Easy relaxed 8/8 wins, Normal relaxed 7/8, Normal attentive 8/8, Hard relaxed 1/8, Hard attentive 7/8.
-Small samples: read them as a rough guide. Nearly every win comes from the Crown soon after it opens.
+`DIFF` holds everything a tier changes, in steps of about 10%. The owner finds Easy about right and
+found the old Normal (0.5.0) nearly impossible, so Easy is the anchor and Legend is close to the old Normal.
+Scripted player on island 1, 12 matches per cell, one decision about every 15 or 25 game seconds:
+
+| Wins of 12 | Easy | Normal | Tough | Hard | Brutal | Legend | old Normal |
+|---|---|---|---|---|---|---|---|
+| every 15 s | 7 | 10 | 10 | 5 | 4 | 1 | 1 |
+| every 25 s | 1 | 1 | 0 | 2 | 0 | 0 | 0 |
+
+Small samples. Matches stop at 225 minutes, and on Easy a non-win is nearly always that limit, not a defeat.
+Dropping from 3 survivable breaches to 2 is the biggest single step, so it waits until Brutal.
 
 ## Music
 

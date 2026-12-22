@@ -2,6 +2,13 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.6.0
+
+- **Six difficulties:** Easy, Normal, Tough, Hard, Brutal and Legend. Easy is unchanged, and each step up makes rivals about 10% stronger instead of over 40%.
+- **Normal and Hard are much easier than before.** Legend is close to what Normal used to be.
+- Rivals now need 60 minutes at the Crown to win on Normal, down to 40 on Legend. Your city survives three breaches up to Hard, and two on Brutal and Legend.
+- Your current game carries over. Normal and Hard games switch to the new, easier versions.
+
 ## 0.5.0
 
 - **Music.** A calm lute and flute tune in the city, a slower one on the map, and drums when you fight or your city is under threat. It is made up as it plays, so it doesn't loop.

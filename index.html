@@ -83,7 +83,7 @@ input[type=range]{accent-color:var(--acc);height:32px;width:100%;margin:0;touch-
 #menu>div{width:min(390px,100%);display:grid;gap:9px}
 h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow:0 4px 0 #14302c}
 #menu p{font-size:17px;color:var(--ink)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg .on{background:var(--ink);color:#14302c}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#menu .seg button{padding-left:0;padding-right:0;font-size:14px}.seg .on{background:var(--ink);color:#14302c}
 .ver{font-size:13px;color:var(--mute)}
 #upd{position:absolute;z-index:9;left:50%;transform:translateX(-50%);top:max(60px,var(--st));background:var(--acc);color:#2b2100}
 @media(prefers-reduced-motion:reduce){#toast button{animation:none}}
@@ -111,7 +111,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.5.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.6.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -186,8 +186,21 @@ const PERS=[
  {t:'raider',war:1,army:1,guard:.15,b:{farm:1.2,mill:1.1,quarry:1,barracks:1.4,smithy:1.3,walls:.6,store:.7,keep:1.2,armory:1.1,market:.1,hosp:.8,hall:.6}},
  {t:'conqueror',war:.6,army:.85,guard:.2,b:{farm:1.2,mill:1.3,quarry:1.3,barracks:1.2,smithy:1,walls:.8,store:.8,keep:1.5,armory:.8,market:.1,hosp:.6,hall:.8}},
  {t:'wealthy',war:.35,army:.75,guard:.4,b:{farm:1.4,mill:1.4,quarry:1.4,barracks:1,smithy:.9,walls:1.4,store:1.2,keep:1.3,armory:.7,market:.2,hosp:.6,hall:.8}}];
-// Difficulty: inc = rivals' income, war = their eagerness, quiet = seconds before they may march on a city.
-const DIFF=[{n:'Easy',inc:.7,war:.5,quiet:1200},{n:'Normal',inc:1,war:.8,quiet:900},{n:'Hard',inc:1.3,war:1.2,quiet:600}];
+// Difficulty: every number moves about 10% per tier, so each tier is one small step up from the last.
+// inc = rivals' income, war = their eagerness, quiet = seconds before they may march on a city, rest = seconds they
+// leave your city alone between attacks, sacks = breaches you survive, hold = seconds a rival must hold the Crown to win,
+// gang = how much they team up on you late, edge = strength they want before taking the Crown from you (lower is bolder).
+const DIFF=[
+ {n:'Easy',  inc:.7, war:.5, quiet:1200,rest:480,sacks:3,hold:Infinity,gang:0,  edge:1},
+ {n:'Normal',inc:.77,war:.55,quiet:1080,rest:440,sacks:3,hold:3600,    gang:.05,edge:.95},
+ {n:'Tough', inc:.85,war:.6, quiet:990, rest:400,sacks:3,hold:3300,    gang:.1, edge:.9},
+ {n:'Hard',  inc:.93,war:.67,quiet:900, rest:365,sacks:3,hold:3000,    gang:.15,edge:.85},
+ {n:'Brutal',inc:1.02,war:.73,quiet:810,rest:330,sacks:2,hold:2700,    gang:.2, edge:.8},
+ {n:'Legend',inc:1.13,war:.8,quiet:750, rest:300,sacks:2,hold:2400,    gang:.25,edge:.75}];
+const AUTO={war:.8,quiet:900}; // how the simulator plays your seat, the same on every tier
+const dif=()=>DIFF[G.diff];
+const pct=x=>Math.round(Math.abs(x-1)*100);
+const diffText=d=>`Rivals earn ${pct(d.inc)}% ${d.inc<1?'less':'more'} than you, attack cities after ${Math.round(d.quiet/60)} minutes and ${d.hold===Infinity?'can’t win by the Crown':`need ${d.hold/60} minutes at the Crown to win`}. Breach ${d.sacks+1} ends your rule.`;
 const CROWN_T=480,CROWN_AT=7200; // seconds to hold the Crown Keep, and when its gates open (saved per game as G.crownAt)
 const K={speed:50,carry:5,hit:.2,siege:.05,wound:.4};
 // Goals: id, text, reward, amount, done when, 1 if it is done in the city.
@@ -212,12 +225,13 @@ const GOALS=[
 
 // ---------- State ----------
 let G=null,playing=false,opt={snd:true,mus:true,diff:1,spd:1};
-try{opt={...opt,...JSON.parse(localStorage.getItem(OPT)||'{}')}}catch(e){}
+try{opt={...opt,tiers:3,...JSON.parse(localStorage.getItem(OPT)||'{"tiers":6}')}}catch(e){}
+if(opt.tiers!==6){if(opt.diff===2)opt.diff=3;opt.tiers=6} // before 0.6.0 there were three tiers and Hard was number 2
 const me=()=>G.lords[0],sum=u=>u.i+u.a+u.c;
 const id=()=>++G.nid;
 function newGame(diff,isl=1,crew=null,pack=null){ // crew and pack: heroes, spare gear and materials carried over from the last island
   nameRivals(isl);
-  G={v:2,t:0,diff,isl,crownAt:CROWN_AT,meta:{born:VERSION,vers:[VERSION],real:0,spd:[0,0,0,0]},log:[],logT:0,logI:120,ev:[],nid:0,seed:Math.floor(R()*1e9),nodes:[],sites:[],armies:[],crown:{o:-1,t:0},goal:0,over:null,st:{gath:0,trained:0,camps:0,vils:0,wins:0},lords:[]};
+  G={v:3,t:0,diff,isl,crownAt:CROWN_AT,meta:{born:VERSION,vers:[VERSION],real:0,spd:[0,0,0,0]},log:[],logT:0,logI:120,ev:[],nid:0,seed:Math.floor(R()*1e9),nodes:[],sites:[],armies:[],crown:{o:-1,t:0},goal:0,over:null,st:{gath:0,trained:0,camps:0,vils:0,wins:0},lords:[]};
   LORDS.forEach((d,i)=>G.lords.push({id:i,x:d.x,y:d.y,alive:true,res:{f:320,w:300,s:220},bl:['farm','mill','barracks','quarry','store','smithy'].map((k,p)=>({k,l:1,p,c:0})).concat([{k:'keep',l:1,p:-1},{k:'walls',l:1,p:-2}]),q:[],mat:!i&&pack?pack.mat:{iron:0,hide:0,gem:0},bag:!i&&pack?pack.bag:[],land:{},tr:{i:22,a:16,c:8},tq:null,heroes:HK.map(k=>{const c=crew&&!i&&crew.find(h=>h.k===k),lv=i?1+Math.round((isl-1)*2.5):1;return c?{...c,out:0}:{k,lv,xp:0,p:lv>2?{dmg:Math.floor(lv/3)}:{},g:i?Object.fromEntries(isl>1?[['weapon',{tam:'sickle',bram:'spear',wren:'bow',isol:'lance'}[k]],['armor','plate'],['charm','banner']].map(([s,x])=>[s,{k:x,t:Math.min(5,isl-1)}]):[]):{},sr:i?Math.min(5,isl-1):0,out:0}}),wall:wallMax(1),mil:12,hit:0,ht:-99,th:R()*2,grudge:[0,0,0,0],war:null}));
   G.lords.forEach(tally);addLands();
   const node=(r,x,y,a)=>G.nodes.push({id:id(),r,x:x+(R()-.5)*40,y:y+(R()-.5)*40,amt:a,max:a,back:0});
@@ -244,7 +258,7 @@ function find(t){
   const e=byId(t.k==='node'?G.nodes:t.k==='site'?G.sites:G.armies,t.id);
   return e&&!e.back&&e.st!=='flee'?e:null;
 }
-const crownNeed=o=>o?[Infinity,2400,CROWN_T][G.diff]:CROWN_T; // rivals need longer than you, and can't win this way on Easy
+const crownNeed=o=>o?dif().hold:CROWN_T; // rivals need longer than you, and can't win this way on Easy
 const sealed=s=>s.k==='crown'&&G.t<G.crownAt;
 const REACH={node:26,site:58,army:40,city:76,pt:4};
 
@@ -260,7 +274,7 @@ const can=(l,c,m=1)=>Object.entries(c).every(([r,v])=>l.res[r]>=v*m);
 const pay=(l,c,m=1)=>{for(const r in c)l.res[r]-=c[r]*m};
 const roomFor=(l,r)=>Math.max(0,capOf(l)-l.res[r]);
 const gain=(l,r,v)=>{l.res[r]=Math.max(0,Math.min(Math.max(l.res[r],capOf(l)),l.res[r]+v))};
-const inc=l=>l.id?DIFF[G.diff].inc*(1+.12*(G.isl-1)):1; // rivals earn more on every new island
+const inc=l=>l.id?dif().inc*(1+.12*(G.isl-1)):1; // rivals earn more on every new island
 function rate(l,r){
   let v=.3;for(const x of l.bl)if(x.l&&MAKES[x.k]===r)v+=makes(l,x);
   for(const s of G.sites)if(s.o===l.id&&s.k==='vil')v+=s.r===r?3:1;
@@ -412,7 +426,7 @@ function sack(a,c){ // a first defeat costs you supplies, not the island
   G.sacks=(G.sacks||0)+1;c.warT=G.t;c.truce=G.t+600;c.wall=wallMax(c.b.walls)*.6;c.ht=-99;
   for(const r in c.res)c.res[r]*=.6;
   for(const x of G.armies)if(x.tg.k==='city'&&x.tg.id===c.id&&x.o!==c.id)x.st='home';
-  toast(`${LORDS[a.o].n} sacked your city and took supplies!${G.sacks<[3,2,1][G.diff]?'':' The next breach ends your rule.'}`,c,1);
+  toast(`${LORDS[a.o].n} sacked your city and took supplies!${G.sacks<dif().sacks?'':' The next breach ends your rule.'}`,c,1);
 }
 function end(win,why){if(G.over||(win&&G.free))return;G.over={win,why};sfx(win?'win':'lose')}
 
@@ -475,7 +489,7 @@ function tickArmy(a,dt){
     else{ // garrison beaten: break the walls and carry off supplies
       e.hit=a.id;e.hk='army';e.ht=G.t;e.wall-=K.siege*sum(a.u)*atkOf(a,'army')*dt;
       const room=carry(a)-loadOf(a);if(room>0)for(const r in a.load){const q=Math.min(3*dt,e.res[r],room/3);a.load[r]+=q;e.res[r]-=q}
-      if(e.wall<=0){if(!e.id&&(G.sacks||0)<[3,2,1][G.diff])sack(a,e);else cityFalls(a,e)}
+      if(e.wall<=0){if(!e.id&&(G.sacks||0)<dif().sacks)sack(a,e);else cityFalls(a,e)}
     }
   }
 }
@@ -523,7 +537,7 @@ function record(){
 
 // ---------- Rival lords ----------
 function think(l){
-  const P=PERS[l.id],D=l.id?DIFF[G.diff]:DIFF[1],mine=armyOf(l);
+  const P=PERS[l.id],D=l.id?dif():AUTO,mine=armyOf(l);
   for(let i=0;i<4;i++)l.grudge[i]*=.997;
   // Build the best-liked building, saving up for it if it is nearly affordable.
   let saving=null;for(const k in MAKES)if(l.bl.some(x=>x.k===k&&x.c>=FULL))collect(l,k);
@@ -575,13 +589,13 @@ function pickWar(l,P,D){
   const held=cr.o>=0&&cr.o!==l.id;
   if(cr.o!==l.id&&(held?G.crown.t>25:G.t>G.crownAt+120)){
     const guard=G.armies.filter(a=>a.st==='hold'&&a.o===cr.o&&dist(a,cr)<130).reduce((s,a)=>s+power(a,'army'),0);
-    if(p>(power(cr,'site')+guard)*(held?(G.crown.t>240?.75:1)*(cr.o?1:[1,.75,.5][G.diff]):1.3))return{tg:{k:'site',id:cr.id},t:G.t+60};
+    if(p>(power(cr,'site')+guard)*(held?(G.crown.t>240?.75:1)*(cr.o?1:dif().edge):1.3))return{tg:{k:'site',id:cr.id},t:G.t+60};
   }
   if(G.t<D.quiet||R()>.25*P.war*D.war)return null;
   let best=null,bs=0;
   const late=G.t>2400,allies=G.lords.filter(x=>x.id&&x.alive).length;
   for(const c of G.lords){if(c===l||!c.alive)continue;let need=1.45;
-    if(!c.id){if(G.t<(c.truce||0))continue;const s=G.t-(c.warT??-1e9);if(s<[480,300,180][G.diff]&&!(late&&s<40))continue;if(late)need=1.45/(1+(allies-1)*[0,.25,.6][G.diff])}
+    if(!c.id){if(G.t<(c.truce||0))continue;const s=G.t-(c.warT??-1e9);if(s<dif().rest&&!(late&&s<40))continue;if(late)need=1.45/(1+(allies-1)*dif().gang)}
     const q=p/power(c,'city');if(q<need)continue;
     const s=q*(1+l.grudge[c.id]*.3)*900/(500+dist(l,c))*(.7+R()*.6);if(s>bs){bs=s;best=c}}
   if(best&&!best.id&&G.t-(best.warT??-1e9)>40)best.warT=G.t;
@@ -1186,12 +1200,12 @@ $('bSpeed').onclick=()=>{opt.spd=opt.spd%3+1;saveOpt();sfx('tap');hud()};
 $('bPause').onclick=()=>{if(G.over)return;sfx('tap');menu('pause')};
 
 // ---------- Menus ----------
-const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus, and tap full baskets to empty them. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: 4 on Easy, 3 on Normal, 2 on Hard. Troops beyond the first 100 eat food.</p>';
+const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus, and tap full baskets to empty them. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: the 3rd on Brutal and Legend, the 4th on the rest. Troops beyond the first 100 eat food.</p>';
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
-  const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${['Rivals earn 30% less, leave cities alone for 20 minutes and can’t win by the Crown.','Rivals earn what you do, leave cities alone for 15 minutes and need 40 minutes at the Crown to win.','Rivals earn 30% more, attack cities after 10 minutes and need only 8 minutes at the Crown, like you.'][d]}</p>`;
+  const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
   if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<p class="ver">Difficulty for a new game</p>${seg}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button></div><p class="ver">Version ${VERSION}</p>`}
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>Island ${G.isl}, ${clock(G.t)} played. ${DIFF[G.diff].n}.</p><button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button></div><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button></div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">Save and quit to menu</button>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>Island ${G.isl}, ${clock(G.t)} played. ${dif().n}.</p><button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button></div><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button></div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">Save and quit to menu</button>`;
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
   if(k==='help')box.innerHTML=`<h2>How to play</h2>${HELP}<button class="go" data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1230,7 +1244,7 @@ function save(){if(!playing||!G)return;putSave(JSON.stringify(G))}
 const saveOver=()=>putSave(JSON.stringify(G)); // keeps the heroes for the next island
 const hasSave=()=>!!rawSave();
 // Old saves are brought up to date here. SCHEMA goes up whenever the shape of G changes; add a step and never remove one.
-const SCHEMA=2;
+const SCHEMA=3;
 function migrate(g){
   if(!g||typeof g!=='object'||!(g.v>=1)||!Array.isArray(g.lords)||g.lords.length!==4||!Array.isArray(g.sites)||!Array.isArray(g.armies)||!Array.isArray(g.nodes))throw Error('This is not a Holdfast save.');
   if(g.v>SCHEMA)throw Error('This save is from a newer version. Update the game first.');
@@ -1245,6 +1259,7 @@ function migrate(g){
     g.crownAt=2400;g.goal=Math.max(0,GOALS.findIndex(x=>x[0]===OLD[g.goal]));if(OLD[g.goal]==='end')g.goal=GOALS.length-1;
     g.meta={born:'0.3 or earlier',vers:[],real:0,spd:[0,0,0,0]};g.log=[];g.logT=g.t;g.logI=120;g.ev=[];g.v=2;
   }
+  if(g.v===2){if(g.diff===2)g.diff=3;g.v=3} // 0.4 and 0.5: three tiers, Hard was number 2
   if(!g.meta.vers.includes(VERSION))g.meta.vers.push(VERSION);
   return g;
 }
@@ -1304,7 +1319,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,collect,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,collect,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>
