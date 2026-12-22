@@ -6,7 +6,7 @@ p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1},shot=async n=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})},w=t=>p.waitForTimeout(t);
 const scr=(x,y)=>p.evaluate(([x,y])=>{const c=HF.cam;return[(x-c.x)*c.z+innerWidth/2,(y-c.y)*c.z+innerHeight/2]},[x,y]);
 const drag=async(a,b)=>{await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+b[0])/2,(a[1]+b[1])/2,{steps:4});await p.mouse.move(...b,{steps:4})};
-await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(900);await shot('1menu');
+await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(900);await shot('1menu');
 await p.tap('[data-m=new]');await w(500);await shot('2map');
 const n=await p.evaluate(()=>{const l=HF.G.lords[0],n=HF.G.nodes.filter(n=>n.r==='w').sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];return{x:n.x,y:n.y,id:n.id,cx:l.x,cy:l.y}});
 await drag(await scr(n.cx,n.cy),await scr(n.x,n.y));await w(200);await shot('3drag');await p.mouse.up();await w(200);
@@ -41,6 +41,8 @@ await drag(T(await sc2(n.cx,n.cy)),T(await sc2(n.x,n.y)));await w(150);await sho
 await p.tap('[data-a=edit]');await w(100);const sl=await p.locator('#r_i').boundingBox(),v0=await p.inputValue('#r_i');await drag([sl.x+sl.width/2,sl.y+sl.height*.5],[sl.x+sl.width/2,sl.y+6]);await p.mouse.up();ok('slider works held upright',await p.inputValue('#r_i')!==v0);
 await p.tap('[data-a=march]');await w(200);ok('march works held upright',await p.evaluate(()=>HF.G.armies.some(a=>a.o===0)));
 await p.setViewportSize({width:874,height:402});await w(200);await p.evaluate(()=>{const l=HF.G.lords[0];l.mat={iron:99,hide:99,gem:99};l.res={f:9999,w:9999,s:9999};l.heroes[0].g={}});await p.tap('[data-h=tam]');await w(450);await shot('12hero');await p.tap('[data-a=slot][data-v=weapon]');await w(450);await shot('12gear');if(await p.isEnabled('[data-a=forge][data-v=sickle]'))await p.tap('[data-a=forge][data-v=sickle]');ok('gear is forged and worn',await p.evaluate(()=>(HF.G.lords[0].heroes[0].g.weapon||{}).k==='sickle'));await p.tap('[data-a=close]');
+ok('iron, hide and gems show in the top bar',await p.evaluate(()=>['iron','hide','gem'].every(m=>{const l=HF.G.lords[0];return document.querySelector(`#top [data-r=${m}] b`).textContent===String(Math.floor(l.mat[m]))})));
+await p.tap('[data-r=gem]');await w(450);await shot('12gems');ok('tapping gems suggests a bandit camp or says why not',await p.isVisible('#sheet')||await p.evaluate(()=>document.querySelector('#toast').children.length>0));if(await p.isVisible('[data-a=close]'))await p.tap('[data-a=close]');
 await p.tap('#bPause');await w(200);ok('pause opens',await p.isVisible('[data-m=resume]'));
 await p.tap('[data-m=codes]');await w(500);await shot('12codes');const code=await p.evaluate(()=>HF.encode(JSON.stringify(HF.G))),was=await p.evaluate(()=>[HF.G.t,HF.G.lords[0].bl.length].join());console.log('  code length',code.length);
 await p.evaluate(()=>{HF.G.t=1});await p.fill('#xCode',code.slice(0,-40));await p.tap('[data-m=paste]');await w(200);ok('a cut-off code is refused',/missing/.test(await p.textContent('#xMsg')));

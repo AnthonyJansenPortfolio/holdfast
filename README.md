@@ -13,6 +13,7 @@ Same setup as Spire: everything is in `index.html`, no build step.
 
 - **Test:** `node tools/smoke.js [screenshot folder]`
 - **Armies and the All card:** `node tools/orders.js [screenshot folder]`
+- **Tour:** `node tools/tour.js [screenshot folder]` plays the whole tour by following its own hand
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
@@ -36,6 +37,15 @@ Design rules from the owner:
 - No long build timers (3 minutes at most). Gathered loads speed up the builders,
   so there is always a reason to be out on the map.
 - It should be a game to get lost in for a long time.
+
+## The tour
+
+`TOUR` lists the steps. `G.tour={at: step id, prac}` is the only saved state, and it is deleted at the end.
+Each step's `now()` reads the live game and returns what to say and point at, so it copes with a player who
+wanders off; `ok()` says when it is done. The clock stops on steps with `read`. Rivals rest during the tour
+(`resting`), at most 10 minutes in a real game. A practice island (`prac`) is never saved and can't end.
+`opt.toured` stops new games from starting with it. When a feature it mentions changes, change the step too.
+Resource icons are `ART`, layers of color and path used by both the page (`ico`) and the canvas (`tag`).
 
 ## Saves and save codes
 

@@ -4,7 +4,7 @@ const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),errs=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':x);if(!c)process.exitCode=1},w=t=>p.waitForTimeout(t),shot=async n=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})};
 const scr=(x,y)=>p.evaluate(([x,y])=>{const c=HF.cam;return[(x-c.x)*c.z+innerWidth/2,(y-c.y)*c.z+innerHeight/2]},[x,y]);
-await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(500);await p.tap('[data-m=new]');await w(300);
+await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(500);await p.tap('[data-m=new]');await w(300);
 // Four heroes: one returning, one marching, one gathering, one at home.
 const reset=(tr=60)=>p.evaluate(tr=>{const G=HF.G,l=G.lords[0];G.armies=[];G.t=100;l.bl.find(x=>x.k==='keep').l=6;l.b.keep=6;for(const h of l.heroes){h.out=0;h.got=1;h.lv=5;h.p={dmg:2}}l.tr={i:200,a:200,c:200};for(const n of G.nodes){n.back=0;n.amt=n.max}
  const near=(r,i=0)=>G.nodes.filter(n=>n.r===r).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[i],mk=(k,tg,st,x,y)=>{const a=HF.send(l,k,{i:20,a:20,c:20},tg);a.st=st;a.x=x;a.y=y;return a};

@@ -2,6 +2,14 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.8.0
+
+- **A real tour.** Cleopatra and Leonidas walk you through your first minutes on the map itself: gather, build, train, drag an army into a fight, and see what the island holds. Each step waits until you have done it, and you can skip a step or leave at any time. Rivals wait while you learn.
+- **Take the tour whenever you like** from How to play. If you have a game going, it uses a practice island and your game is kept as it is.
+- **How to play** is now six short topics with pictures instead of one long text.
+- **Iron, hide and gems are in the top bar.** Tap one to find the nearest bandit camp that drops it.
+- **New icons** for every resource, in full color, in the top bar, on costs and on the map.
+
 ## 0.7.1
 
 - **No more baskets.** Farms, mills and quarries now send everything straight to your stores, with nothing to tap. They make 50% more a second, which is what the baskets used to add.
