@@ -129,7 +129,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.8.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.8.2',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -730,23 +730,24 @@ function audio(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return
 const SFX={tap:[[520,0,.05,'triangle',.06]],march:[[196,0,.16,'sawtooth',.05],[294,.15,.3,'sawtooth',.05]],coin:[[660,0,.08,'triangle',.09],[880,.07,.14,'triangle',.09]],build:[[180,0,.06,'square',.06],[180,.12,.06,'square',.06],[392,.24,.25,'triangle',.1]],skill:[[330,0,.1,'sawtooth',.04],[660,.06,.22,'triangle',.08]],alert:[[330,0,.16,'sawtooth',.06],[247,.18,.28,'sawtooth',.06]],win:[[392,0,.14,'triangle',.1],[494,.13,.14,'triangle',.1],[587,.26,.4,'triangle',.1]],lose:[[294,0,.3,'triangle',.1],[220,.28,.6,'triangle',.1]],hit:[[120,0,.05,'square',.03]]};
 function sfx(n){
   if(!AC||!opt.snd||!playing||AC.state!=='running')return;const t=AC.currentTime;if(t-(last[n]||-9)<(n==='hit'?.18:.12))return;last[n]=t;
-  for(const [f,d,l,w,v] of SFX[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f*(n==='hit'?.8+R()*.6:1);g.gain.setValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.0008,t+d+l);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+l+.02)}
+  for(const [f,d,l,w,v] of SFX[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f*(n==='hit'?.8+R()*.6:1);g.gain.setValueAtTime(v*2,t+d);g.gain.exponentialRampToValueAtTime(.0008,t+d+l);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+l+.02)}
 }
 
 // ---------- Music ----------
 // Written as it plays, one bar at a time: lute chords, a flute tune that varies, and drums in a fight.
 const DORIAN=[0,2,3,5,7,9,10],CHORDS=[[0,3,6,0],[0,6,3,0],[0,2,3,4],[2,6,0,0],[0,3,4,0]]; // scale steps of the chord roots
 const hz=n=>146.83*2**((DORIAN[(n%7+7)%7]+12*Math.floor(n/7))/12); // step 0 is D3
-let mus={bus:null,next:0,bar:0,prog:CHORDS[0],tune:[],at:4};
+let mus={vol:1.3,bus:null,next:0,bar:0,prog:CHORDS[0],tune:[],at:4};
 function tone(c,out,f,t,len,type,vol,rise){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0003,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}
 function drum(c,out,t,vol){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.28);o.connect(g).connect(out);o.start(t);o.stop(t+.3)}
-// Plays one bar of six beats at time t and returns its length. mood: town, map or war.
+// Plays one bar of six beats at time t and returns its length. mood: menu, town, map or war.
 function playBar(c,out,t,mood){
-  const m=mus,b=mood==='war'?.23:mood==='town'?.29:.36,k=m.bar%4;
-  if(!k){m.prog=CHORDS[Math.floor(R()*CHORDS.length)];if(m.bar%8===0)m.rest=R()<.35} // now and then the flute rests for two phrases
+  const m=mus,b=mood==='war'?.23:mood==='town'?.29:mood==='menu'?.34:.36,k=m.bar%4;
+  if(!k){m.prog=CHORDS[Math.floor(R()*CHORDS.length)];if(m.bar%8===0)m.rest=m.bar>0&&mood!=='menu'&&R()<.35} // now and then the flute rests for two phrases, but never at the start
   const root=m.prog[k],pick=mood==='map'?[0,4,7,9]:[0,4,7,9,7,4];
-  pick.forEach((n,i)=>tone(c,out,hz(root+n),t+i*b*(mood==='map'?1.5:1)+R()*.012,1.3,'triangle',i?.07:.1,.006));
+  pick.forEach((n,i)=>tone(c,out,hz(root+n),t+i*b*(mood==='map'?1.5:1)+R()*.012,1.3,'triangle',(i?.07:.1)*(mood==='map'?1.4:1),.006));
   tone(c,out,hz(root-7),t,b*5.5,'sine',.12,.03);
+  if(mood==='menu')[0,4].forEach(n=>tone(c,out,hz(root+n),t,b*6.4,'sine',.05,.5)); // a soft held chord
   if(!m.rest||mood==='war'){
     if(k<2||!m.tune.length){m.tune=[];for(let i=0;i<6;){const len=[1,2,2,3][Math.floor(R()*4)];m.at=clamp(m.at+Math.floor(R()*5)-2,1,10);m.tune.push([i,Math.min(len,6-i),m.at]);i+=len}} // new tune, then an echo of it
     for(const [i,len,n] of m.tune){let q=n;if(!i)q=[0,2,4,7,9].map(x=>x+root).sort((x,y)=>Math.abs(x-n)-Math.abs(y-n))[0];if(k===3&&i+len>=6)q=7;tone(c,out,hz(q+7),t+i*b,len*b*1.05,'sine',mood==='war'?.05:.06,.05)}
@@ -756,11 +757,11 @@ function playBar(c,out,t,mood){
 }
 const danger=()=>G.armies.some(a=>a.o===0?a.st!=='flee'&&G.t-a.ht<3:a.tg&&a.tg.k==='city'&&a.tg.id===0&&a.st==='go'&&dist(a,me())<420)||G.t-me().ht<6;
 function music(){
-  if(!AC||AC.state!=='running')return;const t=AC.currentTime,m=mus,on=opt.mus&&playing;
+  if(!AC||AC.state!=='running')return;const t=AC.currentTime,m=mus,on=opt.mus;
   if(!m.bus){m.bus=AC.createGain();m.bus.gain.value=0;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;m.bus.connect(f).connect(AC.destination)}
-  m.bus.gain.setTargetAtTime(on?(paused?.25:.6):0,t,.5);
+  m.bus.gain.setTargetAtTime(on?m.vol*(playing&&paused?.45:1):0,t,.5);
   if(!on)return;if(m.next<t)m.next=t+.1;
-  if(m.next<t+.4)m.next+=playBar(AC,m.bus,m.next,G.over?'map':danger()?'war':view);
+  if(m.next<t+.4)m.next+=playBar(AC,m.bus,m.next,!playing?'menu':G.over?'map':danger()?'war':view);
 }
 
 // ---------- Art ----------
@@ -1392,7 +1393,7 @@ let howAt=0;
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button></div><p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div><p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
   if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${clock(G.t)} played. ${dif().n}.`}</p><button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button></div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1418,7 +1419,7 @@ $('mbox').addEventListener('click',e=>{
   if(m==='undo'){const o=prevSave();setPrev(rawSave());putSave(o);if(load()){begin();if(G.over)menu('over')}}
   if(m==='cont'&&load()){begin();if(G.over)menu('over')}
   if(m==='resume'){paused=false;$('menu').hidden=true}
-  if(m==='mus'){opt.mus=!opt.mus;saveOpt();menu('pause')}
+  if(m==='mus'){opt.mus=!opt.mus;saveOpt();menu(playing?'pause':'main')}
   if(m==='snd'){opt.snd=!opt.snd;saveOpt();menu('pause')}
   if(m==='help'||m==='pause')menu(m);
   if(m==='main'){save();const done=G.over;playing=false;if(done)newGame(1);menu('main');paintLand()}

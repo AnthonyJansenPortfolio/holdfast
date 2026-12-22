@@ -83,5 +83,5 @@ Dropping from 3 survivable breaches to 2 is the biggest single step, so it waits
 
 ## Music
 
-`playBar` writes one bar at a time for a mood (town, map or war) and `music` keeps it playing.
+`playBar` writes one bar at a time for a mood (menu, town, map or war) and `music` keeps it playing.
 `node tools/music.js [folder]` checks loudness and the switches, and saves WAV samples to the folder.

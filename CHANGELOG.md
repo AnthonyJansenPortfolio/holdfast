@@ -2,6 +2,11 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.8.2
+
+- **Music on the main menu.** It has its own tune, which starts at your first tap because phones don't let a game play sound before that. There is a music switch on the menu too.
+- **You can hear the music in the tour and on the map.** It was playing, but far too quietly for a phone speaker. All music and sounds are now about twice as loud, and the flute always plays at the start.
+
 ## 0.8.1
 
 - **The main menu fits the screen.** Choosing a difficulty now has its own page after you press New game.
