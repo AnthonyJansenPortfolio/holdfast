@@ -49,7 +49,7 @@ Design rules from the owner:
 
 ## Cities
 
-`l.bl` lists buildings as `{k, l, p, c}`: kind, level, plot, basket seconds. The Keep is plot
+`l.bl` lists buildings as `{k, l, p}`: kind, level, plot (older saves also have an unused `c`). The Keep is plot
 -1 and the Walls -2. `l.q` is the builders' queue. `l.b` is only a summary made by `tally`:
 the level of one-of-a-kind buildings, the total of all levels for the rest. Call `tally`
 after changing `l.bl`. `whyNot` and `whyNoNew` say why something can't be built.

@@ -2,6 +2,10 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.7.1
+
+- **No more baskets.** Farms, mills and quarries now send everything straight to your stores, with nothing to tap. They make 50% more a second, which is what the baskets used to add.
+
 ## 0.7.0
 
 - **Send armies that are already out.** Tap a target and heroes who are marching or returning are suggested too, so there is no need to chase them across the map. Heroes who are gathering, guarding or fighting show up as well, but only go if you tap them.

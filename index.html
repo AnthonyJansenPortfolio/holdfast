@@ -112,7 +112,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.7.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.7.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -155,7 +155,6 @@ const wallMax=l=>300+260*l,storeCap=l=>Math.round(1000*1.4**(l-1)/50)*50;
 const PLOT=[[-175,8],[175,8],[-108,-82],[108,-82],[-112,104],[112,104],...[120,60,150,30,180,0,210,330,235,305,258,282].map(d=>[Math.round(Math.cos(d*Math.PI/180)*365),Math.round(Math.sin(d*Math.PI/180)*190)])];
 const NEAR=PLOT.map((a,i)=>PLOT.map((b,j)=>j).filter(j=>j!==i&&Math.hypot(a[0]-PLOT[j][0],(a[1]-PLOT[j][1])*1.5)<185));
 const spot=p=>p===-1?[0,14]:p===-2?[0,236]:PLOT[p];
-const FULL=120; // seconds until a basket at a farm, mill or quarry is full
 // Materials for gear, found in bandit camps and special lands.
 const MAT={iron:{n:'Iron',c:'#b9c4cc'},hide:{n:'Hide',c:'#d09a5b'},gem:{n:'Gems',c:'#6fd3e8'}};
 // Gear: slot s, the stat it raises and how much per tier.
@@ -233,7 +232,7 @@ const id=()=>++G.nid;
 function newGame(diff,isl=1,crew=null,pack=null){ // crew and pack: heroes, spare gear and materials carried over from the last island
   nameRivals(isl);
   G={v:3,t:0,diff,isl,crownAt:CROWN_AT,meta:{born:VERSION,vers:[VERSION],real:0,spd:[0,0,0,0]},log:[],logT:0,logI:120,ev:[],nid:0,seed:Math.floor(R()*1e9),nodes:[],sites:[],armies:[],crown:{o:-1,t:0},goal:0,over:null,st:{gath:0,trained:0,camps:0,vils:0,wins:0},lords:[]};
-  LORDS.forEach((d,i)=>G.lords.push({id:i,x:d.x,y:d.y,alive:true,res:{f:320,w:300,s:220},bl:['farm','mill','barracks','quarry','store','smithy'].map((k,p)=>({k,l:1,p,c:0})).concat([{k:'keep',l:1,p:-1},{k:'walls',l:1,p:-2}]),q:[],mat:!i&&pack?pack.mat:{iron:0,hide:0,gem:0},bag:!i&&pack?pack.bag:[],land:{},tr:{i:22,a:16,c:8},tq:null,heroes:HK.map(k=>{const c=crew&&!i&&crew.find(h=>h.k===k),lv=i?1+Math.round((isl-1)*2.5):1;return c?{...c,out:0}:{k,lv,xp:0,p:lv>2?{dmg:Math.floor(lv/3)}:{},g:i?Object.fromEntries(isl>1?[['weapon',{tam:'sickle',bram:'spear',wren:'bow',isol:'lance'}[k]],['armor','plate'],['charm','banner']].map(([s,x])=>[s,{k:x,t:Math.min(5,isl-1)}]):[]):{},sr:i?Math.min(5,isl-1):0,out:0}}),wall:wallMax(1),mil:12,hit:0,ht:-99,th:R()*2,grudge:[0,0,0,0],war:null}));
+  LORDS.forEach((d,i)=>G.lords.push({id:i,x:d.x,y:d.y,alive:true,res:{f:320,w:300,s:220},bl:['farm','mill','barracks','quarry','store','smithy'].map((k,p)=>({k,l:1,p})).concat([{k:'keep',l:1,p:-1},{k:'walls',l:1,p:-2}]),q:[],mat:!i&&pack?pack.mat:{iron:0,hide:0,gem:0},bag:!i&&pack?pack.bag:[],land:{},tr:{i:22,a:16,c:8},tq:null,heroes:HK.map(k=>{const c=crew&&!i&&crew.find(h=>h.k===k),lv=i?1+Math.round((isl-1)*2.5):1;return c?{...c,out:0}:{k,lv,xp:0,p:lv>2?{dmg:Math.floor(lv/3)}:{},g:i?Object.fromEntries(isl>1?[['weapon',{tam:'sickle',bram:'spear',wren:'bow',isol:'lance'}[k]],['armor','plate'],['charm','banner']].map(([s,x])=>[s,{k:x,t:Math.min(5,isl-1)}]):[]):{},sr:i?Math.min(5,isl-1):0,out:0}}),wall:wallMax(1),mil:12,hit:0,ht:-99,th:R()*2,grudge:[0,0,0,0],war:null}));
   G.lords.forEach(tally);addLands();
   const node=(r,x,y,a)=>G.nodes.push({id:id(),r,x:x+(R()-.5)*40,y:y+(R()-.5)*40,amt:a,max:a,back:0});
   for(const l of G.lords){
@@ -270,7 +269,7 @@ const at=(l,p)=>l.bl.find(x=>x.p===p),countB=(l,k)=>l.bl.filter(x=>x.k===k).leng
 const plots=l=>Math.min(PLOT.length,7+l.b.keep),builders=l=>1+(l.b.keep>=4)+(l.b.keep>=9);
 const capOf=l=>Math.max(600,l.bl.reduce((s,x)=>s+(x.k==='store'&&x.l?storeCap(x.l):0),0));
 const nextTo=(l,x)=>x.p<0?0:Math.min(3,NEAR[x.p].filter(p=>{const y=at(l,p);return y&&y.k===x.k&&y.l>0}).length);
-const makes=(l,x,lv=x.l)=>(x.k==='quarry'?.5+.45*lv:.7+.5*lv)*(1+.1*nextTo(l,x));
+const makes=(l,x,lv=x.l)=>(x.k==='quarry'?.75+.675*lv:1.05+.75*lv)*(1+.1*nextTo(l,x));
 const can=(l,c,m=1)=>Object.entries(c).every(([r,v])=>l.res[r]>=v*m);
 const pay=(l,c,m=1)=>{for(const r in c)l.res[r]-=c[r]*m};
 const roomFor=(l,r)=>Math.max(0,capOf(l)-l.res[r]);
@@ -306,11 +305,9 @@ function whyNoNew(l,k){
   if(l.b.keep<BL[k].at)return`Needs Keep level ${BL[k].at}`;const n=countB(l,k);if(n>=BL[k].max)return BL[k].max>1?`You have all ${n}`:'Already built';
   if(l.q.length>=builders(l))return'All builders are busy';return can(l,bcost(k,0,n))?'':'short';
 }
-function place(l,k,p){if(p<0||p>=plots(l)||at(l,p)||whyNoNew(l,k))return false;pay(l,bcost(k,0,countB(l,k)));const t=BL[k].t*1.5;l.bl.push({k,l:0,p,c:0});l.q.push({p,t,tot:t});return true}
+function place(l,k,p){if(p<0||p>=plots(l)||at(l,p)||whyNoNew(l,k))return false;pay(l,bcost(k,0,countB(l,k)));const t=BL[k].t*1.5;l.bl.push({k,l:0,p});l.q.push({p,t,tot:t});return true}
 function raze(l,p){const x=at(l,p);if(p<0||!x||l.q.some(q=>q.p===p))return false;for(let n=0;n<x.l;n++){const c=bcost(x.k,n);for(const r in c)gain(l,r,c[r]*.4)}l.bl=l.bl.filter(y=>y!==x);tally(l);return true}
 const canRaze=(l,x)=>x.p>=0&&!(x.k==='barracks'&&countB(l,'barracks')<2)&&!(x.k==='store'&&countB(l,'store')<2)&&!l.q.some(q=>q.p===x.p);
-// Farms, mills and quarries fill a basket with half as much again. Emptying one empties all of its kind.
-function collect(l,k){const r=MAKES[k],all=l.bl.filter(x=>x.k===k&&x.l),v=all.reduce((v,x)=>v+makes(l,x)*x.c*.5*inc(l),0),q=Math.min(v,roomFor(l,r));if(v)for(const x of all)x.c*=1-q/v;l.res[r]+=q;return q} // what does not fit stays in the baskets
 // Gear
 const gs=(h,k)=>{let v=0;for(const s in h.g){const g=GEAR[h.g[s].k];if(g.k===k)v+=g.v*h.g[s].t}return v};
 const maxTier=l=>l.b.armory?Math.min(5,1+Math.floor(l.b.armory/3)):0;
@@ -505,7 +502,6 @@ function step(dt){
       toast(x.l>1?`${BL[x.k].n} upgraded to level ${x.l}`:`${BL[x.k].n} built`);sfx('build');
       if(x.k==='keep'){const h=HK.find(h=>HR[h].at===x.l&&!me().heroes.find(y=>y.k===h).got);if(h)toast(`${HR[h].n} has joined you`);if(x.l===4||x.l===9)toast('You have another builder')}
     }
-    for(const x of l.bl)if(MAKES[x.k]&&x.l)x.c=Math.min(FULL,(x.c||0)+dt);
     if(l.b.hall)for(const h of l.heroes)if(!h.out&&heroOpen(l,h))addXp(l,h,.07*l.b.hall*dt);
     if(l.tq){l.tq.p+=dt*(1+.2*(l.b.barracks-1))*.9;while(l.tq&&l.tq.p>=1){l.tq.p--;l.tr[l.tq.k]++;if(!l.id)G.st.trained++;if(--l.tq.n<=0)l.tq=null}}
     const calm=G.t-l.ht>8;
@@ -541,7 +537,7 @@ function think(l){
   const P=PERS[l.id],D=l.id?dif():AUTO,mine=armyOf(l);
   for(let i=0;i<4;i++)l.grudge[i]*=.997;
   // Build the best-liked building, saving up for it if it is nearly affordable.
-  let saving=null;for(const k in MAKES)if(l.bl.some(x=>x.k===k&&x.c>=FULL))collect(l,k);
+  let saving=null;
   if(l.q.length<builders(l)){
     const o=l.bl.filter(x=>x.l&&x.l<MAXL&&(x.k==='keep'||x.l<=l.b.keep)&&!l.q.some(q=>q.p===x.p)).map(x=>[P.b[x.k]/x.l*(x.k==='keep'&&l.bl.filter(y=>y.l>=l.b.keep).length>5?1.6:1),x.p,bcost(x.k,x.l)]);
     const free=PLOT.map((q,i)=>i).filter(i=>i<plots(l)&&!at(l,i));
@@ -947,10 +943,9 @@ function drawTown(dt,real){
     tag(g,x,y+16,BL[b.k].n+(b.l?' '+b.l:'')+(up?' ▲':''),up?'#3c8a2e':'#14302c',town.s);
     if(q){bar(g,x,y+32,1-q.t/q.tot,'#ffc93c',town.s);tag(g,x,y+44,clock(q.t),'#14302c',town.s)}
     else if(b.k==='barracks'&&l.tq&&b===l.bl.find(z=>z.k==='barracks'))tag(g,x,y+36,'Training '+l.tq.n,'#a8693a',town.s);
-    if(ripe(b)){const by=y-58+Math.sin(performance.now()/400+x)*3,f=b.c/FULL;oval(g,'#14302c',x,by,18,18);oval(g,f>=1?'#ffc93c':'#f6f7ee',x,by,15.5,15.5);g.save();g.translate(x-11,by-11);g.scale(.92,.92);g.fillStyle=RES[MAKES[b.k]].c;g.fill(P2[MAKES[b.k]]);g.restore()}}
+  }
   drawFX(g,real,town.s);
 }
-const ripe=b=>MAKES[b.k]&&b.l&&b.c>=45; // baskets can be emptied from 45 seconds on
 
 // ---------- Input ----------
 // Touches arrive in screen coordinates; when the game is turned (phone upright), turn them too.
@@ -1011,8 +1006,6 @@ function tapAt(x,y){
 }
 function tapTown(wx,wy){
   const l=me();let b=null,bd=60;
-  for(const x of l.bl)if(ripe(x)){const [bx,by]=spot(x.p);if(Math.hypot(bx-wx,by-58-wy)<26){
-    const all=l.bl.filter(y=>y.k===x.k&&y.l),v=collect(l,x.k);if(v<1)return toast('Your Storehouse is full');sfx('coin');all.forEach((y,i)=>{const o=spot(y.p);fx({k:'txt',town:1,x:o[0],y:o[1]-40,t:1.3,s:i?'':'+'+fmt(v)+' '+RES[MAKES[x.k]].n.toLowerCase(),c:'#ffc93c'})});G.st.baskets=(G.st.baskets||0)+1;return}}
   const n=plots(l),try1=(p,o)=>{const d=Math.hypot(o[0]-wx,o[1]-18-wy);if(d<bd){bd=d;b=p}};
   for(const x of l.bl)try1(x.p,spot(x.p));for(let i=0;i<Math.min(PLOT.length,n+1);i++)if(!at(l,i))try1(i,PLOT[i]);
   if(b===null)return closeSheet();sfx('tap');
@@ -1224,12 +1217,12 @@ function hud(){
   $('app').classList.toggle('open',!!sheet);
   const l=me(),cap=capOf(l);
   setH('top',['f','w','s'].map(r=>`<button data-r="${r}" aria-label="${RES[r].n}: send a hero for more" class="${l.res[r]>=cap-1?'full':''}">${ico(r)}<b>${fmt(l.res[r])}</b><small>${l.res[r]>=cap-1?'Full':(rate(l,r)<0?'−':'+')+Math.abs(rate(l,r)).toFixed(1)}</small></button>`).join('')+`<button data-r="t" aria-label="Troops">${ico('x')}<b>${fmt(troopsAll(l))}</b><small>of ${troopRoom(l)}</small></button>`);
-  const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0,full=l.bl.filter(x=>MAKES[x.k]&&x.c>=FULL).length;
+  const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0;
   if(view==='map')setH('heroes',l.heroes.filter(h=>heroOpen(l,h)).map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(l.heroes.filter(h=>heroOpen(l,h)).length>1?`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All heroes">${ico('x')}<span>All</span><span>${allOn?'Tap target':'heroes'}</span></button>`:''));
   else{const soon=[...l.q].sort((a,b)=>a.t-b.t)[0];
     setH('heroes',`<div class="st"><button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
   const g=GOALS[G.goal];setH('goal',g?`${g[1]}${g[3]?` <small>+${g[3]} ${RES[g[2]].n.toLowerCase()}</small>`:''}`:'');$('goal').hidden=!g;
-  setH('bView',view==='map'?ico('h')+' City'+((ups||full)&&G.goal>1?`<span class="badge">${ups+(full?1:0)}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet?'hidden':'';
+  setH('bView',view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet?'hidden':'';
   setH('bSpeed',opt.spd+'×');const c=G.crown;$('crownbar').hidden=c.o<0;if(c.o>=0){const n=crownNeed(c.o);$('crownbar').textContent=n===Infinity||G.free?`${c.o?LORDS[c.o].n+' holds':'You hold'} the Crown Keep`:`${c.o?LORDS[c.o].n+' wins':'You win'} in ${clock(n-c.t)}`}
   drawSheet();
 }
@@ -1254,7 +1247,7 @@ $('bSpeed').onclick=()=>{opt.spd=opt.spd%3+1;saveOpt();sfx('tap');hud()};
 $('bPause').onclick=()=>{if(G.over)return;sfx('tap');menu('pause')};
 
 // ---------- Menus ----------
-const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Heroes already marching or returning can be picked too, and the All card sends or recalls everyone at once. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus, and tap full baskets to empty them. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: the 3rd on Brutal and Legend, the 4th on the rest. Troops beyond the first 100 eat food.</p>';
+const HELP='<p>Send heroes to gather food, wood and stone, and spend it on your city and troops. Loads brought home also speed up the builders. Tap a target, or drag to it from your city or a hero card, and the best army is picked for you. Drag an army to redirect it. Heroes already marching or returning can be picked too, and the All card sends or recalls everyone at once. Tap a resource at the top to send someone for more.</p><p>In the city, put buildings on empty plots, side by side with their own kind for a bonus. Farms, mills and quarries add to your stores by themselves. Bandit camps drop iron, hide and gems for hero gear. Special lands buff your whole kingdom.</p><p>Win by taking all three rival cities, or by holding the Crown Keep for 8 minutes once its gates open. Then your heroes sail to a new island with tougher rivals. The game saves as you play, so take your time. If your city is breached you lose supplies. After too many breaches it falls: the 3rd on Brutal and Legend, the 4th on the rest. Troops beyond the first 100 eat food.</p>';
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
@@ -1305,7 +1298,7 @@ function migrate(g){
   if(g.v===1){ // 0.1 to 0.3: one of each building, no gear
     const OLD=['wood','load','up','train','camp','keep3','vil','win','keep5','end'],spots=['farm','mill','barracks','quarry','store','smithy'];
     for(const l of g.lords){
-      l.bl=spots.map((k,p)=>({k,l:l.b[k],p,c:0})).concat([{k:'keep',l:l.b.keep,p:-1},{k:'walls',l:l.b.walls,p:-2}]);
+      l.bl=spots.map((k,p)=>({k,l:l.b[k],p})).concat([{k:'keep',l:l.b.keep,p:-1},{k:'walls',l:l.b.walls,p:-2}]);
       l.q=l.bq?[{p:l.bl.find(x=>x.k===l.bq.k).p,t:l.bq.t,tot:l.bq.tot}]:[];delete l.bq;
       l.mat={iron:0,hide:0,gem:0};l.bag=[];l.land={};for(const h of l.heroes){h.g={};h.sr=0;h.p=h.p||{}}
     }
@@ -1373,7 +1366,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,collect,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>
