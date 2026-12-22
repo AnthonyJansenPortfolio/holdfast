@@ -1,5 +1,5 @@
 // Checks the music: loudness of each mood, the switches, and that it plays on without piling up.
-// Usage: node holdfast/tools/music.js [folder for WAV files]
+// Usage: node tools/music.js [folder for WAV files]
 const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:874,height:402}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,x);if(!c)process.exitCode=1},W=ms=>p.waitForTimeout(ms);

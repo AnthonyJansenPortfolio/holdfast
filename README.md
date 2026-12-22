@@ -4,7 +4,7 @@ A single-player kingdom strategy game for phones: build a city, drag heroes and
 armies over an island, and outlast three computer lords who play by the same
 rules. Target device: iPhone 16 Pro, horizontal only. Working title.
 
-- **Play:** https://anthonyjansenportfolio.github.io/Portfolio/holdfast/
+- **Play:** https://anthonyjansenportfolio.github.io/holdfast/
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
   Share → Add to Home Screen.
 

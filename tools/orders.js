@@ -1,5 +1,5 @@
 // Checks redirecting armies from the send panel and moving everyone at once.
-// Usage: node holdfast/tools/orders.js [screenshot folder]
+// Usage: node tools/orders.js [screenshot folder]
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),errs=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':x);if(!c)process.exitCode=1},w=t=>p.waitForTimeout(t),shot=async n=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})};

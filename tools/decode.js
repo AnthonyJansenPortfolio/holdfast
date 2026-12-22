@@ -1,5 +1,5 @@
 // Reads a save code and prints how the match has gone, for balance work.
-// Usage: node holdfast/tools/decode.js <file with a code> [--json]
+// Usage: node tools/decode.js <file with a code> [--json]
 const fs=require('fs'),z=require('zlib'),txt=fs.readFileSync(process.argv[2],'utf8').replace(/\s+/g,'');
 const m=/[Hh][Oo][Ll][Dd]1-([zp])-([\d.]+)-([0-9a-z]+)-([A-Za-z0-9~_]+)/.exec(txt);if(!m){console.log('No save code found');process.exit(1)}
 let b=Buffer.from(m[4].replace(/~/g,'+').replace(/_/g,'/'),'base64');if(m[1]==='z')b=z.inflateRawSync(b);const g=JSON.parse(b);

@@ -1,4 +1,4 @@
-// Checks for bugs that were fixed once. Usage: node holdfast/tools/regress.js
+// Checks for bugs that were fixed once. Usage: node tools/regress.js
 const path=require('path').resolve(__dirname,'../index.html'),{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:874,height:402},hasTouch:true,isMobile:true}),p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n,v?'':x);

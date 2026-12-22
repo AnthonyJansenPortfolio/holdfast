@@ -1,5 +1,5 @@
 // Checks save codes and the conversion of old saves.
-// Usage: node holdfast/tools/saves.js [old save JSON files...]
+// Usage: node tools/saves.js [old save JSON files...]
 const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto('file://'+path.resolve(__dirname,'../index.html'));
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
