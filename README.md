@@ -7,7 +7,6 @@ rules. Target device: iPhone 16 Pro, horizontal only. Working title.
 - **Play:** https://anthonyjansenportfolio.github.io/Portfolio/holdfast/
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
   Share → Add to Home Screen.
-- **Also a Claude artifact** with the same `index.html`. Saves are separate.
 
 Same setup as Spire: everything is in `index.html`, no build step.
 
