@@ -1,0 +1,4 @@
+// Serves the game on this machine for the tests and gives its address. Chromium sometimes comes back with
+// empty storage when a file:// page is reloaded, which looks like a lost save, so tests that reload use this.
+const http=require('http'),fs=require('fs'),path=require('path'),root=path.resolve(__dirname,'..'),TYPE={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png'};
+module.exports=()=>new Promise(done=>{const s=http.createServer((q,r)=>{const f=path.join(root,path.normalize(q.url.split('?')[0]));if(!f.startsWith(root+path.sep))return r.writeHead(404).end();fs.readFile(f,(e,d)=>e?r.writeHead(404).end():r.writeHead(200,{'Content-Type':TYPE[path.extname(f)]||'application/octet-stream'}).end(d))});s.listen(0,'127.0.0.1',()=>{s.unref();done(`http://127.0.0.1:${s.address().port}/index.html`)})});

@@ -16,6 +16,6 @@ Read `README.md` first, then the top of `CHANGELOG.md`.
 - Never commit screenshots or scratch files.
 - Until December 2026 this game lived in the `Portfolio` repo, under `holdfast/`.
 - Test with `node tools/smoke.js`, `tools/orders.js`, `tools/saves.js`,
-  `tools/tour.js`, `tools/menus.js` and `tools/music.js`. They can run at the same time.
+  `tools/tour.js`, `tools/menus.js`, `tools/music.js` and `tools/rules.js`. They can run at the same time.
 - The owner wants finished, tested updates released to `main` without being asked
   each time.

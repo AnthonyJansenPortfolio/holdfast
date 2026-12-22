@@ -67,7 +67,18 @@ Gear is `h.g[slot] = {k, t}` (kind, tier) and spare pieces are in `l.bag`. `gs(h
 
 Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game is closed.
 
+## Rules added in 0.9.0
+
+- `SHIELD`: no city can be attacked before this many seconds, by anyone (`shielded()`).
+- `STAY`: seconds you may stay after a win. `G.leave` is when time runs out; then `G.over.done` is set and only sailing is left.
+- Raiders are armies with `o: BAND` (4). They are not in `G.lords`, so use `lordOf(army)`, `heroOf(army)` and `homeOf(army)`. `raid` sends them; stolen goods wait in `site.loot`.
+- `G.past` holds a short record of the last four islands (`history`).
+- `node tools/rules.js` checks all of this.
+
 ## Balance in 0.6.0
+
+These numbers are from before 0.9.0, which removed the `quiet` time per tier and made rivals fight far more.
+
 
 `DIFF` holds everything a tier changes, in steps of about 10%. The owner finds Easy about right and
 found the old Normal (0.5.0) nearly impossible, so Easy is the anchor and Legend is close to the old Normal.

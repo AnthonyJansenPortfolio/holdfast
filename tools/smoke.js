@@ -6,7 +6,7 @@ p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1},shot=async n=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})},w=t=>p.waitForTimeout(t);
 const scr=(x,y)=>p.evaluate(([x,y])=>{const c=HF.cam;return[(x-c.x)*c.z+innerWidth/2,(y-c.y)*c.z+innerHeight/2]},[x,y]);
 const drag=async(a,b)=>{await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+b[0])/2,(a[1]+b[1])/2,{steps:4});await p.mouse.move(...b,{steps:4})};
-await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));await w(900);await shot('1menu');
+await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto(await require('./serve.js')());await w(900);await shot('1menu');
 await p.tap('[data-m=new]');await p.tap('[data-m=start]');await w(500);await shot('2map');
 const n=await p.evaluate(()=>{const l=HF.G.lords[0],n=HF.G.nodes.filter(n=>n.r==='w').sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];return{x:n.x,y:n.y,id:n.id,cx:l.x,cy:l.y}});
 await drag(await scr(n.cx,n.cy),await scr(n.x,n.y));await w(200);await shot('3drag');await p.mouse.up();await w(200);

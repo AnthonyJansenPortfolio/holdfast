@@ -2,6 +2,15 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.9.0
+
+- **Every city is shielded for the first 15 minutes**, yours and theirs. Armies outside the walls are still fair game. After that, anyone can attack anyone. Rivals no longer have a separate waiting time.
+- **Bandits send out raiders.** Small bands leave the camps to steal from resource spots and drive weak garrisons out of villages. What they carry off piles up in their camp for whoever beats it.
+- **Smarter rivals who fight more.** They plan each attack against your real troops and walls, turn back when a fight can't be won, run from stronger armies, rush home to break a siege and rescue their villages. They also go after each other more.
+- **After you win, you can stay 5 more minutes**, then your heroes sail. No more farming camps until everything is maxed.
+- Save codes now include a short record of the islands you finished.
+- The camp panel now shows the right reward. It used to promise more than the camp paid.
+
 ## 0.8.2
 
 - **Music on the main menu.** It has its own tune, which starts at your first tap because phones don't let a game play sound before that. There is a music switch on the menu too.

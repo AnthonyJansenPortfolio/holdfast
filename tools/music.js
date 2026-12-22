@@ -3,7 +3,7 @@
 const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:874,height:402}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,x);if(!c)process.exitCode=1},W=ms=>p.waitForTimeout(ms);
-await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.evaluate(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.reload(); // set once: an init script runs again on the last reload and can undo the switch
+await p.goto(await require('./serve.js')());await p.evaluate(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.reload(); // set once: an init script runs again on the last reload and can undo the switch
 for(const mood of ['menu','town','map','war']){const r=await p.evaluate(async mood=>{const c=new OfflineAudioContext(1,44100*30,44100),g=c.createGain(),f=c.createBiquadFilter();g.gain.value=HF.mus.vol;f.type='lowpass';f.frequency.value=2400;g.connect(f).connect(c.destination);let t=.1,n=0;while(t<27){t+=HF.playBar(c,g,t,mood);n++}
  const d=(await c.startRendering()).getChannelData(0);let pk=0,sq=0,quiet=0;for(let i=0;i<d.length;i++){pk=Math.max(pk,Math.abs(d[i]));sq+=d[i]*d[i]}for(let s=0;s<26;s++){let m=0;for(let i=s*44100;i<(s+1)*44100;i++)m=Math.max(m,Math.abs(d[i]));if(m<.01)quiet++}
  return{pk,rms:Math.sqrt(sq/d.length),quiet,n,pcm:Array.from(d.filter((_,i)=>i%2===0),v=>Math.round(Math.max(-1,Math.min(1,v))*32767))}},mood);

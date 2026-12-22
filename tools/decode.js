@@ -13,5 +13,6 @@ console.log('Buildings',L.bl.map(x=>x.k+x.l).join(' '));
 console.log('Heroes',L.heroes.map(h=>`${h.k} L${h.lv} skill${h.sr} perks ${JSON.stringify(h.p)} gear ${Object.values(h.g).map(x=>x.k+x.t).join('+')||'-'}`).join('\n       '));
 console.log('Stats',JSON.stringify(g.st),'goal',g.goal);
 g.lords.forEach((l,i)=>console.log(`Lord ${i}`,l.alive?`keep ${l.b.keep}, levels ${l.bl.reduce((s,x)=>s+x.l,0)}, home troops ${sum(l.tr)}, wall ${n(l.wall)}`:'out'));
+for(const q of g.past||[])console.log(`\nBefore this, island ${q.isl}: ${n(q.t/60)} minutes. ${q.why}${q.won?` Won at ${n(q.won.t/60)} min with hero levels ${q.won.lv.join('/')}.`:''} Left with ${q.heroes.map(h=>`${h[0]} L${h[1]} skill${h[2]}`).join(', ')}\n  Stats ${JSON.stringify(q.st)}\n  ${q.ev.map(e=>e.join(' ')).join('\n  ')}`);
 console.log('\nmin | food wood stone | keep/troops/levels: you, raider, conqueror, wealthy');for(const e of g.log)console.log(String(e[0]).padStart(5),'|',e.slice(1,4).join(' ').padEnd(18),'|',[0,1,2,3].map(i=>e.slice(4+i*3,7+i*3).join('/')).join('  '));
 console.log('\nEvents');for(const e of g.ev)console.log(e[0],e[1]);
