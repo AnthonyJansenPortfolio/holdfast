@@ -2,6 +2,17 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.12.0
+
+- **Trebuchets,** from Keep level 4. They break walls 5 times faster and guard a city or outpost well, but they are slow and weak in the open. They are only suggested for cities and for guarding your own places.
+- **Villages and lands are worth guarding.** They used to raise a big free garrison that nobody could beat, so nobody tried. Now they have a small militia, and rivals do come for them. Tap your own site to guard it with a hero, or to drop troops off and have the hero return. You can call the troops back at any time.
+- **Governor.** Post a hero in your city to lead its defense with their skill, gear and perks. Building and training go faster while they are home.
+- **Two new heroes:** Demetrius the Besieger at Keep 6 and Archimedes, the best Governor, at Keep 7. Rivals have them too from the second island on.
+- **Troops gather differently.** Cavalry carry the most, infantry work fastest, archers carry little, and trebuchets are best left at home.
+- **The Barracks shows how many of each kind you have,** at home, out and in training, with a bar to compare them.
+- **Better picks.** Heroes sent together now share troops, so Tomoe gets the archers. Gathering takes the troops your fighters need least.
+- Your current game carries over. Sites you hold lose their free garrison, and so do your rivals'.
+
 ## 0.11.0
 
 - **Gear and skills have a limit on each island too:** Rare gear and skill rank 3 on the first, Epic and rank 4 on the second, Legendary and rank 5 from the third on. Anything better that you already own is kept, and rivals follow the same rule.

@@ -4,7 +4,7 @@ const fs=require('fs'),z=require('zlib'),txt=fs.readFileSync(process.argv[2],'ut
 const m=/[Hh][Oo][Ll][Dd]1-([zp])-([\d.]+)-([0-9a-z]+)-([A-Za-z0-9~_]+)/.exec(txt);if(!m){console.log('No save code found');process.exit(1)}
 let b=Buffer.from(m[4].replace(/~/g,'+').replace(/_/g,'/'),'base64');if(m[1]==='z')b=z.inflateRawSync(b);const g=JSON.parse(b);
 if(process.argv[3]==='--json'){console.log(JSON.stringify(g,null,1));process.exit()}
-const L=g.lords[0],n=x=>Math.floor(x),sum=u=>n(u.i+u.a+u.c);
+const L=g.lords[0],n=x=>Math.floor(x),sum=u=>n(u.i+u.a+u.c+(u.t||0));
 console.log(`Saved by ${m[2]}. Started on ${g.meta.born}, played on ${g.meta.vers.join(', ')}. Schema ${g.v}`);
 console.log(`Island ${g.isl}, ${(g.v<3?['Easy','Normal','Hard']:['Easy','Normal','Tough','Hard','Brutal','Legend'])[g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
 if(g.over)console.log('Over:',g.over.win?'won,':'lost,',g.over.why);

@@ -78,6 +78,16 @@ Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game
 - `G.past` holds a short record of the last four islands (`history`).
 - `node tools/rules.js` checks all of this.
 
+## Rules added in 0.12.0
+
+- Troop type `t` is the trebuchet (`TREB` has its numbers). `TK` is every type, `FOOT` is all but trebuchets. `sum` adds a missing `t` to old troop objects.
+- `TR[t].carry` and `.work` decide hauling and gathering speed; `haulers` picks who gathers.
+- `s.cap` is a site's own militia (`siteCap`). Troops posted by the owner are `s.g`, also counted in `s.u`. `post` leaves them, `unpost` sends them home through `l.back`. `a.drop` marks an army that will post.
+- `l.gov` is the Governor's key; `govOf` returns the hero only while at home. They count in `atkOf`, `defOf`, `eff` and `strike`.
+- `G.siteT` spaces out rival attacks on the player's sites.
+- Rivals get Demetrius and Archimedes from island 2. With them on island 1, the scripted player (Normal, a decision every 15 s) won 1 of 10 matches; without, 6 of 12; in 0.11.0, 7 of 10.
+- `node tools/garrison.js [screenshot folder]` checks all of this.
+
 ## Balance in 0.6.0
 
 These numbers are from before 0.9.0, which removed the `quiet` time per tier and made rivals fight far more.
