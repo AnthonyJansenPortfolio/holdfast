@@ -2,6 +2,10 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.10.0
+
+- **Heroes have a highest level on each island:** 15 on the first, then 20, 25 and 30 from the fourth on. Sail on to raise it. Heroes who are already higher keep their level, and rivals follow the same rule.
+
 ## 0.9.0
 
 - **Every city is shielded for the first 15 minutes**, yours and theirs. Armies outside the walls are still fair game. After that, anyone can attack anyone. Rivals no longer have a separate waiting time.

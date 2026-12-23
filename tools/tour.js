@@ -2,7 +2,7 @@
 // Also checks at every step that the talk box covers neither the target nor an open panel.
 // Usage: node tools/tour.js [screenshot folder]   (keep the folder outside the repo)
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
-(async()=>{const b=await chromium.launch(),url='file://'+path.resolve(__dirname,'../index.html');
+(async()=>{const b=await chromium.launch(),url=await require('./serve.js')();
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
 async function play(name,upright,saved){
   const cx=await b.newContext({viewport:upright?{width:402,height:874}:{width:874,height:402},isMobile:true,hasTouch:true}),p=await cx.newPage(),w=t=>p.waitForTimeout(t),errs=[];p.setDefaultTimeout(4000);

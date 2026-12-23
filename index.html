@@ -129,7 +129,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.9.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.10.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -319,7 +319,8 @@ const heroOf=a=>a.o===BAND?RAIDER:G.lords[a.o].heroes.find(h=>h.k===a.h);
 const RAIDER={k:'raid',lv:1,xp:0,p:{},g:{},sr:0},NOBODY={id:BAND,alive:true,land:{},mat:{},b:{smithy:0,hosp:0,keep:1}};
 const lordOf=a=>a.o===BAND?NOBODY:G.lords[a.o];
 const xpNeed=lv=>Math.round(45*lv**1.5);
-function addXp(l,h,v){if(h.lv>=30||l===NOBODY)return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<30&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(PK)[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else toast(`${HR[h.k].n} reached level ${h.lv}`+(perkPts(h)>0?'. Tap the card to pick a perk':''))}}
+const lvCap=(isl=G.isl)=>Math.min(30,10+5*isl); // 15 on the first island, 5 more on each after it. Heroes already above it keep their level
+function addXp(l,h,v){if(h.lv>=lvCap()||l===NOBODY)return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(PK)[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this island':'')+(perkPts(h)>0?'. Tap the card to pick a perk':''))}if(h.lv>=lvCap())h.xp=0}
 const carry=a=>sum(a.u)*K.carry*(a.h==='tam'?1.4:1)*(1+.15*perk(heroOf(a),'gath')+gs(heroOf(a),'carry')),loadOf=a=>a.load.f+a.load.w+a.load.s;
 const gRate=(l,h,n)=>(5+n*.07)*(h.k==='tam'?1.5:1)*(1+.02*h.lv)*(1+.15*perk(h,'gath')+gs(h,'gath'))*inc(l);
 // Why a building can't go up a level right now, or '' if it can.
@@ -1151,7 +1152,7 @@ function sheetBody(){
     const h=l.heroes.find(x=>x.k===v),H=HR[v],a=h.out&&byId(G.armies,h.out);
     let s=head(`${H.n}, level ${h.lv}`,`${H.role} hero. ${H.d} Leads up to ${armyCap(l,h)}.`);
     if(a)s+=`<div class="out"><b>${TXT[a.st]}</b> with ${Math.floor(sum(a.u))} troops, carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.</div>`+(a.st==='flee'||a.st==='home'?'':`<button class="go" style="position:static" data-a="recall" data-v="${a.id}">Call home</button>`);
-    s+=`<div class="bar"><i style="width:${Math.round(h.xp/xpNeed(h.lv)*100)}%"></i></div><p>${h.lv>=30?'Highest level.':`${Math.floor(h.xp)} of ${xpNeed(h.lv)} experience.`}</p>`;
+    s+=`<div class="bar"><i style="width:${h.lv>=lvCap()?100:Math.round(h.xp/xpNeed(h.lv)*100)}%"></i></div><p>${h.lv>=30?'Highest level.':h.lv>=lvCap()?`Level ${lvCap()} is the highest on this island. ${h.lv<lvCap(G.isl+1)?`Win and sail on to reach ${lvCap(G.isl+1)}.`:'Win and sail on to raise it.'}`:`${Math.floor(h.xp)} of ${xpNeed(h.lv)} experience.`}</p>`;
     if(perkPts(h)>0)s+=`<h2 style="font-size:19px">Pick a perk</h2><div class="rows">`+Object.entries(PK).map(([k,x])=>`<button data-a="perk" data-v="${k}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')+'</div>';
     s+=`<div class="slots">${Object.keys(SLOT).map(k=>{const g=h.g[k];return`<button data-a="slot" data-v="${k}" style="${g?`border:2px solid ${TIER[g.t][1]}`:''}">${ico(k)}<span>${g?GEAR[g.k].n:SLOT[k][0]}</span><small>${g?TIER[g.t][0]:'Empty'}</small></button>`}).join('')}</div>`;
     const have=Object.entries(h.p).filter(x=>x[1]).map(([k,n])=>PK[k][0]+(n>1?' '+n:'')).join(', ');
@@ -1431,7 +1432,7 @@ const HOW=[
  ['Orders',[['x','Tap a target. The best hero and troops are picked for you, so just press March.'],['m','You can also drag to it from your city or a hero card. Drag an army to redirect it.'],['k','The All card sends everyone at once, or calls them all home.']]],
  ['City',[['h','Tap a building to upgrade it, or an empty plot to build. The Keep opens more plots.'],['w','Farms, mills and quarries fill your stores by themselves. Side by side with their own kind, they make more.'],['f','Short of something? Tap it at the top to send a hero for it. Each load also hurries the builders.']]],
  ['Troops',[['i','Infantry beat cavalry, cavalry beat archers, and archers beat infantry.'],['x','Train them at the Barracks. More Barracks levels and a higher Keep make room for more.'],['f','Troops beyond the first 100 eat food.']]],
- ['Heroes',[['charm','Heroes learn by gathering and fighting. Pick a perk every 3 levels.'],['armor','Bandit camps drop iron, hide and gems. An Armory turns them into gear. Camps also send out raiders to steal.'],['k','Tomoe joins at Keep 3 and Joan at Keep 5. The Hero hall improves skills.']]],
+ ['Heroes',[['charm','Heroes learn by gathering and fighting. Pick a perk every 3 levels. The highest level is 15 on the first island and 5 more on each new one.'],['armor','Bandit camps drop iron, hide and gems. An Armory turns them into gear. Camps also send out raiders to steal.'],['k','Tomoe joins at Keep 3 and Joan at Keep 5. The Hero hall improves skills.']]],
  ['Lands',[['h','Villages pay you every second for as long as you hold them.'],['charm','The four special lands strengthen your whole kingdom and bring in materials.'],['x','Rivals want them too, and will come to take them.']]],
  ['Winning',[['k','Take all three rival cities, or hold the Crown Keep for 8 minutes once its gates open.'],['i','Every city is shielded for the first 15 minutes. If yours is breached you lose supplies. The 4th breach ends your rule, or the 3rd on Brutal and Legend.'],['m','After a win you can stay 5 more minutes. Then your heroes sail to a new island with tougher rivals.']]]];
 let howAt=0;
@@ -1444,7 +1445,7 @@ function menu(k){
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
   if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how">${HOW[howAt][1].map(x=>`<div>${ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
-  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep their levels and perks. Rivals on island ${G.isl+1} are stronger.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
+  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep their levels and perks. Rivals on island ${G.isl+1} are stronger${lvCap(G.isl+1)>lvCap()?`, and heroes can reach level ${lvCap(G.isl+1)} there`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
   box.dataset.k=k;
 }
 $('mbox').addEventListener('click',e=>{
@@ -1559,7 +1560,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>
