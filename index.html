@@ -60,7 +60,7 @@ svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg
 #sheet{position:absolute;z-index:7;right:max(10px,var(--sr));top:max(8px,var(--st));width:350px;max-height:calc(100% - 16px - var(--sb));background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 14px;overflow-y:auto;display:grid;align-content:start;gap:7px;touch-action:manipulation;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #sheet .go{position:sticky;bottom:0;z-index:1}
 .badge{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#3c8a2e;border:2px solid #fff;color:#fff;font-size:13px;line-height:18px;text-align:center;padding:0 4px}
-.st{display:grid;gap:6px}.st button{background:rgba(20,48,44,.93);text-align:left;display:flex;gap:8px;align-items:center;width:190px;line-height:1.15;font-size:14px;padding:4px 10px}.st small{display:block;font-size:13px;color:var(--mute);font-weight:500}.st .free{border-color:var(--good)}
+.st{display:grid;gap:6px}.st button{pointer-events:auto;background:rgba(20,48,44,.93);text-align:left;display:flex;gap:8px;align-items:center;width:190px;line-height:1.15;font-size:14px;padding:4px 10px}.st small{display:block;font-size:13px;color:var(--mute);font-weight:500}.st .free{border-color:var(--good)}
 .gain{display:flex;justify-content:space-between;gap:10px}.gain b{white-space:nowrap}.gain em{font-style:normal;color:var(--good)}
 .mix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mix div{background:var(--card);border-radius:10px;padding:4px 2px 3px;font-weight:800;font-size:17px;line-height:1.15;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px}.mix small{grid-column:span 2;text-align:center;font-size:13px;font-weight:500;color:var(--mute)}.mix .z{opacity:.4}
 .out{background:var(--card);border-radius:10px;padding:7px 10px;line-height:1.25}
@@ -89,6 +89,9 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 .seg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#menu .seg button{padding-left:0;padding-right:0;font-size:14px}.seg .on{background:var(--ink);color:#14302c}
 .ver{font-size:13px;color:var(--mute)}
 #upd{position:absolute;z-index:9;left:50%;transform:translateX(-50%);top:max(60px,var(--st));background:var(--acc);color:#2b2100}
+#menu.wide{background:rgba(20,48,44,.97);justify-items:center;padding:8px max(16px,var(--sr)) max(8px,var(--sb)) max(16px,var(--sl))}#menu.wide>div{width:100%;gap:7px}
+.team{display:grid;gap:7px}#menu .team button{display:grid;grid-template-columns:46px 1fr;gap:0 9px;align-items:start;align-content:start;text-align:left;padding:7px 9px;line-height:1.15;font-size:17px;height:100%;border:2px solid var(--line)}#menu .team button.on{border-color:var(--acc);background:#2b5d54}.team span svg{width:46px;height:46px;display:block}.team em{font-style:normal;color:var(--acc);font-size:14px}.team small{display:block;font-size:14px;font-weight:500;line-height:1.18;margin-top:2px}
+#menu .bar3{display:flex;gap:8px;align-items:center}#menu .bar3>div{flex:1}#menu .bar3 p{font-size:15px;color:var(--mute);line-height:1.15}#menu .bar3 button{flex:none;width:auto;min-width:84px;min-height:44px}
 #menu .how{display:grid;gap:7px}.how div{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px;line-height:1.25}.how svg.i{width:26px;height:26px;color:var(--acc)}
 /* The tour: a lit hole over what to touch, a hand, and a hero who talks. Only the talk box takes touches. */
 #tour{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
@@ -129,7 +132,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.13.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.14.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -202,19 +205,33 @@ const GEAR={
 const TIER=[null,['Common','#aeb9b3'],['Fine','#8fdc6b'],['Rare','#6fb7ff'],['Epic','#d294ff'],['Legendary','#ffc93c']];
 // Special lands give their owner a kingdom-wide buff and materials.
 const LAND={c:['Horse Pastures','f','hide','Cavalry hit 15% harder'],i:['Iron Hills','s','iron','Infantry hit 15% harder'],a:['Old Yew Forest','w','hide','Archers hit 15% harder'],xp:['Gem Caves','s','gem','Heroes learn 25% faster']};
-// Heroes: historical figures (the short keys are internal and stay fixed for saves). Every lord has the same four kinds.
+// Heroes: historical figures (the short keys are internal and stay fixed for saves). For each island you pick one Governor and four leaders.
+// Leaders take armies out. t: the troops they lead best. out: what they add on the map from the first minute. war: in any fight. sk: their skill.
 const HR={
- tam:{n:'Cleopatra',role:'Gatherer',t:'a',at:1,col:'#7fb04a',hair:'#1d1a22',d:'Gathers 50% faster and carries 40% more.',sk:'Royal physicians: brings some of the fallen back'},
- bram:{n:'Leonidas',role:'Infantry',t:'i',at:1,col:'#c2553f',hair:'#5b3a22',d:'Infantry hit 25% harder.',sk:'Shield wall: halves damage for 5 seconds'},
- wren:{n:'Tomoe',role:'Archers',t:'a',at:3,col:'#4d8fa8',hair:'#22242b',d:'Archers hit 25% harder.',sk:'Volley: a burst of extra damage'},
- isol:{n:'Joan',role:'Cavalry',t:'c',at:5,col:'#8b5fb0',hair:'#6b4227',d:'Cavalry hit 25% harder. Marches 25% faster.',sk:'Charge: a burst of extra damage'},
- deme:{n:'Demetrius',role:'Siege',t:'t',at:6,col:'#a8763a',hair:'#3a2a1c',d:'Trebuchets hit 25% harder. His army breaks walls 50% faster.',sk:'City taker: a burst of extra damage'},
- arch:{n:'Archimedes',role:'Defense',t:'t',at:7,col:'#5a7d8c',hair:'#d9d6cc',d:'Trebuchets hit 25% harder. A master builder.',sk:'Burning mirrors: a burst of extra damage'}};
-const ARMS={tam:'sickle',bram:'spear',wren:'bow',isol:'lance',deme:'spring',arch:'spring'}; // the weapon that suits each hero
-const HK=Object.keys(HR);
+ bram:{n:'Leonidas',role:'Infantry',t:'i',col:'#c2553f',hair:'#5b3a22',out:'Infantry with him gather 40% faster',war:'Infantry hit 25% harder',sk:'Shield wall: halves damage for 5 seconds'},
+ wren:{n:'Tomoe',role:'Archers',t:'a',col:'#4d8fa8',hair:'#22242b',out:'Archers with her carry twice as much',war:'Archers hit 25% harder',sk:'Volley: a burst of extra damage'},
+ isol:{n:'Joan',role:'Cavalry',t:'c',col:'#8b5fb0',hair:'#6b4227',out:'Marches 25% faster',war:'Cavalry hit 25% harder',sk:'Charge: a burst of extra damage'},
+ deme:{n:'Demetrius',role:'Siege',col:'#a8763a',hair:'#3a2a1c',out:'His loads hurry the builders twice as much',war:'Hits camps, villages and cities 20% harder. Breaks walls 50% faster',sk:'City taker: a burst, stronger against places'},
+ saca:{n:'Sacagawea',role:'Gatherer',col:'#7fb04a',hair:'#1d1a22',skin:'#c98f62',out:'Gathers 50% faster, carries 40% more',war:'20% more of her fallen recover',sk:'Safe trail: brings some of the fallen back'},
+ hann:{n:'Hannibal',role:'Tactics',col:'#3f6f8f',hair:'#2a1c14',skin:'#b97e54',out:'Leads 15% more troops',war:'Hits 20% harder with infantry, archers and cavalry together',sk:'Encircle: the enemy can’t hit back for 3 seconds'},
+ khut:{n:'Khutulun',role:'Hunter',col:'#b0457a',hair:'#1d1a22',skin:'#e3b184',out:'Camps pay her 50% more',war:'Hits armies in the open 25% harder',sk:'Throw: knocks out a share of the enemy'},
+ spar:{n:'Spartacus',role:'Recruiter',col:'#6d7a3a',hair:'#4a2f1c',out:'15% of those he beats join his army',war:'Hits harder as his army shrinks, up to 30%',sk:'Uprising: hits 50% harder for 6 seconds'}};
+// Governors never leave the city. do: their work from the first minute, with p their strength. aid: what they give your armies. def: when the city is attacked.
+const GV={
+ tam:{n:'Cleopatra',role:'Wealth',col:'#2f8f86',hair:'#1d1a22',do:p=>`Farms, mills and quarries make ${pc(p)} more`,aid:p=>`Armies carry ${pc(p)} more`,def:'Walls hold twice as long'},
+ arch:{n:'Archimedes',role:'Building',col:'#5a7d8c',hair:'#d9d6cc',do:p=>`Buildings go up ${pc(2*p)} faster`,aid:()=>'Trebuchets cost half and train twice as fast',def:'50% more militia'},
+ sunt:{n:'Sun Tzu',role:'Training',col:'#a34a3a',hair:'#2a2422',skin:'#e3b184',do:p=>`Troops train ${pc(2*p)} faster`,aid:p=>`Armies hit ${pc(p/2)} harder`,def:'Defenders are 20% tougher'},
+ wuze:{n:'Wu Zetian',role:'Upkeep',col:'#b98a2c',hair:'#1d1a22',skin:'#f0cda6',do:p=>`Troops cost ${pc(.75*p)} less`,aid:()=>'Big armies eat half as much',def:'Archers in the city hit 50% harder'},
+ flor:{n:'Nightingale',role:'Healing',col:'#6a6fa8',hair:'#5a3b22',do:p=>`Leaders learn ${pc(2*p)} faster`,aid:p=>`${pc(1.5*p)} more of the fallen recover`,def:'40% of fallen defenders recover'},
+ zhen:{n:'Zheng He',role:'Travel',col:'#2f6fa1',hair:'#2a2422',skin:'#dba878',do:p=>`Armies march ${pc(p)} faster`,aid:p=>`Villages and lands pay ${pc(3*p)} more`,def:'Cavalry in the city hit 50% harder'}};
+const LK=Object.keys(HR),GK=Object.keys(GV);for(const k of GK)HR[k]=GV[k];
+const ARMS={bram:'spear',wren:'bow',isol:'lance',deme:'spring',saca:'sickle',hann:'bow',khut:'lance',spar:'spear'}; // the weapon that suits each leader
+const CREW={gov:'tam',heroes:['bram','wren','isol','saca']}; // who goes unless you choose, and in the tour
 HR.raid={n:'Bandits',col:'#3a2c26'}; // leads the raiders that camps send out
-// Perks: a hero picks one every 3 levels.
+// Perks: a hero picks one every 3 levels. PK for leaders, PG for Governors.
 const PK={dmg:['Fierce','Army hits 15% harder'],size:['Commander','Leads 6% more troops'],spd:['Swift','Marches 12% faster'],gath:['Provider','Gathers 15% faster, carries 15% more'],heal:['Healer','15% more of the fallen recover']};
+const PG={rich:['Treasurer','Farms, mills and quarries make 4% more'],mason:['Mason','Buildings go up 8% faster'],drill:['Drillmaster','Troops train 8% faster'],teach:['Teacher','Leaders learn 8% faster'],guard:['Warden','Defenders are 8% tougher']};
+const perksOf=h=>GV[h.k]?PG:PK;
 const perk=(h,k)=>h.p[k]||0,perkPts=h=>Math.floor(h.lv/3)-Object.values(h.p).reduce((a,b)=>a+b,0);
 const LORDS=[{n:'You',c:'#2f7de1',x:300,y:1490},{n:'Attila',c:'#d63c31',x:1500,y:1500},{n:'Alexander',c:'#8e44c9',x:1490,y:300},{n:'Croesus',c:'#ef8e1f',x:310,y:310}];
 const BAND=4;LORDS.push({n:'Bandits',c:'#5a3d33'}); // raiders belong to nobody on G.lords; lordOf gives them a stand-in
@@ -254,14 +271,14 @@ const GOALS=[
  ['plot','Put a new building on an empty plot','w',150,()=>me().bl.filter(x=>x.l).length>8,1],
  ['train','Train 10 troops at the Barracks','w',120,()=>G.st.trained>=10,1],
  ['camp','Beat a bandit camp','s',150,()=>G.st.camps>0],
- ['keep3','Raise your Keep to level 3 to recruit Tomoe Gozen','f',250,()=>heroOpen(me(),me().heroes[2]),1],
+ ['keep3','Raise your Keep to level 3 for more plots and troops','f',250,()=>me().b.keep>2,1],
  ['vil','Capture a village for steady income','w',300,()=>G.st.vils>0],
  ['arm','Build an Armory','s',250,()=>me().b.armory>0,1],
  ['gear','Forge gear for a hero','f',300,()=>me().heroes.some(h=>Object.keys(h.g).length)],
  ['win','Win a battle against a rival army','s',300,()=>G.st.wins>0],
- ['keep5','Raise your Keep to level 5 to recruit Joan of Arc','f',500,()=>heroOpen(me(),me().heroes[3]),1],
+ ['keep5','Raise your Keep to level 5 for more plots and troops','f',500,()=>me().b.keep>4,1],
  ['land','Capture a special land for its buff','w',800,()=>G.sites.some(s=>s.b&&s.o===0)],
- ['skill','Improve a hero’s skill at the Hero hall','f',800,()=>me().heroes.some(h=>h.sr>0),1],
+ ['skill','Improve a hero’s skill at the Hero hall','f',800,()=>crewOf(me()).some(h=>h.sr>0),1],
  ['fine','Upgrade a piece of gear to Rare','s',1500,()=>me().heroes.some(h=>Object.values(h.g).some(g=>g.t>2))],
  ['keep10','Raise your Keep to level 10','f',3000,()=>me().b.keep>9,1],
  ['end','Take every rival city, or hold the Crown Keep for 8 minutes','f',0,()=>false]];
@@ -272,10 +289,34 @@ try{opt={...opt,tiers:3,...JSON.parse(localStorage.getItem(OPT)||'{"tiers":6}')}
 if(opt.tiers!==6){if(opt.diff===2)opt.diff=3;opt.tiers=6} // before 0.6.0 there were three tiers and Hard was number 2
 const me=()=>G.lords[0],sum=u=>{u.t??=0;return u.i+u.a+u.c+u.t}; // adds the trebuchets that older saves don't have
 const id=()=>++G.nid;
-function newGame(diff,isl=1,crew=null,pack=null,past=[]){ // crew and pack: heroes, spare gear and materials carried over from the last island. past: a short record of the islands before
-  nameRivals(isl);
-  G={v:SCHEMA,past,raidT:0,t:0,diff,isl,crownAt:CROWN_AT,meta:{born:VERSION,vers:[VERSION],real:0,spd:[0,0,0,0]},log:[],logT:0,logI:120,ev:[],nid:0,seed:Math.floor(R()*1e9),nodes:[],sites:[],armies:[],crown:{o:-1,t:0},goal:0,over:null,st:{gath:0,trained:0,camps:0,vils:0,wins:0,raids:0},lords:[]};
-  LORDS.slice(0,4).forEach((d,i)=>G.lords.push({id:i,x:d.x,y:d.y,alive:true,res:{f:320,w:300,s:220},bl:['farm','mill','barracks','quarry','store','smithy'].map((k,p)=>({k,l:1,p})).concat([{k:'keep',l:1,p:-1},{k:'walls',l:1,p:-2}]),q:[],mat:!i&&pack?pack.mat:{iron:0,hide:0,gem:0},bag:!i&&pack?pack.bag:[],land:{},tr:{i:22,a:16,c:8,t:0},tq:null,back:[],gov:null,heroes:HK.map(k=>{const c=crew&&!i&&crew.find(h=>h.k===k),lv=i?1+Math.round((isl-1)*2.5):1;return c?{...c,out:0}:{k,lv,xp:0,p:lv>2?{dmg:Math.floor(lv/3)}:{},g:i?Object.fromEntries(isl>1?[['weapon',ARMS[k]],['armor','plate'],['charm','banner']].map(([s,x])=>[s,{k:x,t:Math.min(5,isl-1)}]):[]):{},sr:i?Math.min(5,isl-1):0,out:0}}),wall:wallMax(1),mil:12,hit:0,ht:-99,th:R()*2,grudge:[0,0,0,0],war:null}));
+// ---------- Who comes along ----------
+// l.gov is the Governor, l.heroes the four leaders, G.bench your heroes who sat this island out.
+const crewOf=l=>l.gov?[l.gov,...l.heroes]:l.heroes,heroBy=(l,k)=>crewOf(l).find(h=>h.k===k);
+const rookie=k=>({k,lv:1,xp:0,p:{},g:{},sr:0,out:0});
+// Puts a crew together. A newcomer takes over the level, skill rank and gear of whoever they replace, so switching costs nothing.
+function hire(was,gov,keys){
+  const old=was?JSON.parse(JSON.stringify(was)):null,all=old?[old.gov,...old.heroes,...(old.bench||[])]:[];
+  const know=k=>all.find(h=>h.k===k)||(all.push(rookie(k)),all[all.length-1]);
+  const seat=(k,from)=>{const h=know(k);h.out=0;if(!from||from===h)return h;
+    if(from.lv>h.lv){h.lv=from.lv;h.xp=from.xp}h.sr=Math.max(h.sr,from.sr);
+    if(!GV[k]){h.g=from.g;from.g={};if(h.g.weapon)h.g.weapon.k=ARMS[k]}return h};
+  const gone=old?old.heroes.filter(h=>!keys.includes(h.k)):[],here=old?old.heroes.map(h=>h.k):[];
+  const heroes=keys.map(k=>here.includes(k)?seat(k):seat(k,gone.shift())),g=seat(gov,old&&old.gov);
+  return{gov:g,heroes,bench:all.filter(h=>h!==g&&!heroes.includes(h))};
+}
+// Rivals: one leader to suit their character and three at random. From the second island on they have a Governor too.
+function rivalCrew(i,isl){
+  const lv=1+Math.round((isl-1)*2.5),t=Math.min(5,isl-1),pick=a=>a[Math.floor(R()*a.length)];
+  const mk=k=>{const h=rookie(k);h.lv=lv;h.sr=t;if(GV[k])for(let n=perkPts(h);n>0;n--){const q=pick(Object.keys(PG));h.p[q]=perk(h,q)+1}
+    else{if(lv>2)h.p={dmg:Math.floor(lv/3)};if(t)h.g={weapon:{k:ARMS[k],t},armor:{k:'plate',t},charm:{k:'banner',t}}}return h};
+  const keys=[['khut'],[isl>1?'deme':'hann'],['saca']][i-1],pool=LK.filter(k=>!keys.includes(k)&&(isl>1||k!=='deme'));
+  while(keys.length<4)keys.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
+  return{gov:isl<2?null:mk(pick([['sunt','wuze'],['arch','zhen','sunt'],['tam','flor']][i-1])),heroes:keys.map(mk)};
+}
+function newGame(diff,isl=1,crew=null,pack=null,past=[]){ // crew and pack: heroes (see hire), spare gear and materials carried over from the last island. past: a short record of the islands before
+  nameRivals(isl);crew=crew||hire(null,CREW.gov,CREW.heroes);
+  G={v:SCHEMA,bench:crew.bench||[],past,raidT:0,t:0,diff,isl,crownAt:CROWN_AT,meta:{born:VERSION,vers:[VERSION],real:0,spd:[0,0,0,0]},log:[],logT:0,logI:120,ev:[],nid:0,seed:Math.floor(R()*1e9),nodes:[],sites:[],armies:[],crown:{o:-1,t:0},goal:0,over:null,st:{gath:0,trained:0,camps:0,vils:0,wins:0,raids:0},lords:[]};
+  LORDS.slice(0,4).forEach((d,i)=>G.lords.push({id:i,x:d.x,y:d.y,alive:true,res:{f:320,w:300,s:220},bl:['farm','mill','barracks','quarry','store','smithy'].map((k,p)=>({k,l:1,p})).concat([{k:'keep',l:1,p:-1},{k:'walls',l:1,p:-2}]),q:[],mat:!i&&pack?pack.mat:{iron:0,hide:0,gem:0},bag:!i&&pack?pack.bag:[],land:{},tr:{i:22,a:16,c:8,t:0},tq:null,back:[],...(({gov,heroes})=>({gov,heroes}))(i?rivalCrew(i,isl):crew),wall:wallMax(1),mil:12,hit:0,ht:-99,th:R()*2,grudge:[0,0,0,0],war:null}));
   G.lords.forEach(tally);addLands();
   const node=(r,x,y,a)=>G.nodes.push({id:id(),r,x:x+(R()-.5)*40,y:y+(R()-.5)*40,amt:a,max:a,back:0});
   for(const l of G.lords){
@@ -319,9 +360,9 @@ const roomFor=(l,r)=>Math.max(0,capOf(l)-l.res[r]);
 const gain=(l,r,v)=>{l.res[r]=Math.max(0,Math.min(Math.max(l.res[r],capOf(l)),l.res[r]+v))};
 const inc=l=>l.id?dif().inc*(1+.12*(G.isl-1)):1; // rivals earn more on every new island
 function rate(l,r){
-  const g=1+govPeace(l,'tam');let v=.3;for(const x of l.bl)if(x.l&&MAKES[x.k]===r)v+=makes(l,x)*g;
-  for(const s of G.sites)if(s.o===l.id&&s.k==='vil')v+=s.r===r?3:1;
-  v*=inc(l);return r==='f'?v-Math.max(0,troopsAll(l)-100)*0.01:v; // big armies eat
+  const g=1+gp(l,'tam')+.04*gk(l,'rich'),z=1+3*gp(l,'zhen');let v=.3;for(const x of l.bl)if(x.l&&MAKES[x.k]===r)v+=makes(l,x)*g;
+  for(const s of G.sites)if(s.o===l.id&&s.k==='vil')v+=(s.r===r?3:1)*z;
+  v*=inc(l);return r==='f'?v-Math.max(0,troopsAll(l)-100)*(isGov(l,'wuze')?.005:.01):v; // big armies eat
 }
 const troopRoom=l=>60+40*l.b.barracks+15*l.b.keep;
 const armyOf=(l)=>G.armies.filter(a=>a.o===l.id);
@@ -332,25 +373,15 @@ const troopsAll=l=>sum(l.tr)+sum(away(l))+(l.tq?l.tq.n:0);
 const siteCap=(s,l)=>(s.b?45:30)+(s.b?6:4)*l.b.keep;
 function post(a,s){s.g=s.g||zero();sum(s.u);for(const t of TK){const n=Math.floor(a.u[t]||0);s.g[t]+=n;s.u[t]+=n;a.u[t]=0}a.drop=0;a.st='home'}
 function unpost(l,s){if(s.o!==l.id||!s.g||sum(s.g)<1)return 0;const u=zero();sum(s.u);for(const t of TK){u[t]=Math.floor(s.g[t]);s.u[t]=Math.max(0,s.u[t]-s.g[t])}s.g=null;(l.back=l.back||[]).push({u,t:dist(l,s)/(K.speed*(u.t?TREB.pace:1))});return sum(u)}
-// The Governor is a hero who stays in the city: leads its defense and speeds up building and training. Only counts while at home.
-const govOf=l=>{const h=l.gov&&l.heroes.find(h=>h.k===l.gov);return h&&!h.out&&heroOpen(l,h)?h:null};
-// What each hero does as Governor: [in peace, in defense]. p is their strength, 10% plus 1% a level. The peacetime part starts SETTLE seconds after they are appointed.
-const SETTLE=60,govP=h=>.1+.01*h.lv,pc=x=>Math.round(x*100)+'%';
-const GOV={
- tam:[p=>`Farms, mills and quarries make ${pc(p)} more`,'40% of fallen defenders recover'],
- bram:[p=>`Troops train ${pc(2*p)} faster`,'Defenders are 20% tougher'],
- wren:[p=>`Troops cost ${pc(p)} less`,'Archers in the city hit 50% harder'],
- isol:[p=>`All your armies march ${pc(p)} faster`,'Cavalry in the city hit 50% harder'],
- deme:[()=>'Trebuchets cost half and train twice as fast','Your walls hold twice as long'],
- arch:[p=>`Buildings go up ${pc(2*p)} faster`,'50% more militia']};
-const govPeace=(l,k)=>{if(l.gov!==k||G.t<(l.govT||0))return 0;const h=govOf(l);return h?govP(h):0}; // p while hero k governs, otherwise 0
-const isGov=(l,k)=>l.gov===k&&!!govOf(l);
-const trCost=(l,t)=>{const m=t==='t'&&govPeace(l,'deme')?.5:1-govPeace(l,'wren');return m===1?TR[t].cost:Object.fromEntries(Object.entries(TR[t].cost).map(([r,v])=>[r,Math.max(1,Math.round(v*m))]))};
-const ownerOf=h=>G.lords.find(l=>l.heroes.includes(h));
+// The Governor stays in the city and works from the first minute. govP is their strength: 10%, plus 1% a level and 2% a skill rank.
+const govP=h=>.1+.01*h.lv+.02*h.sr,pc=x=>Math.round(x*100)+'%';
+const isGov=(l,k)=>!!l.gov&&l.gov.k===k,gp=(l,k)=>isGov(l,k)?govP(l.gov):0,gk=(l,k)=>l.gov?perk(l.gov,k):0; // strength of Governor k, and their perks
+const trCost=(l,t)=>{const m=t==='t'&&isGov(l,'arch')?.5:1-.75*gp(l,'wuze');return m===1?TR[t].cost:Object.fromEntries(Object.entries(TR[t].cost).map(([r,v])=>[r,Math.max(1,Math.round(v*m))]))};
+const ownerOf=h=>G.lords.find(l=>l.heroes.includes(h))||NOBODY;
 const milMax=l=>12*l.b.walls*(isGov(l,'arch')?1.5:1);
-const armyCap=(l,h)=>Math.round((35+10*l.b.keep+6*h.lv)*(1+.06*perk(h,'size')+gs(h,'size')));
-const pace=(h,u)=>K.speed*(1+(ownerOf(h)?govPeace(ownerOf(h),'isol'):0))*(u&&u.t>=1?TREB.pace:1)*(h.k==='isol'?1.25:1)*(1+.12*perk(h,'spd')+gs(h,'spd'));
-const heroOpen=(l,h)=>h.got||l.b.keep>=HR[h.k].at&&!(l.id&&G.isl<2&&HR[h.k].t==='t'); // rivals on the first island have no siege heroes
+// Four leaders with a Governor behind them command as many troops as six heroes used to.
+const armyCap=(l,h)=>Math.round((35+10*l.b.keep+6*h.lv)*(l.gov?1.25:1)*(1+.06*perk(h,'size')+gs(h,'size')+(h.k==='hann'?.15:0)));
+const pace=(h,u)=>K.speed*(1+gp(ownerOf(h),'zhen'))*(u&&u.t>=1?TREB.pace:1)*(h.k==='isol'?1.25:1)*(1+.12*perk(h,'spd')+gs(h,'spd'));
 const heroOf=a=>a.o===BAND?RAIDER:G.lords[a.o].heroes.find(h=>h.k===a.h);
 const RAIDER={k:'raid',lv:1,xp:0,p:{},g:{},sr:0},NOBODY={id:BAND,alive:true,land:{},mat:{},b:{smithy:0,hosp:0,keep:1}};
 const lordOf=a=>a.o===BAND?NOBODY:G.lords[a.o];
@@ -358,10 +389,11 @@ const xpNeed=lv=>Math.round(45*lv**1.5);
 const tierCap=(isl=G.isl)=>Math.min(5,2+isl); // best gear tier and skill rank: 3 on the first island, 1 more on each after it. Better things already owned are kept
 const CARRY=100,BAGS=4; // most of each material, and spare pieces of gear, that sail along or survive a defeat
 const lvCap=(isl=G.isl)=>Math.min(30,10+5*isl); // 15 on the first island, 5 more on each after it. Heroes already above it keep their level
-function addXp(l,h,v){if(h.lv>=lvCap()||l===NOBODY)return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(PK)[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this island':'')+(perkPts(h)>0?'. Tap the card to pick a perk':''))}if(h.lv>=lvCap())h.xp=0}
-const holds=u=>TK.reduce((n,t)=>n+(u[t]||0)*TR[t].carry,0),works=u=>TK.reduce((n,t)=>n+(u[t]||0)*TR[t].work,0);
-const carry=a=>holds(a.u)*(a.h==='tam'?1.4:1)*(1+.15*perk(heroOf(a),'gath')+gs(heroOf(a),'carry')),loadOf=a=>a.load.f+a.load.w+a.load.s;
-const gRate=(l,h,u)=>(5+works(u)*.07)*(h.k==='tam'?1.5:1)*(1+.02*h.lv)*(1+.15*perk(h,'gath')+gs(h,'gath'))*inc(l);
+function addXp(l,h,v){if(l===NOBODY)return;if(l.gov&&h!==l.gov){addXp(l,l.gov,v*.3);v*=1+2*gp(l,'flor')+.08*gk(l,'teach')} // the Governor learns along with every leader
+  if(h.lv>=lvCap())return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(perksOf(h))[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this island':'')+(perkPts(h)>0?h===l.gov?'. Tap the Keep to pick a perk':'. Tap the card to pick a perk':''))}if(h.lv>=lvCap())h.xp=0}
+const hauls=(k,t)=>TR[t].carry*(k==='wren'&&t==='a'?2:1),holds=(u,k)=>TK.reduce((n,t)=>n+(u[t]||0)*hauls(k,t),0),works=u=>TK.reduce((n,t)=>n+(u[t]||0)*TR[t].work,0);
+const carry=a=>holds(a.u,a.h)*(a.h==='saca'?1.4:1)*(1+gp(lordOf(a),'tam')+.15*perk(heroOf(a),'gath')+gs(heroOf(a),'carry')),loadOf=a=>a.load.f+a.load.w+a.load.s;
+const gRate=(l,h,u)=>(5+works(u)*.07)*(h.k==='saca'?1.5:h.k==='bram'?1+.4*(u.i||0)/(sum(u)||1):1)*(1+.02*h.lv)*(1+.15*perk(h,'gath')+gs(h,'gath'))*inc(l);
 // Why a building can't go up a level right now, or '' if it can.
 function whyNot(l,x){
   if(x.l>=MAXL)return'Fully upgraded';
@@ -401,7 +433,7 @@ function fill(l,cap,ks=TK){ // even share of these types at home
   const u=zero(),n=ks.reduce((s,t)=>s+(l.tr[t]||0),0),f=n?Math.min(1,cap/n):0;for(const t of ks)u[t]=Math.floor((l.tr[t]||0)*f);return u;
 }
 function send(l,hk,u,tg){
-  const h=l.heroes.find(x=>x.k===hk);if(!h||h.out||!heroOpen(l,h)||sum(u)<1)return null;
+  const h=l.heroes.find(x=>x.k===hk);if(!h||h.out||sum(u)<1)return null;
   sum(l.tr);for(const t of TK)u[t]=Math.min(u[t]||0,Math.floor(l.tr[t]));if(sum(u)<1)return null;for(const t of TK)l.tr[t]-=u[t];
   const a={id:id(),o:l.id,h:hk,x:l.x,y:l.y+34,u,n0:sum(u),lost:zero(),load:{f:0,w:0,s:0},st:'go',tg,rage:0,sh:0,hit:0,ht:-99,face:1,ph:R()*9};
   h.out=a.id;G.armies.push(a);warn(a);return a;
@@ -419,37 +451,43 @@ const units=(e,k)=>k==='city'?{i:e.tr.i+e.mil,a:e.tr.a,c:e.tr.c,t:e.tr.t||0}:e.u
 const kindOf=e=>e.b?'city':e.h?'army':'site';
 function atkOf(e,k){
   const l=k==='city'?e:e.o>=0?lordOf(e):null;let m=l?1+.06*Math.max(0,l.b.smithy-1):1;
-  const h=k==='army'?heroOf(e):k==='city'?govOf(e):null;if(h){m*=(1+.03*(h.lv-1))*(1+.15*perk(h,'dmg'))}
+  const h=k==='army'?heroOf(e):k==='city'?e.gov:null;if(h)m*=(1+.03*(h.lv-1))*(1+.15*perk(h,'dmg'));if(k==='army'&&l)m*=1+gp(l,'sunt')/2;
   return m;
 }
-const defOf=(e,k)=>k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(govOf(e)?1+gs(govOf(e),'def')+(e.gov==='bram'?.2:0):1):k==='site'&&e.k!=='camp'?1.15:1;
+const defOf=(e,k)=>k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(1+(isGov(e,'sunt')?.2:0)+.08*gk(e,'guard')):k==='site'&&e.k!=='camp'?1.15:1;
 const trebHit=(e,k,vk)=>k!=='army'||e.st==='hold'&&e.tg.k==='site'?TREB.guard:vk==='army'?TREB.field:TREB.siege;
 const wallHit=(e,u=e.u)=>K.siege*(sum(u)+(TREB.wall-1)*u.t)*atkOf(e,'army')*(e.h==='deme'?1.5:1); // damage to walls a second
 function eff(e,k,u,v,vk){ // troops u of e hitting troops v, who are an army, a site or a city (vk)
-  const n=sum(v)||1,h=k==='army'?heroOf(e):k==='city'?govOf(e):null,hero=h&&h.k!=='tam'?(HR[h.k]||{}).t:null,l=k==='city'?e:e.o>=0?lordOf(e):null;let s=0;
-  for(const t of TK)s+=(u[t]||0)*(t==='t'?trebHit(e,k,vk):1)*(hero===t?k==='city'&&(t==='a'||t==='c')?1.5:1.25:1)*(h?1+gs(h,t):1)*(l?landHit(l,t):1)*(1+.4*(v[TR[t].beats]||0)/n);
+  const n=sum(v)||1,m=sum(u)||1,h=k==='army'?heroOf(e):null,lead=h?HR[h.k].t:k==='city'?{wuze:'a',zhen:'c'}[e.gov&&e.gov.k]:null,l=k==='city'?e:e.o>=0?lordOf(e):null;let s=0;
+  for(const t of TK)s+=(u[t]||0)*(t==='t'?trebHit(e,k,vk):1)*(lead===t?h?1.25:1.5:1)*(h?1+gs(h,t):1)*(l?landHit(l,t):1)*(1+.4*(v[TR[t].beats]||0)/n);
+  if(h){const w=h.k;if(w==='deme'&&vk!=='army')s*=1.2;if(w==='khut'&&vk==='army')s*=1.25;if(w==='hann'&&FOOT.every(t=>(u[t]||0)>=m*.15))s*=1.2;if(w==='spar'&&e.n0)s*=1+.3*clamp(1-m/e.n0,0,1)}
   return s*atkOf(e,k);
 }
 const power=(e,k)=>sum(units(e,k))*atkOf(e,k)*defOf(e,k);
 function strike(a,ak,b,bk,dt){
   const ua=units(a,ak),ub=units(b,bk);if(sum(ua)<.5)return;
   b.hit=a.id;b.hk=ak;b.ht=G.t;
-  let d=K.hit*eff(a,ak,ua,ub,bk)**.75*dt;const gov=ak==='city'?govOf(a):null;
-  if(gov||ak==='army'&&a.o!==BAND){ // a Governor uses their skill too
+  if(G.t<(a.stun||0))return; // surrounded by Hannibal
+  const hit=K.hit*eff(a,ak,ua,ub,bk)**.75;let d=hit*dt;const gov=ak==='city'?a.gov:null;
+  if(gov||ak==='army'&&a.o!==BAND){ // a city under its Governor strikes back too
     const h=gov||heroOf(a);a.rage=(a.rage||0)+dt*9*(1+gs(h,'rage'));
     if(a.rage>=100){a.rage=0;const f=h.k;
       if(f==='bram')a.sh=5+h.sr;
-      else if(f==='tam'&&gov)a.mil=milMax(a);
-      else if(f==='tam')for(const t of TK){const b=a.lost[t]*(.35+.06*h.sr);a.u[t]+=b;a.lost[t]-=b}
-      else d+=K.hit*eff(a,ak,ua,ub,bk)**.75*(5+1.5*h.sr);
-      fx({k:'skill',x:a.x,y:a.y-34,t:1.3,s:HR[f].sk.split(':')[0],c:'#ffc93c'});if(!(gov?a.id:a.o))sfx('skill')}
+      else if(f==='saca')for(const t of TK){const b=(a.lost[t]||0)*(.35+.06*h.sr);a.u[t]+=b;a.lost[t]-=b}
+      else if(f==='hann')b.stun=G.t+3+.5*h.sr;
+      else if(f==='spar')a.fury=G.t+6+h.sr;
+      else if(f==='khut')d+=hit*2+sum(ub)*(.06+.012*h.sr);
+      else d+=hit*(5+1.5*h.sr)*(f==='deme'&&bk!=='army'?1.4:1);
+      fx({k:'skill',x:a.x,y:a.y-34,t:1.3,s:gov?'Sally':HR[f].sk.split(':')[0],c:'#ffc93c'});if(!(gov?a.id:a.o))sfx('skill')}
+    if(G.t<(a.fury||0))d*=1.5;
   }
   hurt(b,bk,d,a,ak);
 }
 function hurt(b,k,d,src,sk){
   d/=defOf(b,k);if(b.sh>0)d*=.5;
-  const l=sk==='army'?lordOf(src):null;if(l)addXp(l,heroOf(src),d*.9);if(sk==='city'&&govOf(src))addXp(src,govOf(src),d*.9);
-  let fell=null;if(k==='city'){if(isGov(b,'tam'))fell=b.fell=b.fell||zero();const m=Math.min(b.mil,d);b.mil-=m;d-=m;b=b.tr}
+  const l=sk==='army'?lordOf(src):null;if(l)addXp(l,heroOf(src),d*.9);if(sk==='city'&&src.gov)addXp(src,src.gov,d*.9);
+  if(l&&src.h==='spar'&&sum(src.u)<armyCap(l,heroOf(src))&&troopsAll(l)<troopRoom(l)){const n=sum(src.u)||1,q=Math.min(d,sum(units(b,k)))*.15;for(const t of FOOT)src.u[t]+=q*src.u[t]/n} // some of the beaten join him
+  let fell=null;if(k==='city'){if(isGov(b,'flor'))fell=b.fell=b.fell||zero();const m=Math.min(b.mil,d);b.mil-=m;d-=m;b=b.tr}
   const u=k==='army'||k==='site'?b.u:b,n=sum(u);if(n<=0)return;
   const f=Math.min(1,d/n);
   for(const t of TK){const q=u[t]*f;u[t]-=q;if(fell)fell[t]+=q*.4;if(k==='army')b.lost[t]=(b.lost[t]||0)+q;if(k==='site'&&b.g)b.g[t]*=1-f}
@@ -474,8 +512,8 @@ function siteFalls(a,s){
     if(!s.o)toast(`Bandits overran ${s.n}!`,s,1);s.o=-1;s.g=null;s.u={...a.u};a.dead=true;a.st='flee';return}
   const l=G.lords[a.o],h=heroOf(a);
   if(s.k==='camp'){
-    addXp(l,h,25*s.lv);const v=60+35*s.lv;for(const r in a.load)a.load[r]+=v+(s.loot?s.loot[r]:0);const got=s.loot?sum3(s.loot):0;s.loot=null;
-    const M={iron:2+s.lv,hide:2+s.lv,gem:Math.ceil(s.lv/2)};for(const k in M)l.mat[k]+=M[k];
+    addXp(l,h,25*s.lv);const more=h.k==='khut'?1.5:1,v=Math.round((60+35*s.lv)*more);for(const r in a.load)a.load[r]+=v+(s.loot?s.loot[r]:0);const got=s.loot?sum3(s.loot):0;s.loot=null;
+    const M={iron:Math.ceil((2+s.lv)*more),hide:Math.ceil((2+s.lv)*more),gem:Math.ceil(s.lv/2*more)};for(const k in M)l.mat[k]+=M[k];
     s.back=G.t+70;if(!a.o){G.st.camps++;toast(`Camp beaten: ${v} of each resource, ${M.iron} iron, ${M.hide} hide, ${M.gem} gem${M.gem>1?'s':''}${got>=1?`, and ${fmt(got)} stolen goods`:''}`);sfx('win')}
     a.st='home';return;
   }
@@ -517,10 +555,10 @@ function dock(a,l){
     const s=byId(G.sites,a.from);a.dead=true;if(!s||s.back)return;s.loot=s.loot||{f:0,w:0,s:0};for(const r in a.load)s.loot[r]+=a.load[r];
     const k=clamp((s.cap-sum(s.u))/Math.max(1,sum(a.u)),0,1);for(const t of FOOT)s.u[t]+=a.u[t]*k;return}
   const got=loadOf(a);for(const r in a.load)gain(l,r,a.load[r]);
-  for(const t of TK)l.tr[t]=(l.tr[t]||0)+Math.floor((a.u[t]||0)+(a.lost[t]||0)*Math.min(.85,K.wound+.02*l.b.hosp+.15*perk(heroOf(a),'heal')+gs(heroOf(a),'heal'))+.3);
+  for(const t of TK)l.tr[t]=(l.tr[t]||0)+Math.floor((a.u[t]||0)+(a.lost[t]||0)*Math.min(.85,K.wound+.02*l.b.hosp+.15*perk(heroOf(a),'heal')+gs(heroOf(a),'heal')+1.5*gp(l,'flor')+(a.h==='saca'?.2:0))+.3);
   heroOf(a).out=0;a.dead=true;
   if(got>5){
-    for(const q of l.q)q.t-=Math.min(8,1+got/60); // each load brought home hurries the builders
+    for(const q of l.q)q.t-=Math.min(8,1+got/60)*(a.h==='deme'?2:1); // each load brought home hurries the builders
     if(!l.id){if(got>30)G.st.gath++;toast(`${HR[a.h].n} brought home ${fmt(got)} resources`+(l.q.length?' and hurried the builders':''));sfx('coin')}
   }
 }
@@ -568,7 +606,7 @@ function tickArmy(a,dt){
     if(G.t-e.ht>20&&!e.id)toast('Your city is under attack!',e,1);
     if(sum(units(e,k))>=1)strike(a,'army',e,'city',dt);
     else{ // garrison beaten: break the walls and carry off supplies
-      e.hit=a.id;e.hk='army';e.ht=G.t;e.wall-=wallHit(a)/(isGov(e,'deme')?2:1)*dt;
+      e.hit=a.id;e.hk='army';e.ht=G.t;e.wall-=wallHit(a)/(isGov(e,'tam')?2:1)*dt;
       const room=carry(a)-loadOf(a);if(room>0)for(const r in a.load){const q=Math.min(3*dt,e.res[r],room/3);a.load[r]+=q;e.res[r]-=q}
       if(e.wall<=0){if(!e.id&&(G.sacks||0)<dif().sacks)sack(a,e);else cityFalls(a,e)}
     }
@@ -580,15 +618,15 @@ function step(dt){
   for(const l of G.lords){
     if(!l.alive)continue;
     for(const r in RES)gain(l,r,rate(l,r)*dt);
-    const work=1+2*govPeace(l,'arch');if(l.sh>0)l.sh-=dt;
+    const work=1+2*gp(l,'arch')+.08*gk(l,'mason');if(l.sh>0)l.sh-=dt;
     for(const b of l.back||[])if((b.t-=dt)<=0){sum(l.tr);for(const t of TK)l.tr[t]+=b.u[t]}if(l.back&&l.back.length)l.back=l.back.filter(b=>b.t>0);
     for(const q of [...l.q]){q.t-=dt*work;if(q.t>0)continue;
       const x=at(l,q.p);l.q=l.q.filter(y=>y!==q);if(!x)continue;x.l++;tally(l);if(x.k==='walls')l.wall+=260;if(l.id)continue;
       toast(x.l>1?`${BL[x.k].n} upgraded to level ${x.l}`:`${BL[x.k].n} built`);sfx('build');
-      if(x.k==='keep'){const h=HK.find(h=>HR[h].at===x.l&&!me().heroes.find(y=>y.k===h).got);if(h)toast(`${HR[h].n} has joined you`);if(x.l===4||x.l===9)toast('You have another builder')}
+      if(x.k==='keep'&&(x.l===4||x.l===9))toast('You have another builder');
     }
-    if(l.b.hall)for(const h of l.heroes)if(!h.out&&heroOpen(l,h))addXp(l,h,.07*l.b.hall*dt);
-    if(l.tq){l.tq.p+=dt*(1+.2*(l.b.barracks-1))*.9*(1+2*govPeace(l,'bram'))*(l.tq.k==='t'&&govPeace(l,'deme')?2:1)/(TR[l.tq.k].time||1);while(l.tq&&l.tq.p>=1){l.tq.p--;l.tr[l.tq.k]=(l.tr[l.tq.k]||0)+1;if(!l.id)G.st.trained++;if(--l.tq.n<=0)l.tq=null}}
+    if(l.b.hall)for(const h of l.heroes)if(!h.out)addXp(l,h,.07*l.b.hall*dt);
+    if(l.tq){l.tq.p+=dt*(1+.2*(l.b.barracks-1))*.9*(1+2*gp(l,'sunt')+.08*gk(l,'drill'))*(l.tq.k==='t'&&isGov(l,'arch')?2:1)/(TR[l.tq.k].time||1);while(l.tq&&l.tq.p>=1){l.tq.p--;l.tr[l.tq.k]=(l.tr[l.tq.k]||0)+1;if(!l.id)G.st.trained++;if(--l.tq.n<=0)l.tq=null}}
     const calm=G.t-l.ht>8;
     if(calm&&l.fell){sum(l.tr);for(const t of TK)l.tr[t]+=l.fell[t];l.fell=null}
     if(calm){l.mil=Math.min(milMax(l),l.mil+.5*dt);l.wall=Math.min(wallMax(l.b.walls),l.wall+6*dt)}
@@ -624,7 +662,7 @@ function record(){
 // The record of this island, thinned out, and of the few before it. It travels with the save when you sail.
 function history(){
   const k=Math.ceil(G.log.length/20);
-  return[...(G.past||[]),{isl:G.isl,diff:G.diff,t:Math.round(G.t),why:G.won?G.won.why:G.over?G.over.why:'',won:G.won||null,st:G.st,heroes:me().heroes.map(h=>[h.k,h.lv,h.sr]),log:G.log.filter((x,i)=>i%k===0),ev:G.ev.slice(-15)}].slice(-4);
+  return[...(G.past||[]),{isl:G.isl,diff:G.diff,t:Math.round(G.t),why:G.won?G.won.why:G.over?G.over.why:'',won:G.won||null,st:G.st,heroes:crewOf(me()).map(h=>[h.k,h.lv,h.sr]),log:G.log.filter((x,i)=>i%k===0),ev:G.ev.slice(-15)}].slice(-4);
 }
 
 // ---------- Raiders ----------
@@ -645,7 +683,6 @@ function raid(dt){
 function think(l){
   const P=PERS[l.id],D=l.id?dif():AUTO,mine=armyOf(l);
   for(let i=0;i<4;i++)l.grudge[i]*=.997;
-  if(!l.gov&&heroOpen(l,l.heroes.find(h=>h.k==='arch')))l.gov='arch';
   // Build the best-liked building, saving up for it if it is nearly affordable.
   let saving=null;
   if(l.q.length<builders(l)){
@@ -655,8 +692,8 @@ function think(l){
     for(const [,p,c,k] of o.sort((a,b)=>b[0]-a[0]).slice(0,4)){if(k?place(l,k,p):build(l,p))break;saving=saving||c}
   }
   if(l.b.armory&&R()<.12){const h=l.heroes[Math.floor(R()*l.heroes.length)],sl=Object.keys(SLOT)[Math.floor(R()*3)];
-    if(heroOpen(l,h)){if(h.g[sl])temper(l,h,sl);else forge(l,h,sl==='weapon'?ARMS[h.k]:sl==='armor'?(h.k==='tam'?'robe':'plate'):h.k==='tam'?'kit':'banner')}}
-  if(l.b.hall&&R()<.1){const h=l.heroes[Math.floor(R()*l.heroes.length)];if(heroOpen(l,h)&&canSk(l,h)){l.mat.gem-=skCost(h);h.sr++}}
+    if(h.g[sl])temper(l,h,sl);else forge(l,h,sl==='weapon'?ARMS[h.k]:sl==='armor'?(h.k==='saca'?'robe':'plate'):h.k==='saca'?'kit':'banner')}
+  if(l.b.hall&&R()<.1){const c=crewOf(l),h=c[Math.floor(R()*c.length)];if(canSk(l,h)){l.mat.gem-=skCost(h);h.sr++}}
   if(!l.tq&&troopsAll(l)<troopRoom(l)*P.army){
     const keep=saving||{},t=l.b.keep>=TR.t.at&&(l.tr.t||0)<troopsAll(l)*.15&&R()<.15?'t':FOOT[Math.floor(R()*3)],rich=Object.keys(TR[t].cost).every(r=>l.res[r]>TR[t].cost[r]*8+(troopsAll(l)>50?(keep[r]||0)*.5:0));
     if(rich)train(l,t,8+4*l.b.barracks);
@@ -677,28 +714,28 @@ function think(l){
     if(k==='city'&&a.st==='go'&&e&&e.id!==l.id&&loadOf(a)>carry(a)*.95&&e.wall>wallMax(e.b.walls)*.6&&P.t==='raider')order(a,{k:'city',id:l.id});
   }
   if(hitHome)return;
-  const idle=l.heroes.filter(h=>!h.out&&heroOpen(l,h)&&h.k!==l.gov);if(!idle.length)return;
+  const idle=l.heroes.filter(h=>!h.out);if(!idle.length)return;
   if(l.war&&(G.t>l.war.t||!find(l.war.tg)||(l.war.tg.k==='site'&&find(l.war.tg).o===l.id)))l.war=null;
   if(!l.war)l.war=pickWar(l,P,D);
-  for(const h of idle.sort((a,b)=>(a.k==='tam')-(b.k==='tam'))){
+  for(const h of idle.sort((a,b)=>(a.k==='saca')-(b.k==='saca'))){
     const home=sum(l.tr),spare=l.war?home*.9:home*(1-P.guard);if(spare<12)return;
     const cap=armyCap(l,h);
-    if(l.war&&h.k!=='tam'){send(l,h.k,fill(l,Math.min(spare,cap),l.war.tg.k==='city'?TK:FOOT),{...l.war.tg});continue}
-    const n=Math.min(spare,h.k==='tam'||idle.length>1?cap*.6:cap),p=n*(1+.06*Math.max(0,l.b.smithy-1))*(1+.03*(h.lv-1));
+    if(l.war&&h.k!=='saca'){send(l,h.k,fill(l,Math.min(spare,cap),l.war.tg.k==='city'?TK:FOOT),{...l.war.tg});continue}
+    const n=Math.min(spare,h.k==='saca'||idle.length>1?cap*.6:cap),p=n*(1+.06*Math.max(0,l.b.smithy-1))*(1+.03*(h.lv-1));
     let best=null,bs=0;const pick=(s,tg)=>{if(s>bs){bs=s;best=tg}};
     const low=Math.min(l.res.f,l.res.w,l.res.s);
     for(const e of G.nodes){if(e.back||e.amt<60||G.armies.some(a=>a.tg&&a.tg.k==='node'&&a.tg.id===e.id&&a.st!=='home'&&a.st!=='flee'))continue;
-      pick((l.res[e.r]<=low+60?1.5:.9)*Math.min(e.amt,n*K.carry)/(200+dist(l,e))*(h.k==='tam'?1.4:.8),{k:'node',id:e.id})}
-    if(h.k!=='tam')for(const s of G.sites){if(s.back||s.o===l.id||s.k==='crown'||s.o===0&&G.t<(G.siteT||0))continue;const q=p/power(s,'site');
+      pick((l.res[e.r]<=low+60?1.5:.9)*Math.min(e.amt,n*K.carry)/(200+dist(l,e))*(h.k==='saca'?1.4:.8),{k:'node',id:e.id})}
+    if(h.k!=='saca')for(const s of G.sites){if(s.back||s.o===l.id||s.k==='crown'||s.o===0&&G.t<(G.siteT||0))continue;const q=p/power(s,'site');
       if(q>1.35&&!mine.some(a=>a.tg.id===s.id))pick((s.k==='camp'?1.1:P.t==='conqueror'?2.6:1.7)*(s.b?1.5:1)*200/(200+dist(l,s))*(s.o<0?1:s.o===0?.7+.6*D.war:1.2),{k:'site',id:s.id})}
-    if(h.k!=='tam'&&G.t>SHIELD&&home>120)for(const s of G.sites)if(s.b&&s.o===l.id&&!(s.g&&sum(s.g)>25)&&!mine.some(a=>a.tg.id===s.id))pick(.5*200/(200+dist(l,s)),{k:'site',id:s.id,post:1}); // leave some troops at a land
-    if(h.k!=='tam'&&G.t>150)for(const a of G.armies){if(a.o===l.id||a.st!=='gather')continue;const d=dist(l,a);if(d<620&&p>power(a,'army')*1.4)pick((a.o===BAND?1.1:P.war*D.war*1.5)*(1+(l.grudge[a.o]||0)*.2)*300/(200+d)*(loadOf(a)>50?1.2:.8),{k:'army',id:a.id})}
-    for(const s of G.sites)if(s.o===l.id&&G.t-s.ht<3&&h.k!=='tam'){const f=attacker(s);if(f&&p>power(f,'army')*1.2)pick(4,{k:'army',id:f.id})} // relieve a village
+    if(h.k!=='saca'&&G.t>SHIELD&&home>120)for(const s of G.sites)if(s.b&&s.o===l.id&&!(s.g&&sum(s.g)>25)&&!mine.some(a=>a.tg.id===s.id))pick(.5*200/(200+dist(l,s)),{k:'site',id:s.id,post:1}); // leave some troops at a land
+    if(h.k!=='saca'&&G.t>150)for(const a of G.armies){if(a.o===l.id||a.st!=='gather')continue;const d=dist(l,a);if(d<620&&p>power(a,'army')*1.4)pick((a.o===BAND?1.1:P.war*D.war*1.5)*(1+(l.grudge[a.o]||0)*.2)*300/(200+d)*(loadOf(a)>50?1.2:.8),{k:'army',id:a.id})}
+    for(const s of G.sites)if(s.o===l.id&&G.t-s.ht<3&&h.k!=='saca'){const f=attacker(s);if(f&&p>power(f,'army')*1.2)pick(4,{k:'army',id:f.id})} // relieve a village
     if(best&&best.post){const a=send(l,h.k,fill(l,Math.min(70,n)),{k:'site',id:best.id});if(a)a.drop=1}else if(best){const s=best.k==='site'&&find(best);if(send(l,h.k,fill(l,Math.floor(n),FOOT),best)&&l.id&&s&&s.o===0)G.siteT=G.t+dif().rest*(.3+R()*.4)}
   }
 }
 function pickWar(l,P,D){
-  const fit=l.heroes.filter(h=>!h.out&&heroOpen(l,h)&&h.k!=='tam'&&h.k!==l.gov),cap=fit.reduce((s,h)=>s+armyCap(l,h),0),n=Math.min(sum(l.tr)*.9,cap);
+  const fit=l.heroes.filter(h=>!h.out&&h.k!=='saca'),cap=fit.reduce((s,h)=>s+armyCap(l,h),0),n=Math.min(sum(l.tr)*.9,cap);
   if(n<45||!fit.length)return null;
   const p=n*(1+.06*Math.max(0,l.b.smithy-1))*1.08,cr=G.sites.find(s=>s.k==='crown');
   const held=cr.o>=0&&cr.o!==l.id;
@@ -737,15 +774,15 @@ function foeAt(tg){
   if(tg.k==='city')return e.id?[e,'city',0]:null;
   return e.o?[e,'army',0]:null;
 }
-const freeHeroes=()=>me().heroes.filter(h=>!h.out&&heroOpen(me(),h)&&h.k!==me().gov);
+const freeHeroes=()=>me().heroes.filter(h=>!h.out);
 // Heroes in the field can be sent somewhere new as well, unless they are fleeing or already on this job.
 const outOf=h=>h.out?byId(G.armies,h.out):null;
 const onIt=(a,tg)=>a.tg.k===tg.k&&a.tg.id===tg.id&&a.st!=='home';
-const canGo=(h,tg)=>{const a=outOf(h);return heroOpen(me(),h)&&(!h.out||!!a&&a.st!=='flee'&&sum(a.u)>=1&&!onIt(a,tg))};
+const canGo=(h,tg)=>{const a=outOf(h);return!h.out||!!a&&a.st!=='flee'&&sum(a.u)>=1&&!onIt(a,tg)};
 const usable=tg=>me().heroes.filter(h=>canGo(h,tg));
 const inFight=a=>{const e=find(a.tg);return G.t-a.ht<2||!!e&&e.hit===a.id&&G.t-e.ht<2};
 // Worth suggesting without being asked: at home, marching, returning or waiting in the open. Not gathering, guarding or fighting.
-const spare=h=>{const a=outOf(h);return h.k!==me().gov&&(!a||!inFight(a)&&(a.st==='go'||a.st==='home'||a.st==='hold'&&a.tg.k==='pt'))};
+const spare=h=>{const a=outOf(h);return!a||!inFight(a)&&(a.st==='go'||a.st==='home'||a.st==='hold'&&a.tg.k==='pt')};
 const reachT=(h,tg,e,u)=>Math.max(0,dist(outOf(h)||me(),e)-REACH[tg.k])/pace(h,outOf(h)?outOf(h).u:u);
 // The best hero and troops for a target. Gathering takes just enough to carry it all; fights try every mix in steps of 10%.
 // An army in the field goes as it is. Home troops come from l.tr. only: this hero, whatever they are doing. skip: not these.
@@ -786,18 +823,18 @@ function best(tg,only,skip=[]){
 const roomIn=(h,u)=>{const f=outOf(h);return Math.max(0,carry({o:0,h:h.k,u})-(f?loadOf(f):0))};
 // Who gathers: just enough to carry it all, first from the types you have most of, sparing those a hero at home fights best with.
 function haulers(l,h,have,cap,amt,all){
-  const u=zero(),need=new Set(freeHeroes().filter(x=>x!==h&&x.k!=='tam').map(x=>HR[x.k].t)),per=carry({o:0,h:h.k,u:{i:1,a:0,c:0}})/TR.i.carry;let left=amt/per;
-  const like=t=>(have[t]-u[t])/all*(TR[t].carry/5+TR[t].work)*(need.has(t)?.6:1)*(t==='t'?.1:1);
-  for(let n=0;n<cap&&left>0;){const t=TK.filter(t=>have[t]>u[t]&&(t!=='t'||all===have.t)).sort((a,b)=>like(b)-like(a))[0];if(!t)break;const q=Math.min(3,cap-n,have[t]-u[t],Math.ceil(left/TR[t].carry));u[t]+=q;n+=q;left-=q*TR[t].carry}
+  const u=zero(),need=new Set(freeHeroes().filter(x=>x!==h&&HR[x.k].t).map(x=>HR[x.k].t)),per=carry({o:0,h:h.k,u:{i:1,a:0,c:0}})/TR.i.carry;let left=amt/per;
+  const like=t=>(have[t]-u[t])/all*(hauls(h.k,t)/5+TR[t].work)*(need.has(t)?.6:1)*(t==='t'?.1:1);
+  for(let n=0;n<cap&&left>0;){const t=TK.filter(t=>have[t]>u[t]&&(t!=='t'||all===have.t)).sort((a,b)=>like(b)-like(a))[0];if(!t)break;const q=Math.min(3,cap-n,have[t]-u[t],Math.ceil(left/hauls(h.k,t)));u[t]+=q;n+=q;left-=q*hauls(h.k,t)}
   return u;
 }
 // Troops for several heroes at once: armies in the field as they are, then the heroes at home share what is there.
 // Two ways are tried, and the one that fights better is used: each takes the best of what is left in turn, or each leaves the others the type they lead best.
 function assign(tg,keys){
   const l=me(),tr=l.tr,foe=foeAt(tg);sum(tr);
-  const hs=usable(tg).filter(h=>keys.includes(h.k)).sort((a,b)=>!a.out-!b.out||(a.k==='tam')-(b.k==='tam')||b.lv-a.lv),rest=hs.filter(h=>!h.out);
+  const hs=usable(tg).filter(h=>keys.includes(h.k)).sort((a,b)=>!a.out-!b.out||!HR[a.k].t-!HR[b.k].t||b.lv-a.lv),rest=hs.filter(h=>!h.out);
   const share=kind=>{const out=[];l.tr={...tr};
-    hs.forEach(h=>{const all=l.tr;if(kind&&!h.out){l.tr={...all};for(const o of rest.slice(rest.indexOf(h)+1))if(o.k!=='tam'&&HR[o.k].t!==HR[h.k].t){const t=HR[o.k].t;l.tr[t]=Math.max(0,l.tr[t]-Math.min(all[t],armyCap(l,o)))}}
+    hs.forEach(h=>{const all=l.tr;if(kind&&!h.out){l.tr={...all};for(const o of rest.slice(rest.indexOf(h)+1))if(HR[o.k].t&&HR[o.k].t!==HR[h.k].t){const t=HR[o.k].t;l.tr[t]=Math.max(0,l.tr[t]-Math.min(all[t],armyCap(l,o)))}}
       const x=best(tg,h.k);l.tr=all;if(!x)return;out.push(x);if(!h.out)for(const t of TK)l.tr[t]-=x.u[t]});
     if(kind)for(const h of rest){ // then fill the gaps with whoever is left
       const ks=tg.k==='city'||tg.k==='site'&&!foe?TK:FOOT;let x=out.find(x=>x.h===h.k),n=armyCap(l,h)-(x?sum(x.u):0);const u=fill(l,n,ks);if(sum(u)<1)continue;if(!x)out.push(x={h:h.k,u:zero()});for(const t of TK){x.u[t]+=u[t];l.tr[t]-=u[t]}}
@@ -1160,7 +1197,7 @@ function tapTown(wx,wy){
 $('heroes').addEventListener('pointerdown',e=>{const q=XY(e);
   const b=e.target.closest('.hc');if(!b||!playing)return;
   if(b.dataset.h==='all'){try{b.setPointerCapture(e.pointerId)}catch(x){}drag={from:me(),army:null,all:true,hero:null,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a:null,k:'all'};return}
-  const h=me().heroes.find(x=>x.k===b.dataset.h);if(!heroOpen(me(),h))return void toast(`${HR[h.k].n} joins at Keep level ${HR[h.k].at}`);
+  const h=me().heroes.find(x=>x.k===b.dataset.h);
   const a=h.out?byId(G.armies,h.out):null;try{b.setPointerCapture(e.pointerId)}catch(x){}
   drag={from:a||me(),army:a,hero:h.k,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a,k:h.k};
 });
@@ -1180,7 +1217,8 @@ const making=n=>(l,x,lv)=>[[n+' a second',makes(l,x,lv).toFixed(1)],['Neighbor b
 const STAT={keep:(l,x,n)=>[['Other buildings up to level',n+1],['Plots',Math.min(PLOT.length,7+n)],['Builders',1+(n>=4)+(n>=9)]],farm:making('Food'),mill:making('Wood'),quarry:making('Stone'),
  barracks:(l,x,n)=>[['Room for troops','+'+40*n],['Training speed','+'+20*(l.b.barracks-x.l+n-1)+'%']],smithy:(l,x,n)=>[['Troop damage','+'+6*(n-1)+'%']],walls:(l,x,n)=>[['Wall strength',wallMax(n)],['Militia',Math.round(12*n*milMax(l)/(12*l.b.walls))],['Defender toughness','+'+8*n+'%']],store:(l,x,n)=>[['Holds of each',fmt(storeCap(n))]],
  armory:(l,x,n)=>[['Best gear',TIER[Math.min(tierCap(),1+Math.floor(n/3))][0]]],market:(l,x,n)=>[['You get for 100',Math.round(Math.min(.8,.48+.02*n)*100)]],hosp:(l,x,n)=>[['More fallen recover','+'+2*n+'%']],hall:(l,x,n)=>[['Experience at home',(.07*n).toFixed(2)+'/s'],['Skill rank up to',Math.min(tierCap(),Math.floor((n+1)/2))]]};
-const govSays=h=>`${GOV[h.k][0](govP(h))}. ${GOV[h.k][1]}.`,settling=l=>G.t<(l.govT||0)?` Starts in ${clock(l.govT-G.t)}.`:'';
+const govLines=h=>{const V=GV[h.k],p=govP(h);return[['City',V.do(p)],['Armies',V.aid(p)],['Under attack',V.def]]},leadLines=k=>[['On the map',HR[k].out],['In a fight',HR[k].war],['Skill',HR[k].sk]];
+const lines=a=>a.map(([x,y])=>`<p><b style="color:var(--acc)">${x}:</b> ${y}.</p>`).join('');
 function openSheet(k,v){openedAt=performance.now();sheet={k,v};sheetHtml='';if(k!=='g')drawSheet()}
 function closeSheet(){sheet=null;sheetHtml='';$('sheet').hidden=true;$('app').classList.remove('open')}
 function head(t,sub){return`<header><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="x" data-a="close" aria-label="Close">✕</button></header>`}
@@ -1191,7 +1229,6 @@ function sheetBody(){
     const n=x.l,B=BL[x.k],busy=l.q.some(q=>q.p===v),why=whyNot(l,x),c=bcost(x.k,n),miss=Object.keys(c).filter(r=>l.res[r]<c[r]),now=n?STAT[x.k](l,x,n):[],nx=n<MAXL?STAT[x.k](l,x,n+1):null;
     let later='',h=head(`${B.n}${n?' '+n:''}`,busy?(n?`Building level ${n+1}`:'Being built'):n>=MAXL?'Fully upgraded':B.d||'');
     if(n)h+=now.map((y,i)=>`<div class="gain"><span>${y[0]}</span><b>${y[1]}${nx&&nx[i][1]!==y[1]?` <em>→ ${nx[i][1]}</em>`:''}</b></div>`).join('');
-    const nh=x.k==='keep'&&HK.find(k=>HR[k].at===n+1&&!l.heroes.find(y=>y.k===k).got);if(nh)h+=`<div class="gain"><span>New hero</span><b><em>${HR[nh].n}</em></b></div>`;
     if(busy)h+=`<div class="bar"><i data-live="bq"></i></div><p>Ready in <b data-live="bt"></b>. Loads brought home make it quicker.</p>`;
     else if(n<MAXL){
       const cut=h.length;h+=costHtml(c,l);
@@ -1209,8 +1246,8 @@ function sheetBody(){
       h+=`<h2 style="font-size:19px">Swap</h2><div class="r">${['f','w','s'].map(r=>`<button data-a="mfrom" data-v="${r}" style="${q.a===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div><p>for</p><div class="r">${['f','w','s'].filter(r=>r!==q.a).map(r=>`<button data-a="mto" data-v="${r}" style="${q.b===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div>
       <div class="r">${[.25,.5,1].map(f=>`<button data-a="swap" data-v="${f}" ${swapQ(l,f)<10?'disabled':''}>${fmt(swapQ(l,f))}<br>→ ${fmt(swapQ(l,f)*swapRate(l))}</button>`).join('')}</div>`}
     h+=later;
-    if(x.k==='keep')h+=`<h2 style="font-size:19px">Governor</h2><p>One hero can run the city and lead its defense. The first effect starts a minute after you choose.</p><div class="rows">${l.heroes.filter(y=>heroOpen(l,y)).map(y=>`<button data-a="gov" data-v="${l.gov===y.k?'':y.k}" aria-pressed="${l.gov===y.k}" style="grid-template-columns:40px 1fr;${l.gov===y.k?'border:2px solid var(--acc)':''}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}${l.gov===y.k?' <b style="color:var(--acc)">Governor</b>':''}<small>${govSays(y)}${l.gov===y.k?y.out?' Away now.':settling(l):''}</small></span></button>`).join('')}</div>`;
-    if(n&&(x.k==='armory'||x.k==='hall'))h+=(x.k==='armory'?mats(l)+`<p>Choose a hero to forge and upgrade their gear.${tierCap()<5?` ${TIER[tierCap()][0]} is the best on this island.`:''}</p>`:mats(l)+`<p>Choose a hero to improve their skill.${tierCap()<5?` Rank ${tierCap()} is the highest on this island.`:''}</p>`)+`<div class="rows">${l.heroes.filter(y=>heroOpen(l,y)).map(y=>`<button data-a="hero2" data-v="${y.k}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}<small>Level ${y.lv}, skill rank ${y.sr}, ${Object.keys(y.g).length} of 3 gear</small></span></button>`).join('')}</div>`;
+    if(x.k==='keep')h+=`<h2 style="font-size:19px">Governor</h2><div class="rows"><button data-a="hero2" data-v="${l.gov.k}" style="grid-template-columns:40px 1fr"><span style="width:40px;height:40px">${face(l.gov.k)}</span><span>${HR[l.gov.k].n}, level ${l.gov.lv}${perkPts(l.gov)>0?' <b style="color:var(--good)">Pick a perk</b>':''}<small>${govLines(l.gov).map(x=>x[1]).slice(0,2).join('. ')}.</small></span></button></div>`;
+    if(n&&(x.k==='armory'||x.k==='hall'))h+=(x.k==='armory'?mats(l)+`<p>Choose a leader to forge and upgrade their gear.${tierCap()<5?` ${TIER[tierCap()][0]} is the best on this island.`:''}</p>`:mats(l)+`<p>Choose a hero to improve their skill.${tierCap()<5?` Rank ${tierCap()} is the highest on this island.`:''}</p>`)+`<div class="rows">${(x.k==='hall'?crewOf(l):l.heroes).map(y=>`<button data-a="hero2" data-v="${y.k}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}<small>Level ${y.lv}, skill rank ${y.sr}${GV[y.k]?', Governor':`, ${Object.keys(y.g).length} of 3 gear`}</small></span></button>`).join('')}</div>`;
     if(n&&canRaze(l,x))h+=sheet.sure?`<div class="r"><button data-a="keepit">Keep it</button><button data-a="raze" data-v="${v}" style="background:#7d2219">Tear it down</button></div><p>You get back 40% of what it cost.</p>`:`<button data-a="sure" style="background:none;color:var(--mute)">Tear down</button>`;
     return h;
   }
@@ -1219,15 +1256,15 @@ function sheetBody(){
     return head('Build here',`${l.bl.filter(x=>x.p>=0).length} of ${plots(l)} plots used. The Keep opens more.`)+`<div class="rows">${BK.filter(k=>BL[k].d).map(k=>{const have=countB(l,k),why=whyNoNew(l,k),nb=MAKES[k]?NEAR[v].filter(p=>at(l,p)&&at(l,p).k===k).length:0;return[why&&why!=='short'?1:0,`<button data-a="place" data-v="${k}" ${why?'disabled':''}><span>${BL[k].n}<small>${have} of ${BL[k].max}</small></span><small>${BL[k].d}${nb?` <b style="color:var(--good)">+${Math.min(3,nb)*10}% here</b>`:''}</small>${why&&why!=='short'?`<small>${why}</small>`:costHtml(bcost(k,0,have),l)}</button>`]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')}</div>`;
   }
   if(sheet.k==='h'){
-    const h=l.heroes.find(x=>x.k===v),H=HR[v],a=h.out&&byId(G.armies,h.out);
-    let s=head(`${H.n}, level ${h.lv}`,`${H.role} hero. ${H.d} Leads up to ${armyCap(l,h)}.`);
+    const h=heroBy(l,v),H=HR[v],gov=h===l.gov,a=h.out&&byId(G.armies,h.out);
+    let s=head(`${H.n}, level ${h.lv}`,gov?`Governor: ${H.role.toLowerCase()}. Always in the city, and learns along with your leaders.`:`${H.role}. Leads up to ${armyCap(l,h)} troops.`);
     if(a)s+=`<div class="out"><b>${TXT[a.st]}</b> with ${Math.floor(sum(a.u))} troops, carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.</div>`+(a.st==='flee'||a.st==='home'?'':`<button class="go" style="position:static" data-a="recall" data-v="${a.id}">Call home</button>`)+(a.st==='hold'&&a.tg.k==='site'&&(find(a.tg)||{}).o===0?`<button data-a="stay" data-v="${a.id}">Leave the troops here, ${H.n} comes home</button>`:'');
     s+=`<div class="bar"><i style="width:${h.lv>=lvCap()?100:Math.round(h.xp/xpNeed(h.lv)*100)}%"></i></div><p>${h.lv>=30?'Highest level.':h.lv>=lvCap()?`Level ${lvCap()} is the highest on this island. ${h.lv<lvCap(G.isl+1)?`Win and sail on to reach ${lvCap(G.isl+1)}.`:'Win and sail on to raise it.'}`:`${Math.floor(h.xp)} of ${xpNeed(h.lv)} experience.`}</p>`;
-    s+=`<div class="out"><b>${l.gov===v?a?'Governor, away. At home:':'Governor:':'As Governor:'}</b> ${govSays(h)}${l.gov===v?settling(l):''}</div><button data-a="gov" data-v="${l.gov===v?'':v}">${l.gov===v?'Relieve as Governor':'Make Governor'}</button>`;
-    if(perkPts(h)>0)s+=`<h2 style="font-size:19px">Pick a perk</h2><div class="rows">`+Object.entries(PK).map(([k,x])=>`<button data-a="perk" data-v="${k}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')+'</div>';
-    s+=`<div class="slots">${Object.keys(SLOT).map(k=>{const g=h.g[k];return`<button data-a="slot" data-v="${k}" style="${g?`border:2px solid ${TIER[g.t][1]}`:''}">${ico(k)}<span>${g?GEAR[g.k].n:SLOT[k][0]}</span><small>${g?TIER[g.t][0]:'Empty'}</small></button>`}).join('')}</div>`;
-    const have=Object.entries(h.p).filter(x=>x[1]).map(([k,n])=>PK[k][0]+(n>1?' '+n:'')).join(', ');
-    s+=`<div class="tr"><b>${H.sk}</b><p>Skill rank ${h.sr} of 5.${have?` Perks: ${have}.`:''}</p>${h.sr<5?`<button data-a="skup" data-v="${v}" ${canSk(l,h)?'':'disabled'}>${h.sr>=tierCap()?`Rank ${h.sr+1} needs island ${h.sr-1}`:!l.b.hall?'Needs a Hero hall':l.b.hall<h.sr*2+1?`Needs Hero hall level ${h.sr*2+1}`:`Improve skill, ${skCost(h)} gems (you have ${Math.floor(l.mat.gem)})`}</button>`:''}</div>`;
+    s+=`<div class="out">${lines(gov?govLines(h):leadLines(v))}</div>`;
+    if(perkPts(h)>0)s+=`<h2 style="font-size:19px">Pick a perk</h2><div class="rows">`+Object.entries(perksOf(h)).map(([k,x])=>`<button data-a="perk" data-v="${k}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')+'</div>';
+    if(!gov)s+=`<div class="slots">${Object.keys(SLOT).map(k=>{const g=h.g[k];return`<button data-a="slot" data-v="${k}" style="${g?`border:2px solid ${TIER[g.t][1]}`:''}">${ico(k)}<span>${g?GEAR[g.k].n:SLOT[k][0]}</span><small>${g?TIER[g.t][0]:'Empty'}</small></button>`}).join('')}</div>`;
+    const have=Object.entries(h.p).filter(x=>x[1]).map(([k,n])=>perksOf(h)[k][0]+(n>1?' '+n:'')).join(', ');
+    s+=`<div class="tr"><b>Skill rank ${h.sr} of 5</b><p>${gov?'Each rank makes everything they give stronger.':'Each rank makes the skill stronger.'}${have?` Perks: ${have}.`:''}</p>${h.sr<5?`<button data-a="skup" data-v="${v}" ${canSk(l,h)?'':'disabled'}>${h.sr>=tierCap()?`Rank ${h.sr+1} needs island ${h.sr-1}`:!l.b.hall?'Needs a Hero hall':l.b.hall<h.sr*2+1?`Needs Hero hall level ${h.sr*2+1}`:`Improve skill, ${skCost(h)} gems (you have ${Math.floor(l.mat.gem)})`}</button>`:''}</div>`;
     return s;
   }
   if(sheet.k==='g'){ // one gear slot of one hero
@@ -1260,7 +1297,7 @@ function openSend(tg,hero){draft={tg,picks:[],own:false,edit:false};openedAt=per
 const group=tg=>tg.k!=='node'||!!foeAt(tg); // only one army fits at a resource
 function advise(who){
   const d=draft;if(!find(d.tg))return closeSheet();
-  const keys=who==='all'?usable(d.tg).map(h=>h.k).filter(k=>k!==me().gov):who?[].concat(who):null;
+  const keys=who==='all'?usable(d.tg).map(h=>h.k):who?[].concat(who):null;
   d.picks=keys&&(who!=='all'||group(d.tg))?assign(d.tg,keys):suggest(d.tg);d.best=!keys;d.all=who==='all';d.own=false;d.edit=false;
   if(who==='all'&&!group(d.tg))toast('Only one army can gather at a spot');
   sheetHtml='';drawSend();
@@ -1288,8 +1325,8 @@ function drawSend(){
     const ps=d.picks,p0=ps.length===1?ps[0]:null,home1=p0&&!l.heroes.find(x=>x.k===p0.h).out;if(!home1)d.edit=false;
     const u=ps.length?whole(ps).u:zero(),out=`<div class="out">${ps.length?outcome(e):'Your heroes are busy. Tap one to send them here instead.'}</div>`;
     if(d.edit)h+=out+TK.map(t=>`<label class="r"><span class="k">${ico(t)} ${TR[t].n}</span><input type="range" id="r_${t}" data-t="${t}" min="0" max="${Math.floor(l.tr[t])}"><span class="n">${d.picks[0].u[t]}</span></label>`).join('');
-    else h+=`<div class="pick">${can.map(x=>{const a=outOf(x),on=ps.some(p=>p.h===x.k);return`<button class="hc ${on?'on':''}" aria-pressed="${on}" data-a="hero" data-v="${x.k}">${face(x.k)}<span>${HR[x.k].n}</span><span class="${a?'busy':''}">${a?inFight(a)?'Fighting':TXT[a.st]:x.k===l.gov?'Governor':'Lv '+x.lv}</span></button>`}).join('')}</div><div class="mix">${TK.map(t=>`<div class="${u[t]?'':'z'}" aria-label="${u[t]} ${TR[t].n.toLowerCase()}">${ico(t)}<span>${u[t]}</span><small>${TR[t].n}</small></div>`).join('')}</div>`+out;
-    const many=can.filter(x=>x.k!==l.gov).length,multi=group(d.tg)&&many>1,every=ps.length>=many||d.all;
+    else h+=`<div class="pick">${can.map(x=>{const a=outOf(x),on=ps.some(p=>p.h===x.k);return`<button class="hc ${on?'on':''}" aria-pressed="${on}" data-a="hero" data-v="${x.k}">${face(x.k)}<span>${HR[x.k].n}</span><span class="${a?'busy':''}">${a?inFight(a)?'Fighting':TXT[a.st]:'Lv '+x.lv}</span></button>`}).join('')}</div><div class="mix">${TK.map(t=>`<div class="${u[t]?'':'z'}" aria-label="${u[t]} ${TR[t].n.toLowerCase()}">${ico(t)}<span>${u[t]}</span><small>${TR[t].n}</small></div>`).join('')}</div>`+out;
+    const many=can.length,multi=group(d.tg)&&many>1,every=ps.length>=many||d.all;
     if(mine&&!d.edit)h+=`<div class="r">${left?`<button data-a="unpost">Call back ${left}</button>`:''}${ps.length?'<button data-a="leave">Drop off and return</button>':''}</div>`;
     h+=d.edit?`<div class="two five"><button data-a="size" data-v=".5">Half</button><button data-a="size" data-v="1">Full</button><button data-a="best">Best</button><button data-a="edit">Done</button><button class="go" data-a="march">March</button></div>`:`<div class="two">${home1?'<button data-a="edit">Adjust</button>':''}${multi?every?'<button data-a="auto">Best pick</button>':`<button data-a="all">All ${many}</button>`:''}<button class="go" data-a="march" ${ps.length?'':'disabled'}>${mine?'Guard it':'March'}</button></div>`;
   }
@@ -1303,7 +1340,7 @@ function outcome(e){
   if(!n)return'Pick some troops.';
   let s=d.own||!d.best?'':'<b class="odds e">Best pick.</b> ';const go=many?` They arrive together in ${clock(sec)}.`:` ${clock(sec)} away.`;
   if(foe){
-    const more=joining(d.tg),k=1+more/n,p=predict({...m,u:Object.fromEntries(TK.map(t=>[t,m.u[t]*k]))},...foe),left=p.left/k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall*(isGov(e,'deme')?2:1)/Math.max(.01,ps.reduce((s,q)=>s+wallHit({o:0,h:q.h},q.u),0)*p.left/n))} to break the walls.`:'';
+    const more=joining(d.tg),k=1+more/n,p=predict({...m,u:Object.fromEntries(TK.map(t=>[t,m.u[t]*k]))},...foe),left=p.left/k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall*(isGov(e,'tam')?2:1)/Math.max(.01,ps.reduce((s,q)=>s+wallHit({o:0,h:q.h},q.u),0)*p.left/n))} to break the walls.`:'';
     if(more)s+=`With your ${fmt(more)} already going: `;
     s+=p.win?`<b class="odds ${left>n*.5?'w':'e'}">${left>n*.5?'You should win':'A close win'}</b>, losing about ${lost} of ${n}.${wall}`:`<b class="odds l">You will probably lose</b>. About ${Math.round(p.foe*100)}% of them would be left. ${!d.all&&ps.length<usable(d.tg).length?'Add more heroes.':'Train more troops first.'}`;
     return s+go;
@@ -1326,12 +1363,11 @@ $('sheet').addEventListener('click',e=>{
   if(a==='close')closeSheet();
   if(a==='build'&&build(l,+v)){sfx('build');drawSheet()}
   if(a==='train'){if(!train(l,v,+b.dataset.n===100?9999:+b.dataset.n))toast(l.tq&&l.tq.k!==v?'Finish the current training first':'No room for more troops');drawSheet()}
-  if(a==='gov'){l.gov=v||null;l.govT=v?G.t+SETTLE:0;if(v){l.rage=0;toast(`${HR[v].n} is now your Governor`);sfx('build')}drawSheet()}
   if(a==='stay'){const m=byId(G.armies,+v),s=m&&find(m.tg);if(m&&m.st==='hold'&&s&&s.o===0){const n=Math.floor(sum(m.u));post(m,s);toast(`${n} troops now guard ${s.n}`)}closeSheet()}
   if(a==='unpost'){const s=find(draft.tg),n=s?unpost(l,s):0;if(n){toast(`${n} troops are walking home`);sfx('march')}sheetHtml='';advise()}
   if(a==='leave'){if(marchAll(1)){sfx('march');closeSheet()}}
   if(a==='recall'){const m=byId(G.armies,+v);if(m)order(m,{k:'city',id:0});closeSheet()}
-  if(a==='perk'){const h=l.heroes.find(x=>x.k===sheet.v);if(perkPts(h)>0){h.p[v]=perk(h,v)+1;sfx('skill')}drawSheet()}
+  if(a==='perk'){const h=heroBy(l,sheet.v);if(perkPts(h)>0){h.p[v]=perk(h,v)+1;sfx('skill')}drawSheet()}
   if(a==='place'&&place(l,v,sheet.v)){sfx('build');sheet={k:'b',v:sheet.v};drawSheet()}
   if(a==='sure'){sheet.sure=1;openedAt=performance.now();drawSheet()}if(a==='keepit'){sheet.sure=0;drawSheet()}
   if(a==='raze'&&raze(l,+v)){sfx('hit');closeSheet()}
@@ -1341,7 +1377,7 @@ $('sheet').addEventListener('click',e=>{
   if(a==='slot'){const k=sheet.v;openSheet('g',k);sheet.s=v;sheetHtml='';drawSheet()}
   if(['forge','equip','temper'].includes(a)){const h=l.heroes.find(x=>x.k===sheet.v),done=a==='forge'?forge(l,h,v):a==='temper'?temper(l,h,sheet.s):(equip(l,h,l.bag[+v]),1);if(done)sfx('skill');drawSheet()}
   if(a==='melt'&&l.bag[+v]){melt(l,l.bag[+v]);sfx('hit');drawSheet()}
-  if(a==='skup'){const h=l.heroes.find(x=>x.k===v);if(canSk(l,h)){l.mat.gem-=skCost(h);h.sr++;sfx('skill')}drawSheet()}
+  if(a==='skup'){const h=heroBy(l,v);if(canSk(l,h)){l.mat.gem-=skCost(h);h.sr++;sfx('skill')}drawSheet()}
   if(a==='fetch')fetchRes(v);
   if(a==='edit'){draft.edit=!draft.edit;drawSend()}
   if(a==='best'&&draft.picks[0]){advise(draft.picks[0].h);if(draft.picks.length){draft.edit=true;drawSend()}}
@@ -1356,8 +1392,16 @@ function face(k){const h=HR[k],hat={
    wren:`<path d="M10 36Q7 8 22 8t12 28h-4V20q-8-4-16 0v16z" fill="${h.hair}"/><path d="M13 17q9-4 18 0v3q-9-4-18 0z" fill="#f6f7ee"/><circle cx="22" cy="16.8" r="2" fill="#d63c31"/>`,
    isol:`<path d="M12 29Q9 10 22 10t10 19l-3-1v-8q-7-4-14 0v8z" fill="${h.hair}"/><path d="M12 19Q13 7 22 7t10 12q-10-6-20 0z" fill="#cfd6da"/><path d="M12 36q10-6 20 0l3 8H9z" fill="#cfd6da"/><path d="M21 37h2v2h2v2h-2v3h-2v-3h-2v-2h2z" fill="#8b5fb0"/>`,
    deme:`<path d="M12 22Q10 9 22 9t10 13q-4-7-10-7t-10 7z" fill="${h.hair}"/><path d="M11 17q11-7 22 0v3q-11-6-22 0z" fill="#ffc93c"/><path d="M12 36q10-6 20 0l3 8H9z" fill="#c9913a"/>`,
-   arch:`<path d="M13 25q0 14 9 14t9-14q-4 6-9 6t-9-6z" fill="${h.hair}"/><path d="M12 22Q11 13 16 12q-3 5-2 10zM32 22q1-9-4-10 3 5 2 10z" fill="${h.hair}"/><path d="M14 36q8 8 18 0l4 8H10z" fill="#f6f7ee"/>`}[k];
-  return`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="${h.col}"/><path d="M6 44q2-12 16-12t16 12z" fill="${shade(h.col,-.45)}"/><circle cx="22" cy="23" r="9" fill="#f0c9a0"/>${hat}<circle cx="18.5" cy="23" r="1.3" fill="#2a1c14"/><circle cx="25.5" cy="23" r="1.3" fill="#2a1c14"/></svg>`}
+   arch:`<path d="M13 25q0 14 9 14t9-14q-4 6-9 6t-9-6z" fill="${h.hair}"/><path d="M12 22Q11 13 16 12q-3 5-2 10zM32 22q1-9-4-10 3 5 2 10z" fill="${h.hair}"/><path d="M14 36q8 8 18 0l4 8H10z" fill="#f6f7ee"/>`,
+   saca:`<path d="M12 40Q9 9 22 9t10 31h-4V22q-6-7-12 0v18z" fill="${h.hair}"/><path d="M12.5 17q9-4 19 0v3q-10-4-19 0z" fill="#c2553f"/><path d="M29 14Q31 3 36 2q0 8-5 13z" fill="#f6f7ee"/>`,
+   hann:`<path d="M13 25q0 12 9 13t9-13q-4 5-9 5t-9-5z" fill="${h.hair}"/><path d="M11 24V17q2-9 11-9t11 9v7l-4-6H15z" fill="#aeb8bd"/><path d="M20 3h4v7h-4z" fill="#ffc93c"/><path d="M11 17h22v2.5H11z" fill="#ffc93c"/>`,
+   khut:`<path d="M13 21h3v17h-4zM28 21h3l1 17h-4z" fill="${h.hair}"/><path d="M12 18q10-5 20 0v4q-10-4-20 0z" fill="#6b4427"/><path d="M13 17Q15 9 22 3q7 6 9 14-9-4-18 0z" fill="#ffc93c"/>`,
+   spar:`<path d="M12 22Q10 10 22 10t10 12q-3-6-10-6t-10 6z" fill="${h.hair}"/><path d="M14 27q1 9 8 9t8-9q-4 4-8 4t-8-4z" fill="${h.hair}"/><path d="M12 17q10-4 20 0v2.6q-10-4-20 0z" fill="#c2553f"/>`,
+   sunt:`<path d="M12 22Q12 11 22 11t10 11q-4-6-10-6t-10 6z" fill="${h.hair}"/><path d="M18 5h8v7h-8z" fill="${h.hair}"/><path d="M16 9h12v2.5H16z" fill="#ffc93c"/><path d="M20 30h4l-2 10z" fill="${h.hair}"/>`,
+   wuze:`<path d="M11 28Q8 9 22 9t11 19l-4-2v-6q-7-5-14 0v6z" fill="${h.hair}"/><path d="M12 13l2-9 4 6 4-8 4 8 4-6 2 9q-10-4-20 0z" fill="#ffc93c"/><circle cx="22" cy="10" r="1.8" fill="#d63c31"/>`,
+   flor:`<path d="M12 28Q10 11 22 11t10 17l-3-4q-1-6-7-8-6 2-7 8z" fill="${h.hair}"/><path d="M12 17Q13 7 22 7t10 10q-10-6-20 0z" fill="#f6f7ee"/><path d="M14 36q8 6 16 0l3 8H11z" fill="#f6f7ee"/>`,
+   zhen:`<path d="M12 20q10-5 20 0v-6H12z" fill="#22242b"/><path d="M15 14V7h14v7z" fill="#22242b"/><path d="M4 15h8v3H4zM32 15h8v3h-8z" fill="#22242b"/><circle cx="22" cy="12" r="2" fill="#ffc93c"/>`}[k];
+  return`<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="${h.col}"/><path d="M6 44q2-12 16-12t16 12z" fill="${shade(h.col,-.45)}"/><circle cx="22" cy="23" r="9" fill="${h.skin||'#f0c9a0'}"/>${hat}<circle cx="18.5" cy="23" r="1.3" fill="#2a1c14"/><circle cx="25.5" cy="23" r="1.3" fill="#2a1c14"/></svg>`}
 const TXT={go:'Marching',gather:'Gathering',home:'Returning',flee:'Fleeing',hold:'Holding'};
 // Refresh a part of the page without replacing buttons: a replaced button loses the tap or drag in progress.
 function sync(a,b){
@@ -1377,9 +1421,9 @@ function hud(){
   const l=me(),cap=capOf(l);
   setH('top',['f','w','s'].map(r=>`<button data-r="${r}" aria-label="${RES[r].n}: send a hero for more" class="${l.res[r]>=cap-1?'full':''}">${ico(r)}<b>${fmt(l.res[r])}</b><small>${l.res[r]>=cap-1?'Full':(rate(l,r)<0?'−':'+')+Math.abs(rate(l,r)).toFixed(1)}</small></button>`).join('')+`<button data-r="t" aria-label="Troops">${ico('x')}<b>${fmt(troopsAll(l))}</b><small>of ${troopRoom(l)}</small></button><span class="mt">${Object.keys(MAT).map(m=>`<button data-r="${m}" aria-label="${MAT[m].n}: ${Math.floor(l.mat[m])}. Find more">${ico(m)}<b>${fmt(l.mat[m])}</b></button>`).join('')}</span>`);
   const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0;
-  if(view==='map')setH('heroes',l.heroes.filter(h=>heroOpen(l,h)).map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':h.k===l.gov?'Governor':'Ready'}</span></button>`}).join('')+(l.heroes.filter(h=>heroOpen(l,h)).length>1?`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All heroes">${ico('x')}<span>All</span><span>${allOn?'Tap target':'heroes'}</span></button>`:''));
+  if(view==='map')setH('heroes',l.heroes.map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All leaders">${ico('x')}<span>All</span><span>${allOn?'Tap target':'leaders'}</span></button>`));
   else{const soon=[...l.q].sort((a,b)=>a.t-b.t)[0];
-    setH('heroes',`<div class="st"><button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
+    setH('heroes',`<div class="st">${perkPts(l.gov)>0?`<button data-go="gov" class="free">${ico('charm')}<span>${HR[l.gov.k].n}<small>Pick a perk</small></span></button>`:''}<button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
   const g=GOALS[G.goal];setH('goal',g?`${g[1]}${g[3]?` <small>+${g[3]} ${RES[g[2]].n.toLowerCase()}</small>`:''}`:'');$('goal').hidden=!g||!!G.tour&&G.tour.at!=='goal';
   setH('bView',view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet?'hidden':'';
   setH('bSpeed',opt.spd+'×');const c=G.crown;$('crownbar').hidden=c.o<0&&!G.free;if(G.free)$('crownbar').textContent=`Your ships sail in ${clock(G.leave-G.t)}`;else if(c.o>=0){const n=crownNeed(c.o);$('crownbar').textContent=n===Infinity?`${c.o?LORDS[c.o].n+' holds':'You hold'} the Crown Keep`:`${c.o?LORDS[c.o].n+' wins':'You win'} in ${clock(n-c.t)}`}
@@ -1394,12 +1438,12 @@ function toast(s,e,bad){
 function setView(v,keep){view=v;allOn=false;if(!keep)closeSheet();hud()}
 $('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map'){cam.x=me().x+130;cam.y=me().y-120}};
 $('top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!playing)return;sfx('tap');if(b.dataset.r==='t')toBarracks();else if(MAT[b.dataset.r])fetchMat(b.dataset.r);else fetchRes(b.dataset.r)});
-$('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v!=='free')return openSheet('b',+v);
+$('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v==='gov')return openSheet('h',l.gov.k);if(v!=='free')return openSheet('b',+v);
   const x=l.bl.filter(x=>!whyNot(l,x)).sort((a,b)=>a.l-b.l)[0],p=PLOT.findIndex((q,i)=>i<plots(l)&&!at(l,i));
   if(p>=0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k)))openSheet('n',p);else openSheet('b',x?x.p:-1)});
 const toBarracks=()=>{setView('town');openSheet('b',me().bl.find(x=>x.k==='barracks').p)};
 $('goal').onclick=()=>{const l=me(),g=GOALS[G.goal];if(!g)return;const near=f=>G.sites.filter(s=>!s.back&&s.o!==0&&f(s)).sort((a,b)=>dist(a,l)-dist(b,l)||0)[0];
-  if(g[0]==='train')return toBarracks();if(g[0]==='wood')return fetchRes('w');if(g[0]==='gear'||g[0]==='fine')return openSheet('h',(l.heroes.find(h=>heroOpen(l,h)&&!Object.keys(h.g).length)||l.heroes[0]).k);
+  if(g[0]==='train')return toBarracks();if(g[0]==='wood')return fetchRes('w');if(g[0]==='gear'||g[0]==='fine')return openSheet('h',(l.heroes.find(h=>!Object.keys(h.g).length)||l.heroes[0]).k);
   const s0={camp:near(s=>s.k==='camp'&&s.lv===1)||near(s=>s.k==='camp'),vil:near(s=>s.k==='vil'&&!s.b),land:near(s=>s.b)}[g[0]];if(s0){setView('map');cam.x=s0.x+150/cam.z;cam.y=s0.y;return openSend({k:'site',id:s0.id})}
   if(g[5])return setView('town');setView('map');const t=g[0]==='end'?{x:760,y:960}:g[0]==='land'?{x:510,y:1290}:l;cam.x=t.x+130;cam.y=t.y-120};
 $('bSpeed').onclick=()=>{opt.spd=opt.spd%3+1;saveOpt();sfx('tap');hud()};
@@ -1429,7 +1473,7 @@ const TOUR=[
  {id:'up',ok:()=>me().q.length>0||me().bl.some(x=>x.l>1),now:()=>inTown(()=>{
    const l=me(),x=l.bl.find(x=>x.k==='farm'&&!whyNot(l,x))||l.bl.find(x=>!whyNot(l,x)),b=qs('#sheet [data-a=build]:not(:disabled)');
    if(sheet)return b?{t:'The green numbers show what the next level gives. Press <b>Upgrade</b>.',at:{el:b}}:{t:'Close this first.',at:xBtn()};
-   return x?{t:'I will be a while gathering, so let us build. Tap the <b>'+BL[x.k].n+'</b>.',at:{p:x.p}}:{t:'Your stores are filling up. One moment.',wait:1,at:{el:$('top')}}})},
+   return x?{t:'They will be a while gathering, so let us build. Tap the <b>'+BL[x.k].n+'</b>.',at:{p:x.p}}:{t:'Your stores are filling up. One moment.',wait:1,at:{el:$('top')}}})},
  {id:'train',ok:()=>!!me().tq||G.st.trained>0,now:()=>inTown(()=>{
    const x=me().bl.find(x=>x.k==='barracks'),b=qs('#sheet [data-a=train]:not(:disabled)');
    if(sheet)return b?{who:'bram',t:'Each kind of troop is strong against one other. Press <b>Train 10</b>.',at:{el:b}}:{who:'bram',t:'Close this first.',at:xBtn()};
@@ -1440,7 +1484,7 @@ const TOUR=[
    if(l.q.length>=builders(l))return{t:'You have one builder, so one job at a time. This is nearly done.',wait:1,at:{p:l.q[0].p}};
    if(!BK.some(k=>BL[k].d&&!whyNoNew(l,k)))return{t:'Your stores are filling up. One moment.',wait:1,at:{el:$('top')}};
    return{t:'The builder is free again. Tap this <b>empty plot</b>.',at:{p}}})},
- {id:'cards',now:()=>onMap(()=>sheet?{t:'Close this first.',at:xBtn()}:{t:'These cards show what each hero is doing and for how long. <b>All</b> gives everyone the same order.',at:{el:$('heroes'),fit:1},read:1})},
+ {id:'cards',now:()=>onMap(()=>sheet?{t:'Close this first.',at:xBtn()}:{t:'These are your four <b>leaders</b>, what each is doing and for how long. <b>All</b> gives everyone the same order. I stay here as <b>Governor</b>.',at:{el:$('heroes'),fit:1},read:1})},
  {id:'camp',fly:()=>nearSite(s=>s.k==='camp'),ok:()=>goCamp()||G.st.camps>0,now:()=>onMap(()=>{
    if(sheet)return sheet.k==='s'?marchNow('This box tells you how the fight should go. When you like it, press <b>March</b>.','bram'):{who:'bram',t:'Close this first.',at:xBtn()};
    const h=freeHeroes().sort((a,b)=>(b.k==='bram')-(a.k==='bram'))[0],c=nearSite(s=>s.k==='camp');
@@ -1512,12 +1556,35 @@ const HOW=[
  ['Orders',[['x','Tap a target. The best hero and troops are picked for you, so just press March.'],['m','You can also drag to it from your city or a hero card. Drag an army to redirect it.'],['k','The All card sends everyone at once, or calls them all home.']]],
  ['City',[['h','Tap a building to upgrade it, or an empty plot to build. The Keep opens more plots.'],['w','Farms, mills and quarries fill your stores by themselves. Side by side with their own kind, they make more.'],['f','Short of something? Tap it at the top to send a hero for it. Each load also hurries the builders.']]],
  ['Troops',[['i','Infantry beat cavalry, cavalry beat archers, and archers beat infantry.'],['x','Train them at the Barracks. Past 100, they eat food.'],['t','Trebuchets, from Keep 4, break walls and defend well. They are slow and weak in the open.'],['f','Cavalry carry the most. Infantry gather fastest.']]],
- ['Heroes',[['charm','Heroes learn by gathering and fighting. Pick a perk every 3 levels. The highest level is 15 on the first island and 5 more on each new one.'],['armor','Bandit camps drop iron, hide and gems. An Armory turns them into gear. Camps also send out raiders to steal.'],['k','Heroes join at Keep 3, 5, 6 and 7. Tap the Keep to pick a Governor. Each hero helps the city differently.']]],
+ ['Heroes',[['charm','Leaders learn by gathering and fighting, and your Governor with them. Every 3 levels, pick a perk.'],['armor','Bandit camps drop iron, hide and gems. An Armory makes gear of them.'],['k','A Governor runs your city and four leaders go out. Swap them before each island: newcomers take over level, skill and gear.']]],
  ['Lands',[['h','Villages pay you every second for as long as you hold them.'],['charm','The four special lands strengthen your whole kingdom and bring in materials.'],['x','Rivals want them too. Tap your own to post troops there, with or without the hero.']]],
  ['Winning',[['k','Take all three rival cities, or hold the Crown Keep for 8 minutes once its gates open.'],['i','Every city is shielded for the first 15 minutes. If yours is breached you lose supplies. The 4th breach ends your rule, or the 3rd on Brutal and Legend.'],['m','After a win you can stay 5 more minutes. Then your heroes sail to a new island with tougher rivals.']]]];
 let howAt=0;
+// The two pages before an island: a Governor, then four leaders. to: what happens after, 'new', 'sail', 'retry' or 'now' (a save from before 0.14.0).
+let team=null;
+function pickTeam(to){
+  const c=to==='new'?opt.crew:{gov:me().gov.k,heroes:me().heroes.map(h=>h.k)},fit=c&&GV[c.gov]&&Array.isArray(c.heroes)&&c.heroes.length===4&&c.heroes.every(k=>LK.includes(k));
+  team={to,was:to==='new'?null:{gov:me().gov,heroes:me().heroes,bench:G.bench},...(fit?{gov:c.gov,heroes:[...c.heroes]}:{gov:CREW.gov,heroes:[...CREW.heroes]})};menu('gov');
+}
+function teamPage(k){
+  const t=team,on=k==='gov'?[t.gov]:t.heroes,n=t.heroes.length,isl=t.to==='sail'?G.isl+1:t.to==='new'?1:G.isl,next=hire(t.was,t.gov,n===4?t.heroes:t.was?t.was.heroes.map(h=>h.k):CREW.heroes),g=next.gov;
+  const card=(k,m,txt)=>`<button data-m="${m}" data-v="${k}" class="${on.includes(k)?'on':''}" aria-pressed="${on.includes(k)}"><span>${face(k)}</span><span>${HR[k].n} <em>${HR[k].role}</em>${txt}</span></button>`;
+  const back=k==='lead'||t.to!=='now'?'<button data-m="teamback">Back</button>':'';
+  if(k==='gov')return`<div class="bar3"><div><h2>Choose your Governor for island ${isl}</h2><p>${t.to==='now'?'New: one Governor and four leaders for each island. Everyone is back home.':'They run your city from the first minute and never leave it.'}</p></div>${back}<button class="go" data-m="teamlead">Next</button></div><div class="team" style="grid-template-columns:repeat(3,1fr)">${GK.map(k=>card(k,'tgov',govLines({...g,k}).map((x,i)=>`<small ${i===2?'style="color:var(--mute)"':''}>${i===2?'Attacked: '+x[1][0].toLowerCase()+x[1].slice(1):x[1]}</small>`).join(''))).join('')}</div>`;
+  const go={new:'Start',sail:'Set sail',retry:'Try again',now:'Continue'}[t.to];
+  return`<div class="bar3"><div><h2>Choose four leaders: ${n} of 4</h2><p>${n<4?`Pick ${4-n} more.`:t.was?'Tap one to swap them out. Newcomers take over their level, skill and gear.':'Tap one to swap them out.'}</p></div>${back}<button class="go" data-m="teamgo" ${n===4?'':'disabled'}>${go}</button></div><div class="team" style="grid-template-columns:repeat(4,1fr)">${LK.map(k=>card(k,'tlead',`<small>${HR[k].out}</small><small style="color:var(--mute)">${HR[k].war}</small>`)).join('')}</div>`;
+}
+function teamGo(){
+  const t=team;if(t.heroes.length!==4)return;opt.crew={gov:t.gov,heroes:[...t.heroes]};saveOpt();const c=hire(t.was,t.gov,t.heroes);team=null;
+  if(t.to==='now'){const l=me();l.gov=c.gov;l.heroes=c.heroes;G.bench=c.bench;delete G.choose;return begin()}
+  const pack=()=>({mat:Object.fromEntries(Object.entries(me().mat).map(([k,v])=>[k,Math.min(CARRY,v)])),bag:[...me().bag].sort((a,b)=>b.t-a.t).slice(0,BAGS)});
+  if(t.to==='new'){setPrev(rawSave());newGame(opt.diff,1,c)}
+  if(t.to==='sail')newGame(G.diff,G.isl+1,c,pack(),history());
+  if(t.to==='retry')newGame(G.diff,G.isl,c,pack(),G.past);
+  begin();
+}
 function menu(k){
-  paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
+  paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
   if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div><p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
@@ -1525,20 +1592,22 @@ function menu(k){
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
   if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how">${HOW[howAt][1].map(x=>`<div>${ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
-  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep everything, but ships hold only ${CARRY} of each material. Next, stronger rivals${lvCap(G.isl+1)>lvCap()?`, level ${lvCap(G.isl+1)} heroes`:''}${tierCap(G.isl+1)>tierCap()?` and ${TIER[tierCap(G.isl+1)][0]} gear`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
+  if(k==='gov'||k==='lead')box.innerHTML=teamPage(k);
+  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep everything, and you can change who comes along. Ships hold only ${CARRY} of each material. Next, stronger rivals${lvCap(G.isl+1)>lvCap()?`, level ${lvCap(G.isl+1)} heroes`:''}${tierCap(G.isl+1)>tierCap()?` and ${TIER[tierCap(G.isl+1)][0]} gear`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
   box.dataset.k=k;
 }
 $('mbox').addEventListener('click',e=>{
-  const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;sfx('tap');
+  const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,box0=$('mbox').dataset.k;sfx('tap');
   if(m==='diff'){opt.diff=+b.dataset.v;saveOpt();const k=$('mbox').dataset.k;menu(k)}
   if(m==='new')menu('new');
-  if(m==='start'){setPrev(rawSave());if(opt.toured){newGame(opt.diff);begin()}else startTour(false)}
+  if(m==='start'){if(opt.toured)pickTeam('new');else{setPrev(rawSave());startTour(false)}}
+  if(m==='sail'||m==='retry')pickTeam(m);
+  if(m==='tgov'){team.gov=b.dataset.v;menu('gov')}
+  if(m==='tlead'){const v=b.dataset.v,h=team.heroes;if(h.includes(v))team.heroes=h.filter(k=>k!==v);else if(h.length<4)h.push(v);menu('lead')}
+  if(m==='teamlead')menu('lead');if(m==='teamgo')teamGo();
+  if(m==='teamback')menu(box0==='lead'?'gov':team.to==='new'?'new':G.over?'over':'pause');
   if(m==='tour')startTour(hasSave());if(m==='how'){howAt=+b.dataset.v;menu('help')}
-  const crew=()=>me().heroes.map(h=>({...h,got:heroOpen(me(),h),xp:Math.floor(h.xp)}));
-  const pack=()=>({mat:Object.fromEntries(Object.entries(me().mat).map(([k,v])=>[k,Math.min(CARRY,v)])),bag:[...me().bag].sort((a,b)=>b.t-a.t).slice(0,BAGS)});
-  if(m==='sail'){newGame(G.diff,G.isl+1,crew(),pack(),history());begin()}
-  if(m==='retry'){newGame(G.diff,G.isl,crew(),pack(),G.past);begin()}
-  if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:me().heroes.map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
+  if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:crewOf(me()).map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
   if(m==='codes')menu('codes');
   if(m==='copy')copyCode();
   if(m==='paste')pasteCode();
@@ -1552,7 +1621,7 @@ $('mbox').addEventListener('click',e=>{
 });
 // Forget every finger, for when the phone never reports one lifting.
 function letGo(){pt.clear();drag=null;pan=null;held=null}
-function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save()}
+function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
 
 // ---------- Save ----------
 const saveOpt=()=>{try{localStorage.setItem(OPT,JSON.stringify(opt))}catch(e){}};
@@ -1562,7 +1631,7 @@ function save(){if(!playing||!G||prac())return;putSave(JSON.stringify(G))}
 const saveOver=()=>putSave(JSON.stringify(G)); // keeps the heroes for the next island
 const hasSave=()=>!!rawSave();
 // Old saves are brought up to date here. SCHEMA goes up whenever the shape of G changes; add a step and never remove one.
-const SCHEMA=5;
+const SCHEMA=6;
 function migrate(g){
   if(!g||typeof g!=='object'||!(g.v>=1)||!Array.isArray(g.lords)||g.lords.length!==4||!Array.isArray(g.sites)||!Array.isArray(g.armies)||!Array.isArray(g.nodes))throw Error('This is not a Holdfast save.');
   if(g.v>SCHEMA)throw Error('This save is from a newer version. Update the game first.');
@@ -1584,6 +1653,20 @@ function migrate(g){
       for(const k of ['deme','arch'])if(!l.heroes.some(h=>h.k===k)){const lv=l.id?top:Math.max(1,Math.floor(top/2));l.heroes.push({k,lv,xp:0,p:l.id&&lv>2?{dmg:Math.floor(lv/3)}:{},g:{},sr:0,out:0})}}
     for(const s of g.sites)if(s.k==='vil'&&s.o>=0){s.cap=siteCap(s,g.lords[s.o]);const n=s.u.i+s.u.a+s.u.c,f=n>s.cap?s.cap/n:1;for(const t of FOOT)s.u[t]*=f}
     g.v=5;
+  }
+  if(g.v===5){ // 0.14.0: one Governor and four leaders for each island. Everyone comes home first, and you choose again.
+    g.bench=[];
+    for(const l of g.lords){
+      for(const a of g.armies)if(a.o===l.id){const s=a.st==='hold'&&a.tg.k==='site'&&g.sites.find(s=>s.id===a.tg.id&&s.o===l.id);if(s)post(a,s);
+        for(const t of TK)l.tr[t]=(l.tr[t]||0)+Math.floor((a.u[t]||0)+(a.lost[t]||0)*K.wound);for(const r in a.load)gain(l,r,a.load[r])}
+      const of=k=>l.heroes.find(h=>h.k===k),open=h=>h.got||l.b.keep>={tam:1,bram:1,wren:3,isol:5,deme:6,arch:7}[h.k],low=Math.min(...l.heroes.filter(open).map(h=>h.lv));
+      for(const h of l.heroes){h.out=0;if(!open(h))h.lv=Math.max(h.lv,low);delete h.got}
+      const tam=of('tam'),arch=of('arch'),deme=of('deme'),saca={...JSON.parse(JSON.stringify(tam)),k:'saca'},gov=l.gov==='arch'?arch:tam;
+      l.bag.push(...Object.values(arch.g),...Object.values(deme.g));deme.g={};
+      for(const h of [tam,arch]){h.g={};h.p={};if(l.id)for(let n=perkPts(h);n>0;n--){const q=Object.keys(PG)[n%5];h.p[q]=perk(h,q)+1}}
+      if(!l.id)g.bench=[gov===tam?arch:tam,deme];l.heroes=[of('bram'),of('wren'),of('isol'),saca];l.gov=gov;delete l.govT;
+    }
+    g.armies=g.armies.filter(a=>a.o===BAND);if(!g.over)g.choose=1;g.v=6;
   }
   if(g.tour&&g.tour.prac)delete g.tour; // a code copied on the practice island becomes a normal game
   if(!g.meta.vers.includes(VERSION))g.meta.vers.push(VERSION);
@@ -1646,7 +1729,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={HR,TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,govPeace,trCost,govOf,GOV,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={pickTeam,get team(){return team},TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,gp,govP,GV,LK,GK,CREW,hire,crewOf,rivalCrew,strike,eff,carry,gRate,rate,pace,hurt,trCost,opt,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>

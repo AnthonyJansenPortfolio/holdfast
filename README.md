@@ -83,11 +83,28 @@ Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game
 - Troop type `t` is the trebuchet (`TREB` has its numbers). `TK` is every type, `FOOT` is all but trebuchets. `sum` adds a missing `t` to old troop objects.
 - `TR[t].carry` and `.work` decide hauling and gathering speed; `haulers` picks who gathers.
 - `s.cap` is a site's own militia (`siteCap`). Troops posted by the owner are `s.g`, also counted in `s.u`. `post` leaves them, `unpost` sends them home through `l.back`. `a.drop` marks an army that will post.
-- `l.gov` is the Governor's key; `govOf` returns the hero only while at home. They count in `atkOf`, `defOf`, `eff` and `strike`.
-- Since 0.13.0 `GOV` describes what each hero does as Governor. `govPeace(l, k)` is the strength of the peacetime part, 0 until `l.govT`, so swapping back and forth gains nothing. `isGov` is for the defense part. Rivals only use Archimedes.
 - `G.siteT` spaces out rival attacks on the player's sites.
-- Rivals get Demetrius and Archimedes from island 2. With them on island 1, the scripted player (Normal, a decision every 15 s) won 1 of 10 matches; without, 6 of 12; in 0.11.0, 7 of 10.
 - `node tools/garrison.js [screenshot folder]` checks all of this.
+
+## The team, since 0.14.0
+
+The owner's rules: no juggling many heroes in one run, every hero useful at every stage, no obvious best pick.
+
+- `HR` describes the eight leaders, `GV` the six Governors (also added to `HR` for names and colors). `LK` and `GK` are their keys.
+- `l.gov` is the Governor, a hero object who never leaves the city. `l.heroes` are the four leaders. `G.bench` holds the player's other heroes who have been along before. `crewOf(l)` is all five, `heroBy(l, key)` finds one.
+- `hire(was, gov, leaders)` puts a team together. A newcomer takes over level, skill rank and gear from whoever they replace. Governors have no gear.
+- `pickTeam(to)` opens the two pages; `to` is `new`, `sail`, `retry` or `now`. `now` is for older saves, which carry `G.choose` until the player has chosen.
+- `gp(l, key)` is a Governor's strength if that one governs, otherwise 0. `govP` is 10% plus 1% a level and 2% a skill rank. `gk(l, perk)` counts Governor perks (`PG`).
+- Leaders' effects sit where they apply: `eff`, `gRate`, `carry`, `pace`, `armyCap`, `dock`, `hurt`, `siteFalls`, and skills in `strike`.
+- `rivalCrew` picks rivals' teams. On island 1 they have no Governor and no Demetrius: with one, the scripted player's wins on Normal fell from 14 to 3 of 20.
+- `armyCap` is 25% higher with a Governor, because four leaders replaced six.
+- `node tools/crew.js [screenshot folder]` checks all of this.
+
+Scripted player on Normal, island 1, one decision every 15 s, wins of 16. Each Governor with Leonidas, Tomoe, Joan and Spartacus:
+Cleopatra 14, Archimedes 10, Sun Tzu 13, Wu Zetian 13, Nightingale 13, Zheng He 11.
+A leader added to a strong team under Zheng He: Leonidas 13, Tomoe 15, Joan 15, Demetrius 15, Sacagawea 9 (the script never
+sends her to war), Hannibal 15, Khutulun 14, Spartacus 12. Small samples: 2 or 3 wins apart means nothing.
+Default team: Easy 7 of 12, Normal 13, Hard 7 of 12, Legend 5 of 8. 0.13.0: Easy 14 of 20, Normal 14 of 20, Hard 10 of 20.
 
 ## Balance in 0.6.0
 

@@ -2,6 +2,22 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.14.0
+
+- **Choose your team before each island: one Governor and four leaders.** That is who you play with, so there is nobody to juggle and nobody sitting idle. All five are there from the first minute, with no waiting for Keep levels.
+- **Switch between islands for free.** A newcomer takes over the level, skill rank and gear of whoever they replace. You can also change your team when you try an island again.
+- **Six Governors,** who never leave the city. Each one runs it, helps your armies, and helps defend: Cleopatra (wealth), Archimedes (building), Sun Tzu (training), Wu Zetian (upkeep), Nightingale (healing) and Zheng He (travel). They learn along with your leaders and have perks of their own.
+- **Eight leaders,** each with something to add on the map, in a fight, and a skill: Leonidas, Tomoe, Joan and Demetrius, and four new ones:
+  - Sacagawea gathers fastest and brings more of the fallen home.
+  - Hannibal leads bigger armies and is best with mixed troops.
+  - Khutulun hunts armies in the open and earns 50% more from camps.
+  - Spartacus recruits some of those he beats.
+- **Cheaper troops are no longer the obvious pick.** The discount is smaller, and every Governor now helps when you attack too.
+- **Leaders command 25% more troops,** so four armies can do what six did.
+- Rivals bring four leaders of their own, different every time, and a Governor from the second island on.
+- The buttons in the city for free builders and an idle Barracks work when you tap them. They did nothing before.
+- Your current game carries over. Everyone comes home first, then you choose your team once and play on.
+
 ## 0.13.0
 
 - **Every hero is a different Governor.** Each one helps the city in peace and defends it in their own way:

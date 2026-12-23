@@ -7,7 +7,9 @@ await p.addStyleTag({content:'#app{--sl:45px!important;--sr:45px!important;--sb:
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
 const fits=async n=>{const o=await p.evaluate(()=>{const m=document.getElementById('menu');return m.scrollHeight-m.clientHeight});ok(n+' fits'+(o>0?`, ${o} too tall`:''),o<=0);if(out)await p.screenshot({path:path.join(out,'menu-'+n.replace(/ /g,'-')+'.png')})};
 const go=k=>p.evaluate(k=>HF.menu(k),k);
-await fits('first start');await p.tap('[data-m=new]');await fits('new game, first');await p.tap('[data-m=start]');
+await fits('first start');await p.tap('[data-m=new]');await fits('new game, first');await p.tap('[data-m=start]');await fits('governor');await p.tap('[data-m=teamlead]');await fits('leaders');await p.tap('[data-m=teamgo]');
+for(const to of ['sail','now']){await p.evaluate(to=>{const l=HF.G.lords[0];for(const h of [l.gov,...l.heroes]){h.lv=30;h.sr=5}HF.pickTeam(to)},to);await fits('governor, '+to);await p.tap('[data-m=teamlead]');await fits('leaders, '+to)}
+await p.evaluate(()=>{HF.newGame(3);HF.begin()});
 await p.evaluate(()=>{localStorage.setItem('holdfast.save.prev','{}');HF.G.free=1});await go('pause');await fits('pause');
 await go('codes');await fits('save codes');await go('help');for(let i=0;i<6;i++){await p.tap(`[data-m=how][data-v="${i}"]`);await fits('help '+(i+1))}
 for(const win of [true,false]){await p.evaluate(w=>{HF.G.free=0;HF.G.over={win:w,why:'Every rival city has fallen.'};HF.G.t=12345},win);await go('over');await fits(win?'victory':'defeat')}

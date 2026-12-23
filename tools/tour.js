@@ -36,7 +36,7 @@ async function play(name,upright,saved){
   ok(`${name}: the tour ends and is remembered`,!e.tour&&e.opt===1);
   if(saved)ok(`${name}: the saved game comes back untouched`,e.t>=777&&e.t<790&&e.save.diff===4&&!e.save.tour);
   else ok(`${name}: the same game goes on, camp beaten and farm built (${Math.round(e.t)} game seconds)`,e.camps>0&&e.bl===9&&!e.save.tour);
-  if(!upright&&!saved){await w(1500);await p.reload();await w(400);await p.tap('[data-m=new]');await p.tap('[data-m=start]');await w(400);ok('the next new game starts without a tour',await p.evaluate(()=>!HF.G.tour&&document.getElementById('tour').hidden))}
+  if(!upright&&!saved){await w(1500);await p.reload();await w(400);await p.tap('[data-m=new]');await p.tap('[data-m=start]');await p.tap('[data-m=teamlead]');await p.tap('[data-m=teamgo]');await w(400);ok('the next new game starts without a tour',await p.evaluate(()=>!HF.G.tour&&document.getElementById('tour').hidden))}
   if(out)await p.screenshot({path:path.join(out,name+'-end.png')});
   ok(`${name}: no page errors`,!errs.length);if(errs.length)console.log(errs.slice(0,4));await cx.close();
 }

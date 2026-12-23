@@ -10,7 +10,7 @@ console.log(`Island ${g.isl}, ${(g.v<3?['Easy','Normal','Hard']:['Easy','Normal'
 if(g.over)console.log('Over:',g.over.win?'won,':'lost,',g.over.why);
 console.log('Resources',n(L.res.f),n(L.res.w),n(L.res.s),'| materials',JSON.stringify(L.mat,(k,v)=>typeof v==='number'?n(v):v));
 console.log('Buildings',L.bl.map(x=>x.k+x.l).join(' '));
-console.log('Heroes',L.heroes.map(h=>`${h.k} L${h.lv} skill${h.sr} perks ${JSON.stringify(h.p)} gear ${Object.values(h.g).map(x=>x.k+x.t).join('+')||'-'}`).join('\n       '));
+console.log('Heroes',(L.gov&&L.gov.k?[L.gov]:[]).concat(L.heroes).map(h=>`${h.k} L${h.lv} skill${h.sr} perks ${JSON.stringify(h.p)} gear ${Object.values(h.g).map(x=>x.k+x.t).join('+')||'-'}`).join('\n       '));
 console.log('Stats',JSON.stringify(g.st),'goal',g.goal);
 g.lords.forEach((l,i)=>console.log(`Lord ${i}`,l.alive?`keep ${l.b.keep}, levels ${l.bl.reduce((s,x)=>s+x.l,0)}, home troops ${sum(l.tr)}, wall ${n(l.wall)}`:'out'));
 for(const q of g.past||[])console.log(`\nBefore this, island ${q.isl}: ${n(q.t/60)} minutes. ${q.why}${q.won?` Won at ${n(q.won.t/60)} min with hero levels ${q.won.lv.join('/')}.`:''} Left with ${q.heroes.map(h=>`${h[0]} L${h[1]} skill${h[2]}`).join(', ')}\n  Stats ${JSON.stringify(q.st)}\n  ${q.ev.map(e=>e.join(' ')).join('\n  ')}`);
