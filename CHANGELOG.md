@@ -2,6 +2,17 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.13.0
+
+- **Every hero is a different Governor.** Each one helps the city in peace and defends it in their own way:
+  - Cleopatra: farms, mills and quarries make more, and some fallen defenders recover.
+  - Leonidas: troops train faster, and defenders are tougher.
+  - Tomoe: troops cost less, and archers in the city hit harder.
+  - Joan: all your armies march faster, and cavalry in the city hit harder.
+  - Demetrius: trebuchets cost half and train twice as fast, and your walls hold twice as long.
+  - Archimedes: buildings go up faster, with 50% more militia.
+- **Choose your Governor in the Keep,** where you can compare all of them. The peacetime help grows with the hero's level and starts a minute after you choose.
+
 ## 0.12.0
 
 - **Trebuchets,** from Keep level 4. They break walls 5 times faster and guard a city or outpost well, but they are slow and weak in the open. They are only suggested for cities and for guarding your own places.

@@ -84,6 +84,7 @@ Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game
 - `TR[t].carry` and `.work` decide hauling and gathering speed; `haulers` picks who gathers.
 - `s.cap` is a site's own militia (`siteCap`). Troops posted by the owner are `s.g`, also counted in `s.u`. `post` leaves them, `unpost` sends them home through `l.back`. `a.drop` marks an army that will post.
 - `l.gov` is the Governor's key; `govOf` returns the hero only while at home. They count in `atkOf`, `defOf`, `eff` and `strike`.
+- Since 0.13.0 `GOV` describes what each hero does as Governor. `govPeace(l, k)` is the strength of the peacetime part, 0 until `l.govT`, so swapping back and forth gains nothing. `isGov` is for the defense part. Rivals only use Archimedes.
 - `G.siteT` spaces out rival attacks on the player's sites.
 - Rivals get Demetrius and Archimedes from island 2. With them on island 1, the scripted player (Normal, a decision every 15 s) won 1 of 10 matches; without, 6 of 12; in 0.11.0, 7 of 10.
 - `node tools/garrison.js [screenshot folder]` checks all of this.
