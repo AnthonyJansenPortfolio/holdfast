@@ -10,6 +10,7 @@ Bump `VERSION` in `index.html` and `version.json` together, then add an entry he
 - **Two new heroes:** Demetrius the Besieger at Keep 6 and Archimedes, the best Governor, at Keep 7. Rivals have them too from the second island on.
 - **Troops gather differently.** Cavalry carry the most, infantry work fastest, archers carry little, and trebuchets are best left at home.
 - **The Barracks shows how many of each kind you have,** at home, out and in training, with a bar to compare them.
+- **Clearer troop icons:** a sword and shield, a bow, a horse and a trebuchet, all in color, with their names when you send an army.
 - **Better picks.** Heroes sent together now share troops, so Tomoe gets the archers. Gathering takes the troops your fighters need least.
 - Your current game carries over. Sites you hold lose their free garrison, and so do your rivals'.
 
