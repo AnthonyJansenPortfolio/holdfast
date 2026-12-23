@@ -2,6 +2,11 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.11.0
+
+- **Gear and skills have a limit on each island too:** Rare gear and skill rank 3 on the first, Epic and rank 4 on the second, Legendary and rank 5 from the third on. Anything better that you already own is kept, and rivals follow the same rule.
+- **You can't stockpile for the next island.** Your ships hold 100 each of iron, hide and gems, and your 4 best spare pieces of gear. The same goes for trying an island again after a defeat.
+
 ## 0.10.0
 
 - **Heroes have a highest level on each island:** 15 on the first, then 20, 25 and 30 from the fourth on. Sail on to raise it. Heroes who are already higher keep their level, and rivals follow the same rule.

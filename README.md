@@ -72,6 +72,8 @@ Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game
 - `SHIELD`: no city can be attacked before this many seconds, by anyone (`shielded()`).
 - `STAY`: seconds you may stay after a win. `G.leave` is when time runs out; then `G.over.done` is set and only sailing is left.
 - `lvCap`: the highest hero level on an island, 10 + 5 for each island up to 30, for everyone.
+- `tierCap`: the best gear tier and skill rank on an island, 2 + 1 for each island up to 5, for everyone.
+- `CARRY` and `BAGS`: how much of each material and how many spare pieces go along when sailing or retrying.
 - Raiders are armies with `o: BAND` (4). They are not in `G.lords`, so use `lordOf(army)`, `heroOf(army)` and `homeOf(army)`. `raid` sends them; stolen goods wait in `site.loot`.
 - `G.past` holds a short record of the last four islands (`history`).
 - `node tools/rules.js` checks all of this.

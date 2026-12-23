@@ -129,7 +129,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.10.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.11.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -319,6 +319,8 @@ const heroOf=a=>a.o===BAND?RAIDER:G.lords[a.o].heroes.find(h=>h.k===a.h);
 const RAIDER={k:'raid',lv:1,xp:0,p:{},g:{},sr:0},NOBODY={id:BAND,alive:true,land:{},mat:{},b:{smithy:0,hosp:0,keep:1}};
 const lordOf=a=>a.o===BAND?NOBODY:G.lords[a.o];
 const xpNeed=lv=>Math.round(45*lv**1.5);
+const tierCap=(isl=G.isl)=>Math.min(5,2+isl); // best gear tier and skill rank: 3 on the first island, 1 more on each after it. Better things already owned are kept
+const CARRY=100,BAGS=4; // most of each material, and spare pieces of gear, that sail along or survive a defeat
 const lvCap=(isl=G.isl)=>Math.min(30,10+5*isl); // 15 on the first island, 5 more on each after it. Heroes already above it keep their level
 function addXp(l,h,v){if(h.lv>=lvCap()||l===NOBODY)return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(PK)[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this island':'')+(perkPts(h)>0?'. Tap the card to pick a perk':''))}if(h.lv>=lvCap())h.xp=0}
 const carry=a=>sum(a.u)*K.carry*(a.h==='tam'?1.4:1)*(1+.15*perk(heroOf(a),'gath')+gs(heroOf(a),'carry')),loadOf=a=>a.load.f+a.load.w+a.load.s;
@@ -342,7 +344,7 @@ function raze(l,p){const x=at(l,p);if(p<0||!x||l.q.some(q=>q.p===p))return false
 const canRaze=(l,x)=>x.p>=0&&!(x.k==='barracks'&&countB(l,'barracks')<2)&&!(x.k==='store'&&countB(l,'store')<2)&&!l.q.some(q=>q.p===x.p);
 // Gear
 const gs=(h,k)=>{let v=0;for(const s in h.g){const g=GEAR[h.g[s].k];if(g.k===k)v+=g.v*h.g[s].t}return v};
-const maxTier=l=>l.b.armory?Math.min(5,1+Math.floor(l.b.armory/3)):0;
+const maxTier=l=>l.b.armory?Math.min(tierCap(),1+Math.floor(l.b.armory/3)):0;
 const gcost=(k,t)=>{const m=SLOT[GEAR[k].s],v=120*2**(t-1);return{res:{w:v,s:v},mat:[m[1],m[2]*t*t]}}; // to make tier t
 const canGear=(l,k,t)=>{const c=gcost(k,t);return t<=maxTier(l)&&can(l,c.res)&&l.mat[c.mat[0]]>=c.mat[1]};
 const payGear=(l,k,t)=>{const c=gcost(k,t);pay(l,c.res);l.mat[c.mat[0]]-=c.mat[1]};
@@ -351,7 +353,7 @@ function forge(l,h,k){if(!canGear(l,k,1))return false;payGear(l,k,1);const o=h.g
 function melt(l,g){const m=SLOT[GEAR[g.k].s];let v=0;for(let t=1;t<=g.t;t++)v+=m[2]*t*t;l.mat[m[1]]+=Math.floor(v/2);l.bag=l.bag.filter(x=>x!==g)}
 function temper(l,h,s){const g=h.g[s];if(!g||g.t>=5||!canGear(l,g.k,g.t+1))return false;payGear(l,g.k,g.t+1);g.t++;return true}
 // Skills go up to rank 5 at the Hero hall.
-const skCost=h=>4*(h.sr+1)**2,canSk=(l,h)=>h.sr<5&&l.b.hall>=h.sr*2+1&&l.mat.gem>=skCost(h);
+const skCost=h=>4*(h.sr+1)**2,canSk=(l,h)=>h.sr<tierCap()&&l.b.hall>=h.sr*2+1&&l.mat.gem>=skCost(h);
 const landHit=(l,t)=>l.land[t]?1.15:1;
 function train(l,t,n){
   n=Math.min(n,troopRoom(l)-troopsAll(l));for(const r in TR[t].cost)n=Math.min(n,Math.floor(l.res[r]/TR[t].cost[r]));
@@ -1113,7 +1115,7 @@ let mk={a:'f',b:'w'};const swapQ=(l,f)=>Math.min(l.res[mk.a]*f,roomFor(l,mk.b)/s
 const making=n=>(l,x,lv)=>[[n+' a second',makes(l,x,lv).toFixed(1)],['Neighbor bonus','+'+nextTo(l,x)*10+'%']];
 const STAT={keep:(l,x,n)=>[['Other buildings up to level',n+1],['Plots',Math.min(PLOT.length,7+n)],['Builders',1+(n>=4)+(n>=9)]],farm:making('Food'),mill:making('Wood'),quarry:making('Stone'),
  barracks:(l,x,n)=>[['Room for troops','+'+40*n],['Training speed','+'+20*(l.b.barracks-x.l+n-1)+'%']],smithy:(l,x,n)=>[['Troop damage','+'+6*(n-1)+'%']],walls:(l,x,n)=>[['Wall strength',wallMax(n)],['Militia',12*n],['Defender toughness','+'+8*n+'%']],store:(l,x,n)=>[['Holds of each',fmt(storeCap(n))]],
- armory:(l,x,n)=>[['Best gear',TIER[Math.min(5,1+Math.floor(n/3))][0]]],market:(l,x,n)=>[['You get for 100',Math.round(Math.min(.8,.48+.02*n)*100)]],hosp:(l,x,n)=>[['More fallen recover','+'+2*n+'%']],hall:(l,x,n)=>[['Experience at home',(.07*n).toFixed(2)+'/s'],['Skill rank up to',Math.min(5,Math.floor((n+1)/2))]]};
+ armory:(l,x,n)=>[['Best gear',TIER[Math.min(tierCap(),1+Math.floor(n/3))][0]]],market:(l,x,n)=>[['You get for 100',Math.round(Math.min(.8,.48+.02*n)*100)]],hosp:(l,x,n)=>[['More fallen recover','+'+2*n+'%']],hall:(l,x,n)=>[['Experience at home',(.07*n).toFixed(2)+'/s'],['Skill rank up to',Math.min(tierCap(),Math.floor((n+1)/2))]]};
 function openSheet(k,v){openedAt=performance.now();sheet={k,v};sheetHtml='';if(k!=='g')drawSheet()}
 function closeSheet(){sheet=null;sheetHtml='';$('sheet').hidden=true;$('app').classList.remove('open')}
 function head(t,sub){return`<header><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="x" data-a="close" aria-label="Close">✕</button></header>`}
@@ -1140,7 +1142,7 @@ function sheetBody(){
       h+=`<h2 style="font-size:19px">Swap</h2><div class="r">${['f','w','s'].map(r=>`<button data-a="mfrom" data-v="${r}" style="${q.a===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div><p>for</p><div class="r">${['f','w','s'].filter(r=>r!==q.a).map(r=>`<button data-a="mto" data-v="${r}" style="${q.b===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div>
       <div class="r">${[.25,.5,1].map(f=>`<button data-a="swap" data-v="${f}" ${swapQ(l,f)<10?'disabled':''}>${fmt(swapQ(l,f))}<br>→ ${fmt(swapQ(l,f)*swapRate(l))}</button>`).join('')}</div>`}
     h+=later;
-    if(n&&(x.k==='armory'||x.k==='hall'))h+=(x.k==='armory'?mats(l)+`<p>Choose a hero to forge and upgrade their gear.</p>`:mats(l)+'<p>Choose a hero to improve their skill.</p>')+`<div class="rows">${l.heroes.filter(y=>heroOpen(l,y)).map(y=>`<button data-a="hero2" data-v="${y.k}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}<small>Level ${y.lv}, skill rank ${y.sr}, ${Object.keys(y.g).length} of 3 gear</small></span></button>`).join('')}</div>`;
+    if(n&&(x.k==='armory'||x.k==='hall'))h+=(x.k==='armory'?mats(l)+`<p>Choose a hero to forge and upgrade their gear.${tierCap()<5?` ${TIER[tierCap()][0]} is the best on this island.`:''}</p>`:mats(l)+`<p>Choose a hero to improve their skill.${tierCap()<5?` Rank ${tierCap()} is the highest on this island.`:''}</p>`)+`<div class="rows">${l.heroes.filter(y=>heroOpen(l,y)).map(y=>`<button data-a="hero2" data-v="${y.k}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}<small>Level ${y.lv}, skill rank ${y.sr}, ${Object.keys(y.g).length} of 3 gear</small></span></button>`).join('')}</div>`;
     if(n&&canRaze(l,x))h+=sheet.sure?`<div class="r"><button data-a="keepit">Keep it</button><button data-a="raze" data-v="${v}" style="background:#7d2219">Tear it down</button></div><p>You get back 40% of what it cost.</p>`:`<button data-a="sure" style="background:none;color:var(--mute)">Tear down</button>`;
     return h;
   }
@@ -1156,14 +1158,14 @@ function sheetBody(){
     if(perkPts(h)>0)s+=`<h2 style="font-size:19px">Pick a perk</h2><div class="rows">`+Object.entries(PK).map(([k,x])=>`<button data-a="perk" data-v="${k}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')+'</div>';
     s+=`<div class="slots">${Object.keys(SLOT).map(k=>{const g=h.g[k];return`<button data-a="slot" data-v="${k}" style="${g?`border:2px solid ${TIER[g.t][1]}`:''}">${ico(k)}<span>${g?GEAR[g.k].n:SLOT[k][0]}</span><small>${g?TIER[g.t][0]:'Empty'}</small></button>`}).join('')}</div>`;
     const have=Object.entries(h.p).filter(x=>x[1]).map(([k,n])=>PK[k][0]+(n>1?' '+n:'')).join(', ');
-    s+=`<div class="tr"><b>${H.sk}</b><p>Skill rank ${h.sr} of 5.${have?` Perks: ${have}.`:''}</p>${h.sr<5?`<button data-a="skup" data-v="${v}" ${canSk(l,h)?'':'disabled'}>${!l.b.hall?'Needs a Hero hall':l.b.hall<h.sr*2+1?`Needs Hero hall level ${h.sr*2+1}`:`Improve skill, ${skCost(h)} gems (you have ${Math.floor(l.mat.gem)})`}</button>`:''}</div>`;
+    s+=`<div class="tr"><b>${H.sk}</b><p>Skill rank ${h.sr} of 5.${have?` Perks: ${have}.`:''}</p>${h.sr<5?`<button data-a="skup" data-v="${v}" ${canSk(l,h)?'':'disabled'}>${h.sr>=tierCap()?`Rank ${h.sr+1} needs island ${h.sr-1}`:!l.b.hall?'Needs a Hero hall':l.b.hall<h.sr*2+1?`Needs Hero hall level ${h.sr*2+1}`:`Improve skill, ${skCost(h)} gems (you have ${Math.floor(l.mat.gem)})`}</button>`:''}</div>`;
     return s;
   }
   if(sheet.k==='g'){ // one gear slot of one hero
     const h=l.heroes.find(x=>x.k===v),sl=sheet.s,g=h.g[sl],eff=(k,t)=>`+${Math.round(GEAR[k].v*t*100)}% ${GEAR[k].d}`,price=(k,t)=>{const c=gcost(k,t);return`<div class="cost">${Object.entries(c.res).map(([r,q])=>`<span class="${l.res[r]<q?'no':''}">${ico(r)} ${fmt(q)}</span>`).join('')}<span class="${l.mat[c.mat[0]]<c.mat[1]?'no':''}">${ico(c.mat[0])} ${c.mat[1]} ${MAT[c.mat[0]].n.toLowerCase()}</span></div>`};
     let s=head(`${HR[v].n}: ${SLOT[sl][0].toLowerCase()}`,'')+mats(l);
     if(g){s+=`<div class="tr" style="border:2px solid ${TIER[g.t][1]}"><b>${TIER[g.t][0]} ${GEAR[g.k].n}</b><p>${eff(g.k,g.t)}</p>`;
-      if(g.t<5)s+=`${price(g.k,g.t+1)}<button data-a="temper" ${canGear(l,g.k,g.t+1)?'':'disabled'}>${g.t+1>maxTier(l)?l.b.armory?`${TIER[g.t+1][0]} needs Armory level ${g.t*3}`:'Needs an Armory':`Upgrade to ${TIER[g.t+1][0]}: ${eff(g.k,g.t+1)}`}</button>`;s+='</div>'}
+      if(g.t<5)s+=`${price(g.k,g.t+1)}<button data-a="temper" ${canGear(l,g.k,g.t+1)?'':'disabled'}>${g.t>=tierCap()?`${TIER[g.t+1][0]} needs island ${g.t-1}`:g.t+1>maxTier(l)?l.b.armory?`${TIER[g.t+1][0]} needs Armory level ${g.t*3}`:'Needs an Armory':`Upgrade to ${TIER[g.t+1][0]}: ${eff(g.k,g.t+1)}`}</button>`;s+='</div>'}
     const bag=l.bag.map((x,i)=>[x,i]).filter(x=>GEAR[x[0].k].s===sl);
     if(bag.length)s+=`<h2 style="font-size:19px">Spare</h2><div class="rows">${bag.map(([x,i])=>`<div class="r"><button data-a="equip" data-v="${i}" style="flex:2"><span>${TIER[x.t][0]} ${GEAR[x.k].n}<small>${eff(x.k,x.t)}</small></span></button><button data-a="melt" data-v="${i}">Melt</button></div>`).join('')}</div>`;
     s+=`<h2 style="font-size:19px">Forge new</h2>${l.b.armory?'':'<p>Build an Armory in your city first.</p>'}<div class="rows">${Object.keys(GEAR).filter(k=>GEAR[k].s===sl).map(k=>`<button data-a="forge" data-v="${k}" ${canGear(l,k,1)?'':'disabled'}><span>${GEAR[k].n}<small>${eff(k,1)}</small></span><span></span>${price(k,1)}</button>`).join('')}</div>`;
@@ -1445,7 +1447,7 @@ function menu(k){
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
   if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how">${HOW[howAt][1].map(x=>`<div>${ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
-  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep their levels and perks. Rivals on island ${G.isl+1} are stronger${lvCap(G.isl+1)>lvCap()?`, and heroes can reach level ${lvCap(G.isl+1)} there`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
+  if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}.</p><p>Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}. Loads brought home: ${G.st.gath}.</p>${G.over.win||G.free?`<p>Your heroes keep everything, but ships hold only ${CARRY} of each material. Next, stronger rivals${lvCap(G.isl+1)>lvCap()?`, level ${lvCap(G.isl+1)} heroes`:''}${tierCap(G.isl+1)>tierCap()?` and ${TIER[tierCap(G.isl+1)][0]} gear`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
   box.dataset.k=k;
 }
 $('mbox').addEventListener('click',e=>{
@@ -1455,7 +1457,7 @@ $('mbox').addEventListener('click',e=>{
   if(m==='start'){setPrev(rawSave());if(opt.toured){newGame(opt.diff);begin()}else startTour(false)}
   if(m==='tour')startTour(hasSave());if(m==='how'){howAt=+b.dataset.v;menu('help')}
   const crew=()=>me().heroes.map(h=>({...h,got:heroOpen(me(),h),xp:Math.floor(h.xp)}));
-  const pack=()=>({mat:me().mat,bag:me().bag});
+  const pack=()=>({mat:Object.fromEntries(Object.entries(me().mat).map(([k,v])=>[k,Math.min(CARRY,v)])),bag:[...me().bag].sort((a,b)=>b.t-a.t).slice(0,BAGS)});
   if(m==='sail'){newGame(G.diff,G.isl+1,crew(),pack(),history());begin()}
   if(m==='retry'){newGame(G.diff,G.isl,crew(),pack(),G.past);begin()}
   if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:me().heroes.map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
@@ -1560,7 +1562,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>
