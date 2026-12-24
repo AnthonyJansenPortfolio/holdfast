@@ -2,6 +2,12 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.15.1
+
+- **Rivals no longer march on you, turn around and march again, over and over.** They used one rule to set out and a stricter one to keep going. Both now use the same battle forecast.
+- A rival who gives up on your city leaves it alone for a few minutes. One who gives up on a village, land or army leaves it for a minute and a half.
+- Rivals who march are more committed, and their armies arrive together.
+
 ## 0.15.0
 
 - **Every island after the first now plays by a rule of its own, and you choose where to sail.** Each kind comes up once:

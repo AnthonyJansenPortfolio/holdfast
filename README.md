@@ -117,7 +117,7 @@ Island 1 is always `home`. `choices()` offers the kinds not won yet, then the pa
 - `bandit`: the Crown Keep is the outlaw stronghold, `holdOut()` its size. `island()` sends warbands (`a.band`), which rob for 40 seconds and never break walls. Taking it ends the match.
 - `crown`: cities stay shielded, `G.crown.sc` adds up each lord's time, `race(o)` is what they need. The keep opens at minute 8 with a small garrison.
 
-Scripted player, one decision every 5 s, wins of 6 to 8. It plays far worse than a person, who beat Tough in 30 to 45 minutes:
+Scripted player in 0.15.0, one decision every 5 s, wins of 6 to 8. It plays far worse than a person, who beat Tough in 30 to 45 minutes:
 
 | Island | Difficulty | Wins |
 | --- | --- | --- |
@@ -129,6 +129,12 @@ Scripted player, one decision every 5 s, wins of 6 to 8. It plays far worse than
 | Crown, 3 | Brutal | 0 of 8 |
 | Frost and League, 6 | Tough | 5 of 6 |
 | League and Outlaw, 6 | Tough | 2 of 6 |
+
+## How rivals attack, since 0.15.1
+
+`pickWar`, `hopeless` and the send screen all judge a fight with `predict`. Never decide to set out with one measure and to turn back with another:
+that made armies march and return every second or two. `callOff` turns back everyone sent at a target and `skip` keeps that lord away from it for a while.
+`tools/rivals.js` checks this. If rivals get too careful, look at how often they reach the player's city, not only how often they march.
 
 ## Balance in 0.6.0
 
