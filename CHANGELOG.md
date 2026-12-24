@@ -2,6 +2,21 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.15.0
+
+- **Every island after the first now plays by a rule of its own, and you choose where to sail.** Each kind comes up once:
+  - **Frost Isle:** winter comes every 6 minutes for 2 minutes. Farms stop, wheat freezes, armies slow down and every soldier eats. Without food they desert.
+  - **League Isle:** your rivals are allies. From minute 15 they attack your city together every 6 minutes. Be home for it, then strike back.
+  - **Outlaw Isle:** an outlaw king sits in the middle, grows stronger and sends warbands to rob every city. Beaten camps weaken his stronghold. Take it to win.
+  - **Crown Isle:** no city can be attacked. The Crown Keep opens at minute 8, and the first to fill their time there wins. Special lands make it count faster.
+- **Each kind leaves you something for good:** one more builder (Home Isle), bigger stores and a richer start, twice the starting troops, no more raiders and better camps, or richer villages and lands.
+- After all of them, islands come with **two rules at once**, and each win makes your armies hit 3% harder.
+- **The Crown Keep opens at minute 30,** not after 2 hours.
+- You can change the difficulty between islands. Rivals also earn more on each new island than before, up to the fourth.
+- The line at the top shows what matters on this island: the next winter, the next League attack, the stronghold, or the race for the Crown.
+- You are warned once about each army marching on you. The same warning could repeat many times before.
+- Your current game carries over, with the reward for the islands you already won.
+
 ## 0.14.0
 
 - **Choose your team before each island: one Governor and four leaders.** That is who you play with, so there is nobody to juggle and nobody sitting idle. All five are there from the first minute, with no waiting for Keep levels.

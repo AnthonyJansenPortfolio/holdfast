@@ -13,6 +13,9 @@ await p.evaluate(()=>{HF.newGame(3);HF.begin()});
 await p.evaluate(()=>{localStorage.setItem('holdfast.save.prev','{}');HF.G.free=1});await go('pause');await fits('pause');
 await go('codes');await fits('save codes');await go('help');for(let i=0;i<6;i++){await p.tap(`[data-m=how][data-v="${i}"]`);await fits('help '+(i+1))}
 for(const win of [true,false]){await p.evaluate(w=>{HF.G.free=0;HF.G.over={win:w,why:'Every rival city has fallen.'};HF.G.t=12345},win);await go('over');await fits(win?'victory':'defeat')}
+for(const tw of [['home'],['winter'],['league'],['bandit'],['crown'],['winter','league']]){await p.evaluate(tw=>{HF.G.tw=tw;HF.G.isl=6;HF.G.troph=tw.length>1?['home','winter','league','bandit','crown']:['home','winter','league','bandit'].filter(k=>k!==tw[0]);HF.G.stars=2;HF.G.over={win:true,why:'Every rival city has fallen.'};HF.menu('over')},tw);await fits('victory on '+tw);await p.evaluate(()=>{HF.G.over=null});await go('pause');await fits('pause on '+tw)}
+for(const troph of [[],['home','winter'],['home','winter','league','bandit','crown']]){await p.evaluate(t=>{HF.G.tw=['home'];HF.G.troph=t;HF.pickDest()},troph);await fits('where next, '+troph.length+' won')}
+await p.evaluate(()=>{HF.newGame(3);HF.begin()});
 await go('main');await fits('main');await p.tap('[data-m=new]');for(let i=0;i<6;i++){await p.tap(`[data-m=diff][data-v="${i}"]`);await fits('new game '+(i+1))}
 for(let i=0;i<6;i++){await go('help');await p.tap(`[data-m=how][data-v="${i}"]`);await fits('help from menu '+(i+1))}
 ok('no page errors',!errs.length);if(errs.length)console.log(errs);await b.close()})();

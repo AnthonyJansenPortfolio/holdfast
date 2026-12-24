@@ -6,13 +6,13 @@ let b=Buffer.from(m[4].replace(/~/g,'+').replace(/_/g,'/'),'base64');if(m[1]==='
 if(process.argv[3]==='--json'){console.log(JSON.stringify(g,null,1));process.exit()}
 const L=g.lords[0],n=x=>Math.floor(x),sum=u=>n(u.i+u.a+u.c+(u.t||0));
 console.log(`Saved by ${m[2]}. Started on ${g.meta.born}, played on ${g.meta.vers.join(', ')}. Schema ${g.v}`);
-console.log(`Island ${g.isl}, ${(g.v<3?['Easy','Normal','Hard']:['Easy','Normal','Tough','Hard','Brutal','Legend'])[g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
+console.log(`Island ${g.isl}${g.tw?' ('+g.tw.join('+')+')':''}, ${(g.v<3?['Easy','Normal','Hard']:['Easy','Normal','Tough','Hard','Brutal','Legend'])[g.diff]}. ${n(g.t/60)} game minutes, ${n(g.meta.real/60)} real. Real minutes at 1x/2x/3x: ${g.meta.spd.slice(1).map(x=>n(x/60)).join('/')}`);
 if(g.over)console.log('Over:',g.over.win?'won,':'lost,',g.over.why);
 console.log('Resources',n(L.res.f),n(L.res.w),n(L.res.s),'| materials',JSON.stringify(L.mat,(k,v)=>typeof v==='number'?n(v):v));
 console.log('Buildings',L.bl.map(x=>x.k+x.l).join(' '));
 console.log('Heroes',(L.gov&&L.gov.k?[L.gov]:[]).concat(L.heroes).map(h=>`${h.k} L${h.lv} skill${h.sr} perks ${JSON.stringify(h.p)} gear ${Object.values(h.g).map(x=>x.k+x.t).join('+')||'-'}`).join('\n       '));
 console.log('Stats',JSON.stringify(g.st),'goal',g.goal);
 g.lords.forEach((l,i)=>console.log(`Lord ${i}`,l.alive?`keep ${l.b.keep}, levels ${l.bl.reduce((s,x)=>s+x.l,0)}, home troops ${sum(l.tr)}, wall ${n(l.wall)}`:'out'));
-for(const q of g.past||[])console.log(`\nBefore this, island ${q.isl}: ${n(q.t/60)} minutes. ${q.why}${q.won?` Won at ${n(q.won.t/60)} min with hero levels ${q.won.lv.join('/')}.`:''} Left with ${q.heroes.map(h=>`${h[0]} L${h[1]} skill${h[2]}`).join(', ')}\n  Stats ${JSON.stringify(q.st)}\n  ${q.ev.map(e=>e.join(' ')).join('\n  ')}`);
+for(const q of g.past||[])console.log(`\nBefore this, island ${q.isl}${q.tw?' ('+q.tw.join('+')+')':''}: ${n(q.t/60)} minutes. ${q.why}${q.won?` Won at ${n(q.won.t/60)} min with hero levels ${q.won.lv.join('/')}.`:''} Left with ${q.heroes.map(h=>`${h[0]} L${h[1]} skill${h[2]}`).join(', ')}\n  Stats ${JSON.stringify(q.st)}\n  ${q.ev.map(e=>e.join(' ')).join('\n  ')}`);
 console.log('\nmin | food wood stone | keep/troops/levels: you, raider, conqueror, wealthy');for(const e of g.log)console.log(String(e[0]).padStart(5),'|',e.slice(1,4).join(' ').padEnd(18),'|',[0,1,2,3].map(i=>e.slice(4+i*3,7+i*3).join('/')).join('  '));
 console.log('\nEvents');for(const e of g.ev)console.log(e[0],e[1]);

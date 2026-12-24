@@ -106,6 +106,30 @@ A leader added to a strong team under Zheng He: Leonidas 13, Tomoe 15, Joan 15, 
 sends her to war), Hannibal 15, Khutulun 14, Spartacus 12. Small samples: 2 or 3 wins apart means nothing.
 Default team: Easy 7 of 12, Normal 13, Hard 7 of 12, Legend 5 of 8. 0.13.0: Easy 14 of 20, Normal 14 of 20, Hard 10 of 20.
 
+## Kinds of islands, since 0.15.0
+
+`TW` lists the kinds. `G.tw` holds the kinds of this island (one, or a pair from `PAIRS`), `tw(k)` asks for one, `G.troph` holds
+the kinds won and `has(l,k)` whether a lord (only the player) has that reward. `G.stars` counts wins on pairs, +3% army damage each.
+Island 1 is always `home`. `choices()` offers the kinds not won yet, then the pairs.
+
+- `winter`: `frost()` and `cold()`. Farms make nothing, wheat can't be gathered, marches are 25% slower, soldiers eat 0.02 a second (half with Wu Zetian), 0.3% a second desert without food.
+- `league`: rivals never fight each other. `march()` sends one army from each every `HOST` seconds from minute 15, timed to arrive together, with a growing share of their troops. They earn 38% less here, since allies lose nothing to each other.
+- `bandit`: the Crown Keep is the outlaw stronghold, `holdOut()` its size. `island()` sends warbands (`a.band`), which rob for 40 seconds and never break walls. Taking it ends the match.
+- `crown`: cities stay shielded, `G.crown.sc` adds up each lord's time, `race(o)` is what they need. The keep opens at minute 8 with a small garrison.
+
+Scripted player, one decision every 5 s, wins of 6 to 8. It plays far worse than a person, who beat Tough in 30 to 45 minutes:
+
+| Island | Difficulty | Wins |
+| --- | --- | --- |
+| Frost, 2 | Tough | 7 of 8 |
+| League, 2 | Tough | 3 of 6 |
+| League, 3 | Brutal | 0 of 6, lost at 46 to 71 min |
+| Outlaw, 2 | Tough | 6 of 6 |
+| Crown, 3 | Tough | 4 of 8 |
+| Crown, 3 | Brutal | 0 of 8 |
+| Frost and League, 6 | Tough | 5 of 6 |
+| League and Outlaw, 6 | Tough | 2 of 6 |
+
 ## Balance in 0.6.0
 
 These numbers are from before 0.9.0, which removed the `quiet` time per tier and made rivals fight far more.
