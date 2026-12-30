@@ -4,6 +4,12 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.20.0
+
+- **A Settings page on a computer,** on the title screen and in the pause menu: music volume, sound volume, camera speed, interface size, and window or full screen. Everything changes right away and is kept for next time.
+- Camera speed goes from half to double, for the wheel, the keys and gliding to a place.
+- The phone keeps its short menus with Music and Sounds on or off.
+
 ## 0.19.0
 
 - **The camera is smooth on a computer.** The mouse wheel eases in and out around the place you point at, and W A S D speeds up and slows down instead of starting and stopping dead.

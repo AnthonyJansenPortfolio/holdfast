@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.19.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.20.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -31,17 +31,15 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - The camera: the wheel, W A S D, H, the small map and dragging are all smooth, the city stays put when a panel opens, and armies are drawn between steps. `tools/pc.js` checks it frame by frame.
 - Not checked: how it feels to the owner on the real monitor. Ask. The numbers to change are in `goTo`, `camTick` and `keyPan`.
 
+## Done in 0.20.0
+
+- A Settings page from the title screen and from pause: music, sounds, camera speed, interface size, full screen.
+
 ## Next, in this order
 
-The owner asked for the first three on December 30, 2026. None of them has been started.
+The owner asked for the first two on December 30, 2026. None of them has been started.
 
-### 1. A proper settings menu
-
-- One Settings page, from the title screen and from pause: music volume, sound volume, interface size, full screen, camera speed. Later: changing keys.
-- Now there are only on and off buttons: `opt.mus`, `opt.snd` and `opt.size`, saved with `saveOpt`. Music volume is `mus.vol`; `sfx` has no volume yet.
-- Phones keep their short menus. There is little height there, and `tools/menus.js` checks that they fit.
-
-### 2. Continue, and loading earlier saves
+### 1. Continue, and loading earlier saves
 
 - Continue exists and appears once there is a save. It should say which game it is: island, difficulty, time played.
 - Add Load game: a list with island, difficulty, time played and date, with Load and Delete (ask first), and Save game in the pause menu.
@@ -50,14 +48,15 @@ The owner asked for the first three on December 30, 2026. None of them has been 
 - Write with `keep(key, text)`, under names like `holdfast.slot.1`. The Windows app accepts any `holdfast.` name and Steam Cloud takes every `*.json`. There is no way to delete a key through `keep` yet.
 - Saves from the list go through `migrate`, like any other.
 
-### 3. Quit
+### 2. Quit
 
 - The Windows app has Quit on the title screen only. Add it to the pause menu.
 - In a browser, a page often may not close itself. Show Quit only in the Windows app and the installed web app, and say to press Alt+F4 if closing fails. Not tried yet.
 
-### 4. Later
+### 3. Later
 
 - The whole city beside the map.
+- Changing keys, on the Settings page.
 - Controller support.
 - Steam achievements and overlay, which need the Steamworks SDK and the owner's account. See `steam/README.md`.
 - The Windows app is not signed, so Windows warns about an unknown publisher.

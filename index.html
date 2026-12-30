@@ -131,6 +131,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 .pc #sheet{right:10px;top:68px;width:376px;max-height:calc(100% - 342px)}.pc.town #sheet{max-height:calc(100% - 138px)}
 .pc.short #mini{width:130px;height:130px}.pc.short #bView{width:130px}.pc.short:not(.town) #sheet{max-height:calc(100% - 272px)}
 .pc #tHole{box-shadow:0 0 0 5000px rgba(6,18,16,.5)}.pc #tHole.clear{box-shadow:none}
+.set{display:grid;grid-template-columns:128px 1fr 52px;gap:12px;align-items:center;min-height:54px;padding:4px 14px;background:var(--card);border-radius:12px;font-weight:700}.set b{text-align:right;font-variant-numeric:tabular-nums}.set .seg{grid-column:2/4}.pc #mbox .set button{min-height:42px;font-size:15px}
 .pc #menu.wide>div{max-width:1240px}.pc #menu:not(.wide){justify-items:center;padding:24px;background:radial-gradient(ellipse 46% 70% at 50% 50%,rgba(20,48,44,.97) 35%,rgba(20,48,44,.55) 100%)}.pc #menu:not(.wide)>div{width:480px;gap:11px}
 .pc #mbox[data-k=main],.pc #mbox[data-k=over]{text-align:center}.pc h1{font-size:104px}.pc #mbox button{min-height:50px}.pc #mbox .go{min-height:58px;font-size:21px}.pc #menu.wide .bar3 button{min-height:48px}
 #tip{position:absolute;z-index:6;left:0;top:0;max-width:320px;pointer-events:none;background:rgba(12,31,28,.97);border:1px solid var(--line);border-radius:12px;padding:8px 12px;line-height:1.25;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);display:grid;gap:4px}
@@ -162,7 +163,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.19.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.20.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -344,7 +345,7 @@ const roomy=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWid
 let UI=1;const SIZES=[['Small',.85],['Normal',1],['Large',1.15]];
 const words=h=>PCM?h.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click'):h;
 const DOCK=270,PANEL=396; // what the left side and an open panel cover
-let G=null,playing=false,opt={snd:true,mus:true,diff:1,spd:1,size:1};
+let G=null,playing=false,opt={snd:true,mus:true,musV:1,sndV:1,cam:1,diff:1,spd:1,size:1}; // musV and sndV: volumes above 0, kept while mus and snd are off. cam: camera speed
 try{opt={...opt,tiers:3,...JSON.parse(localStorage.getItem(OPT)||'{"tiers":6}')}}catch(e){}
 if(opt.tiers!==6){if(opt.diff===2)opt.diff=3;opt.tiers=6} // before 0.6.0 there were three tiers and Hard was number 2
 const me=()=>G.lords[0],sum=u=>{u.t??=0;return u.i+u.a+u.c+u.t}; // adds the trebuchets that older saves don't have
@@ -989,9 +990,9 @@ let AC=null,last={};
 function audio(){if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});return}const C=window.AudioContext||window.webkitAudioContext;if(C)try{AC=new C()}catch(e){}}
 ['pointerup','touchend','click'].forEach(e=>addEventListener(e,audio));
 const SFX={tap:[[520,0,.05,'triangle',.06]],march:[[196,0,.16,'sawtooth',.05],[294,.15,.3,'sawtooth',.05]],coin:[[660,0,.08,'triangle',.09],[880,.07,.14,'triangle',.09]],build:[[180,0,.06,'square',.06],[180,.12,.06,'square',.06],[392,.24,.25,'triangle',.1]],skill:[[330,0,.1,'sawtooth',.04],[660,.06,.22,'triangle',.08]],alert:[[330,0,.16,'sawtooth',.06],[247,.18,.28,'sawtooth',.06]],win:[[392,0,.14,'triangle',.1],[494,.13,.14,'triangle',.1],[587,.26,.4,'triangle',.1]],lose:[[294,0,.3,'triangle',.1],[220,.28,.6,'triangle',.1]],hit:[[120,0,.05,'square',.03]]};
-function sfx(n){
-  if(!AC||!opt.snd||!playing||AC.state!=='running')return;const t=AC.currentTime;if(t-(last[n]||-9)<(n==='hit'?.18:.12))return;last[n]=t;
-  for(const [f,d,l,w,v] of SFX[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f*(n==='hit'?.8+R()*.6:1);g.gain.setValueAtTime(v*2,t+d);g.gain.exponentialRampToValueAtTime(.0008,t+d+l);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+l+.02)}
+function sfx(n,test){
+  if(!AC||!opt.snd||!playing&&!test||AC.state!=='running')return;const t=AC.currentTime;if(t-(last[n]||-9)<(n==='hit'?.18:.12))return;last[n]=t;
+  for(const [f,d,l,w,v] of SFX[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f*(n==='hit'?.8+R()*.6:1);g.gain.setValueAtTime(v*2*opt.sndV,t+d);g.gain.exponentialRampToValueAtTime(.0008,t+d+l);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+l+.02)}
 }
 
 // ---------- Music ----------
@@ -1020,7 +1021,7 @@ const danger=()=>G.armies.some(a=>a.o===0?a.st!=='flee'&&G.t-a.ht<3:a.tg&&a.tg.k
 function music(){
   if(!AC||AC.state!=='running')return;const t=AC.currentTime,m=mus,on=opt.mus;
   if(!m.bus){m.bus=AC.createGain();m.bus.gain.value=0;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;m.bus.connect(f).connect(AC.destination)}
-  m.bus.gain.setTargetAtTime(on?m.vol*(playing&&paused?.45:1):0,t,.5);
+  m.bus.gain.setTargetAtTime(on?m.vol*opt.musV*(playing&&paused&&$('mbox').dataset.k!=='settings'?.45:1):0,t,$('mbox').dataset.k==='settings'?.08:.5);
   if(!on)return;if(m.next<t)m.next=t+.1;
   if(m.next<t+.4)m.next+=playBar(AC,m.bus,m.next,!playing?'menu':G.over?'map':danger()?'war':view);
 }
@@ -1174,7 +1175,7 @@ let glide=null,spin=null,cut=false;const vel={x:0,y:0,z:0};
 const still=()=>{glide=spin=null;vel.x=vel.y=vel.z=0};
 function goTo(x,y,chase){ // chase follows a moving point, for the small map
   const p=bound({x,y,z:cam.z});spin=null;if(cut){still();cam.x=p.x;cam.y=p.y;return}
-  glide={x:p.x,y:p.y,x0:cam.x,y0:cam.y,t:0,d:clamp(.25+dist(cam,p)*cam.z/3000,.25,.55),chase};
+  glide={x:p.x,y:p.y,x0:cam.x,y0:cam.y,t:0,d:clamp(.25+dist(cam,p)*cam.z/3000,.25,.55)/opt.cam,chase};
 }
 function zoomAt(q,f){camFix();const w=toW(q.x,q.y);cam.z*=f;camFix();const n=toW(q.x,q.y);cam.x+=w.x-n.x;cam.y+=w.y-n.y;bound(cam)}
 function camTick(dt){
@@ -1336,7 +1337,7 @@ const up=e=>{e=XY(e);
   if(pan&&!pan.mv)tapAt(e.clientX,e.clientY);pan=null;
 };
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(PCM&&playing){const f=Math.exp(-clamp(e.deltaY,-600,600)*.0015),q={x:e.clientX/UI,y:e.clientY/UI};if(view!=='map')return townZoom(q,f);glide=null;spin={...q,z:zoomed((spin?spin.z:cam.z)*f)};return}
+cv.addEventListener('wheel',e=>{if(PCM&&playing){const f=Math.exp(-clamp(e.deltaY,-600,600)*.0015*opt.cam),q={x:e.clientX/UI,y:e.clientY/UI};if(view!=='map')return townZoom(q,f);glide=null;spin={...q,z:zoomed((spin?spin.z:cam.z)*f)};return}
   if(view!=='map'){tc.z*=Math.exp(-e.deltaY*.0015);return tcFix()}const q=XY(e),w=toW(q.clientX,q.clientY);cam.z*=Math.exp(-e.deltaY*.0015);camFix();const n=toW(q.clientX,q.clientY);cam.x+=w.x-n.x;cam.y+=w.y-n.y},{passive:true});
 function tapAt(x,y){
   if(view==='town')return tapTown((x-town.x)/town.s,(y-town.y)/town.s);
@@ -1861,12 +1862,28 @@ function teamGo(){
   if(t.to==='retry')newGame(G.diff,G.isl,c,pack(),G.past,G);
   begin();
 }
+// Settings, on a computer only: the phone has no room for it and keeps its buttons. A slider changes things while it moves and saves when it is let go.
+const SET={mus:['Music',0,100,5],snd:['Sounds',0,100,5],cam:['Camera speed',50,200,10]};
+const setAt=k=>Math.round(100*(k==='cam'?opt.cam:opt[k]?opt[k+'V']:0)),setTxt=k=>setAt(k)?setAt(k)+'%':'Off';
+const isFull=()=>desk?native.isFull():!!document.fullscreenElement||matchMedia('(display-mode:fullscreen)').matches;
+function settingsPage(){
+  const line=k=>`<label class="set"><span>${SET[k][0]}</span><input type="range" data-set="${k}" min="${SET[k][1]}" max="${SET[k][2]}" step="${SET[k][3]}" value="${setAt(k)}" aria-valuetext="${setTxt(k)}"><b>${setTxt(k)}</b></label>`;
+  const pick=(name,m,a,on)=>`<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="seg" style="grid-template-columns:repeat(${a.length},1fr)">${a.map((x,i)=>`<button data-m="${m}" data-v="${i}" class="${i===on?'on':''}" aria-pressed="${i===on}">${x}</button>`).join('')}</div></div>`;
+  return`<div class="r"><h2>Settings</h2><button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div>${line('mus')}${line('snd')}${line('cam')}${pick('Interface size','size',SIZES.map(x=>x[0]),SIZES[opt.size]?opt.size:1)}${pick('Screen','screen',['Window','Full screen'],+isFull())}<p class="ver">Camera speed is for the wheel, the keys and gliding to a place.</p>`;
+}
+$('mbox').addEventListener('input',e=>{const k=e.target.dataset.set;if(!k)return;const v=+e.target.value/100;
+  if(k==='cam')opt.cam=v;else{opt[k]=v>0;if(v)opt[k+'V']=v}e.target.nextElementSibling.textContent=setTxt(k);e.target.setAttribute('aria-valuetext',setTxt(k))});
+$('mbox').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;saveOpt();audio();if(k==='snd')sfx('coin',true)});
+// Full screen can also change from outside: F11, Esc or Alt+Enter.
+const reSet=()=>{if(!$('menu').hidden&&$('mbox').dataset.k==='settings')menu('settings')};
+if(desk)native.onFull(reSet);document.addEventListener('fullscreenchange',reSet);matchMedia('(display-mode:fullscreen)').addEventListener('change',reSet);
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button>${PCM?`<button data-m="size">Size: ${(SIZES[opt.size]||SIZES[1])[0].toLowerCase()}</button>`:''}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button>${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>${PCM?`<button data-m="size">Size: ${(SIZES[opt.size]||SIZES[1])[0].toLowerCase()}</button>`:''}${desk||PCM?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r">${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>`}${desk||PCM?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
+  if(k==='settings')box.innerHTML=settingsPage();
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
   if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg" style="grid-template-columns:repeat(${how().length},1fr)">${how().map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how${how()[howAt][0]==='Keys'?' keys':''}">${how()[howAt][1].map(x=>`<div>${how()[howAt][0]==='Keys'?`<kbd>${x[0]}</kbd>`:ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
@@ -1896,7 +1913,8 @@ $('mbox').addEventListener('click',e=>{
   if(m==='cont'&&load()){begin();if(G.over)menu('over')}
   if(m==='resume'){paused=false;$('menu').hidden=true}
   if(m==='mus'){opt.mus=!opt.mus;saveOpt();menu(playing?'pause':'main')}
-  if(m==='size'){opt.size=((opt.size??1)+1)%SIZES.length;saveOpt();resize();menu(playing?'pause':'main')}
+  if(m==='settings')menu(m);if(m==='screen'&&+b.dataset.v!==+isFull())fullScreen();
+  if(m==='size'){opt.size=+b.dataset.v;saveOpt();resize();menu('settings');if(!e.detail)$('mbox').querySelector(`[data-m=size][data-v="${opt.size}"]`).focus()}
   if(m==='snd'){opt.snd=!opt.snd;saveOpt();menu('pause')}
   if(m==='help'||m==='pause')menu(m);
   if(m==='main'){save();const done=G.over;playing=false;if(done)newGame(1);menu('main');paintLand()}
@@ -1946,7 +1964,7 @@ function keyPan(dt){
   const c=view==='map'?cam:tc;
   if(PCM){ // speeds up and slows down instead of starting and stopping dead
     x=Math.sign(x);y=Math.sign(y);const n=x&&y?Math.SQRT1_2:1,k=1-Math.exp(-dt*14),to=(o,v,e)=>{vel[o]+=(v-vel[o])*k;if(!v&&Math.abs(vel[o])<e)vel[o]=0};
-    if(x||y)glide=null;if(z)glide=spin=null;to('x',x*n*620,6);to('y',y*n*620,6);to('z',z*1.4,.02);
+    if(x||y)glide=null;if(z)glide=spin=null;to('x',x*n*620*opt.cam,6);to('y',y*n*620*opt.cam,6);to('z',z*1.4*opt.cam,.02);
     c.z*=Math.exp(vel.z*dt);c.x+=vel.x*dt/c.z;c.y+=vel.y*dt/c.z;if(view==='map')camFix();else tcFix();if(pan)regrab();if(drag&&drag.on)dragAim();return}
   c.z*=Math.exp(z*1.4*dt);c.x+=Math.sign(x)*560*dt/c.z;c.y+=Math.sign(y)*560*dt/c.z;if(view==='map')camFix();else tcFix();
 }
@@ -2061,7 +2079,7 @@ function frame(now){
     if(G.over){save();setTimeout(()=>{if(playing&&G.over)menu('over')},900)}
     if((saveT+=dt)>5){saveT=0;save()}
   }
-  if(drag&&drag.on){const e=46;let mx=0,my=0;if(drag.px<e)mx=-1;if(drag.px>VW-e)mx=1;if(drag.py<e+12)my=-1;if(drag.py>VH-e)my=1;if(mx||my){cam.x+=mx*340*dt/cam.z;cam.y+=my*340*dt/cam.z;camFix();dragAim()}}
+  if(drag&&drag.on){const e=46;let mx=0,my=0;if(drag.px<e)mx=-1;if(drag.px>VW-e)mx=1;if(drag.py<e+12)my=-1;if(drag.py>VH-e)my=1;if(mx||my){const v=340*(PCM?opt.cam:1)*dt/cam.z;cam.x+=mx*v;cam.y+=my*v;camFix();dragAim()}}
   keyPan(dt);camTick(dt);
   if(!playing){mt+=dt;cam.z=.72;cam.x=LORDS[0].x+Math.sin(mt*.1)*40+290;cam.y=LORDS[0].y-20;if(PCM){cam.z=VH/1500;cam.x=W/2+Math.sin(mt*.1)*60;cam.y=W/2+Math.cos(mt*.07)*40}}
   tourTick(dt);

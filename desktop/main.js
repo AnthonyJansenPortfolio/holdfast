@@ -49,8 +49,9 @@ function open() {
   const remember = () => { try { write(WINDOW, JSON.stringify({ full: win.isFullScreen(), size: win.isFullScreen() ? windowed().size : { width: win.getContentSize()[0], height: win.getContentSize()[1] } })); } catch (e) { /* not worth stopping for */ } };
   win.on('resize', fit);
   win.webContents.on('dom-ready', fit);
-  win.on('enter-full-screen', remember);
-  win.on('leave-full-screen', remember);
+  const turned = () => { remember(); win.webContents.send('full'); }; // the Settings page shows which one it is
+  win.on('enter-full-screen', turned);
+  win.on('leave-full-screen', turned);
   win.on('close', remember);
   win.on('closed', () => { win = null; });
   win.once('ready-to-show', () => { fit(); win.show(); });
@@ -72,6 +73,7 @@ ipcMain.on('store', (e, k, v) => {
   try { write(path.join(SAVES, k + '.json'), v); e.returnValue = true; } catch (err) { console.error('Could not save:', err.message); }
 });
 ipcMain.on('full', e => { if (ours(e) && win) win.setFullScreen(!win.isFullScreen()); });
+ipcMain.on('isFull', e => { e.returnValue = ours(e) && !!win && win.isFullScreen(); });
 ipcMain.on('quit', e => { if (ours(e)) app.quit(); });
 
 if (!app.requestSingleInstanceLock()) app.quit();

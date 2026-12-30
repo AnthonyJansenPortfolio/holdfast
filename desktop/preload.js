@@ -5,5 +5,7 @@ for (const k in saves) try { localStorage.setItem(k, saves[k]); } catch (e) { /*
 contextBridge.exposeInMainWorld('holdfastNativeApi', {
   store: (k, v) => ipcRenderer.sendSync('store', k, v),
   full: () => ipcRenderer.send('full'),
+  isFull: () => ipcRenderer.sendSync('isFull'),
+  onFull: f => { ipcRenderer.on('full', () => f()); },
   quit: () => ipcRenderer.send('quit'),
 });

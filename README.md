@@ -52,7 +52,7 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 | Android | Capacitor | `android/`, `mobile/bridge.js` | page storage, copied to SharedPreferences |
 | Windows, for Steam | Electron | `desktop/` | files, see `steam/README.md` |
 
-- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
+- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()`, `isFull()`, `onFull(call)` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
 - The desktop window zooms the page to 1440 by 810 points, the size the computer layout is drawn for. Zoom never goes below 80%.
 - Node 24 is needed. `npm ci` once, then:
   - `npm run desktop` plays it on this computer, `npm run desktop:build` on Windows makes `dist/win-unpacked/`.
@@ -77,13 +77,14 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `UI` enlarges `#app` with CSS zoom so 1440 by 810 points fill the screen, times the player's size setting (`SIZES`). Mouse positions are divided by it: use `XY(e)`, and `rectOf` for page boxes. Sizes in `VW` and `VH` are already in the game's own points. For heights use the class `short`, not a media query.
 - Styles start with `.pc`. `DOCK` and `PANEL` are the widths the left side and an open panel cover; the camera (`bound`, `look`, `lookHome`, `drawTown`) keeps things between them.
 - The camera never jumps: `goTo` glides (`look` and `lookHome` use it), the wheel sets `spin`, the keys have a speed in `vel`, and `camTick` moves it all once a frame. `still()` stops it. After `setView` or `begin` the first `goTo` arrives at once (`cut`). Tests must wait about half a second before reading `HF.cam`.
+- `settingsPage` is the Settings menu, on a computer only. `SET` lists its sliders. `opt.musV` and `opt.sndV` are the volumes, never 0: off is still `opt.mus` and `opt.snd`, which the phone's buttons switch. `opt.cam` is the camera speed.
 - In the city, `uncover` moves the view only if the panel or the left side would cover the building, and `townZoom` zooms around the mouse.
 - `drawSmooth` draws armies between their last two steps. It puts the real places back right after drawing.
 - `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
 - `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
 - `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
 - Write texts with "tap". `words` turns that into "click" on a computer.
-- Still to come: the whole city beside the map, a title screen and settings made for a computer (volume, keys), and controller support.
+- Still to come: the whole city beside the map, changing keys, and controller support.
 
 ## The old name
 

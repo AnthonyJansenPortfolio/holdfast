@@ -53,13 +53,27 @@ await p.keyboard.press('Escape');await p.keyboard.press('Escape');await w(200);a
 
 // A big monitor in a browser: everything is enlarged, and the mouse still lands where it points.
 {const p=await start(2560,1440),w=t=>p.waitForTimeout(t),scale=()=>p.evaluate(()=>+getComputedStyle(document.querySelector('#app')).zoom);const u=await scale();ok(`everything is enlarged on a big monitor (${u.toFixed(2)})`,u>1.7);
-await p.click('[data-m=size]');ok('the size setting makes it larger',await scale()>u*1.1);await p.click('[data-m=size]');await p.click('[data-m=size]');ok('and comes back around',Math.abs(await scale()-u)<.01);
+await p.click('[data-m=settings]');await p.click('[data-m=size][data-v="2"]');ok('the size setting makes it larger',await scale()>u*1.1);await p.click('[data-m=size][data-v="0"]');ok('or smaller',await scale()<u*.9);await p.click('[data-m=size][data-v="1"]');ok('and back',Math.abs(await scale()-u)<.01);await p.click('[data-m=main]');
 await go(p);let t=await at(p,timber);await p.mouse.move(t.x,t.y);await w(300);ok('pointing works there',/Timber/.test(await p.innerText('#tip')));await shot(p,'pc2560tip');
 const home=await at(p,g=>g.lords[0]);await p.mouse.move(home.x,home.y);await p.mouse.down();await p.mouse.move(t.x+20,t.y-60,{steps:4});await p.mouse.move(t.x,t.y,{steps:4});await p.mouse.up();await w(200);ok('dragging works there',/Timber/.test(await p.innerText('#sheet')));await p.keyboard.press('Escape');
 await p.click('#heroes [data-h=saca]');await p.mouse.click(t.x,t.y,{button:'right'});await w(200);ok('right-click works there',await p.evaluate(()=>HF.G.armies.some(a=>!a.o&&a.h==='saca'&&a.tg.k==='node')));
 const m=await p.locator('#mini').boundingBox();await p.mouse.click(m.x+m.width*.8,m.y+m.height*.2);await w(700);ok('the small map works there',await p.evaluate(()=>HF.cam.x>1100&&HF.cam.y<700));
 await p.keyboard.press('Escape');await w(200);await shot(p,'pc2560pause');ok('the pause buttons fit',await p.evaluate(()=>[...document.querySelectorAll('#mbox button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
 await p.click('[data-m=full]');await w(300);ok('Full screen works in a browser',await p.evaluate(()=>!!document.fullscreenElement));await p.context().close()}
+
+// Settings, from the title screen and from pause.
+{const p=await start(1440,810,'{"tiers":6,"toured":1,"mus":false}'),w=t=>p.waitForTimeout(t),O=()=>p.evaluate(()=>({now:{...HF.opt},kept:JSON.parse(localStorage.getItem('holdfast.opt.v1'))})),set=(k,v)=>p.locator(`[data-set=${k}]`).fill(String(v)),txt=k=>p.innerText(`[data-set=${k}]+b`);
+await p.click('[data-m=settings]');await shot(p,'pcSettings');ok('music that was off before shows as Off, and sounds at full',await txt('mus')==='Off'&&await txt('snd')==='100%');
+await set('mus',40);await set('snd',25);await set('cam',200);let o=await O();ok('the sliders change and keep their settings',o.kept.mus&&o.kept.musV===.4&&o.kept.sndV===.25&&o.kept.cam===2&&o.now.musV===.4&&await txt('mus')==='40%');
+await w(900);const loud=await p.evaluate(()=>HF.mus.bus&&HF.mus.bus.gain.value/HF.mus.vol);ok(`the music gets quieter (${loud&&loud.toFixed(2)})`,Math.abs(loud-.4)<.03);
+await set('mus',0);o=await O();ok('0 is off, and remembers the volume',!o.kept.mus&&o.kept.musV===.4&&await txt('mus')==='Off');
+await p.click('[data-m=screen][data-v="1"]');await w(500);ok('full screen from Settings',await p.evaluate(()=>!!document.fullscreenElement)&&await p.getAttribute('[data-m=screen][data-v="1"]','aria-pressed')==='true');await p.click('[data-m=screen][data-v="0"]');await w(500);ok('and back to a window',await p.evaluate(()=>!document.fullscreenElement)&&await p.getAttribute('[data-m=screen][data-v="0"]','aria-pressed')==='true');
+await p.keyboard.press('Escape');ok('Esc goes back to the title screen',await p.isVisible('[data-m=new]'));await go(p);
+const run=async()=>{await p.keyboard.press('KeyH');await w(700);const a=await p.evaluate(()=>HF.cam.x);await p.keyboard.down('KeyD');await w(350);await p.keyboard.up('KeyD');await w(500);return await p.evaluate(()=>HF.cam.x)-a},fast=await run();
+await p.keyboard.press('Escape');await shot(p,'pcPause');await p.click('[data-m=settings]');await set('cam',50);await p.keyboard.press('Escape');ok('Esc from Settings goes back to pause',await p.isVisible('[data-m=resume]'));await p.keyboard.press('Escape');const slow=await run();ok(`camera speed changes the keys (${fast.toFixed(0)} and ${slow.toFixed(0)})`,fast>slow*2.2);
+await p.reload();await w(400);await p.click('[data-m=settings]');ok('settings are there the next time',await txt('cam')==='50%'&&await txt('snd')==='25%');
+await p.locator('[data-set=cam]').focus();await p.keyboard.press('ArrowRight');ok('arrow keys move a slider',await txt('cam')==='60%');
+for(const [x,y] of [[1180,620],[2560,1440],[3840,2160]])for(const v of [0,2]){await p.setViewportSize({width:x,height:y});await w(150);await p.click(`[data-m=size][data-v="${v}"]`);await w(150);ok(`Settings fits ${x} by ${y}, ${v?'Large':'Small'}`,await p.evaluate(()=>{const r=document.querySelector('#mbox').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&[...document.querySelectorAll('#mbox button')].every(b=>b.scrollWidth<=b.clientWidth+1)}))}await p.context().close()}
 
 // The camera moves smoothly. rec holds every frame: x, y, zoom, and the city's x, y, zoom.
 {const p=await start(2560,1440),w=t=>p.waitForTimeout(t);await go(p);
