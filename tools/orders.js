@@ -64,7 +64,7 @@ const at=await q.evaluate(()=>{const G=HF.G,l=G.lords[0],n=G.nodes.filter(n=>!G.
 await q.mouse.move(at.x+2,at.y);await q.mouse.move(at.x,at.y);await q.waitForTimeout(400);const tip=await q.innerText('#tip');ok('computer: the tooltip says everyone has a job',/has a job/.test(tip),tip);if(out)await q.screenshot({path:path.join(out,'pc_tip.png')});
 const go=()=>q.evaluate(id=>HF.G.armies.filter(a=>!a.o&&a.tg.id===id).map(a=>a.h).join(),at.id);
 await q.click('#heroes [data-h=isol]');await q.mouse.click(at.x,at.y,{button:'right'});await q.waitForTimeout(200);ok('computer: a selected marching leader is redirected at once',await go()==='isol'&&!await q.isVisible('#sheet'),await go());
-await q.evaluate(()=>{const G=HF.G,l=G.lords[0],a=G.armies.find(a=>a.h==='wren');G.armies=G.armies.filter(x=>x!==a);l.heroes.find(h=>h.k==='wren').out=0;l.tr={i:20,a:20,c:20,t:0};const i=G.armies.find(a=>a.h==='isol');i.tg={k:'pt',x:l.x+90,y:l.y-90};G.armies.find(a=>a.h==='bram').x+=30});
+await q.evaluate(()=>{const G=HF.G,l=G.lords[0],a=G.armies.find(a=>!a.o&&a.h==='wren');G.armies=G.armies.filter(x=>x!==a);l.heroes.find(h=>h.k==='wren').out=0;l.tr={i:20,a:20,c:20,t:0};const i=G.armies.find(a=>!a.o&&a.h==='isol');i.tg={k:'pt',x:l.x+90,y:l.y-90};G.armies.find(a=>!a.o&&a.h==='bram').x+=30});
 await q.keyboard.press('KeyE');await q.mouse.click(at.x,at.y,{button:'right'});await q.waitForTimeout(200);ok('computer: with everyone selected, a leader at home goes to a resource first',await go()==='wren',await go());await q.close()};
 await Promise.all([pc(),(async()=>{for(const n of [46,120,300])await row(p,false,n)})()]);
 ok('no page errors',!errs.length,errs.slice(0,3).join(' | '));await b.close()})();

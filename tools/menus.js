@@ -23,6 +23,15 @@ for(const troph of [[],['home','winter'],['home','winter','league','bandit','cro
 await p.evaluate(()=>{HF.newGame(3);HF.begin()});
 await go('main');await fits('main');await p.tap('[data-m=new]');for(let i=0;i<6;i++){await p.tap(`[data-m=diff][data-v="${i}"]`);await fits('new game '+(i+1))}
 for(let i=0;i<6;i++){await go('help');await p.tap(`[data-m=how][data-v="${i}"]`);await fits('help from menu '+(i+1))}
+// Settings: only the volumes on a phone, moved with a finger, with the phone sideways and upright.
+await go('settings');await fits('settings from menu');ok('only the volumes on a phone',await p.evaluate(()=>[...document.querySelectorAll('[data-set]')].map(e=>e.dataset.set).join()==='mus,snd'&&!document.querySelector('[data-m=size],[data-m=screen]')));
+const touch=await p.context().newCDPSession(p),kept=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('holdfast.opt.v1')));
+for(const [name,width,height] of [['sideways',874,402],['upright',402,874]]){await p.setViewportSize({width,height});await p.waitForTimeout(300);await p.evaluate(()=>{HF.newGame(1);HF.begin();HF.menu('pause')});await p.tap('[data-m=settings]');if(name==='sideways')await fits('settings from pause');else if(out)await p.screenshot({path:path.join(out,'menu-settings-upright.png')});
+ for(const [k,to] of [['mus',.3],['snd',.6],['mus',0]]){const r=await p.locator(`[data-set=${k}]`).boundingBox(),up=name==='upright',at=f=>up?{x:r.x+r.width/2,y:r.y+8+(r.height-16)*f}:{x:r.x+8+(r.width-16)*f,y:r.y+r.height/2};
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[at(.9)]});for(let i=1;i<=6;i++)await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[at(.9+(to-.9)*i/6)]});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(150);
+  const o=await kept(),v=o[k+'V'],t=await p.innerText(`.set:has([data-set=${k}]) b`);ok(`${name}: a finger sets ${k} to ${to*100}% and it is kept (${t})`,to?o[k]&&Math.abs(v-to)<.08&&t===Math.round(v*100)+'%':!o[k]&&v>0&&t==='Off')}
+ await p.tap('[data-m=pause]');ok(`${name}: Back returns to pause`,await p.isVisible('[data-m=resume]'))}
+await p.setViewportSize({width:874,height:402});await p.waitForTimeout(300);
 // Upgrading any building, and training in the Barracks, without scrolling: in every state it can be in.
 await p.evaluate(()=>{HF.newGame(1);HF.begin();HF.setView('town')});
 for(const [state,o] of Object.entries({'can upgrade':{},'most expensive':{lv:14,keep:14,res:1e6},'too expensive':{res:2},'short of one':{wood:2},'builders busy':{busy:1},'being upgraded':{self:1},'fully upgraded':{lv:15,keep:15,res:1e6},'training':{tq:1},'needs the Keep':{keep:3,lv:4},'before trebuchets':{keep:3,lv:2}}))for(const k of ['barracks','keep','walls','farm','smithy','armory','hall','hosp','store']){

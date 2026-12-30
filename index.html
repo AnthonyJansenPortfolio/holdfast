@@ -174,7 +174,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.22.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.23.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -1915,27 +1915,38 @@ function teamGo(){
   if(t.to==='retry')newGame(G.diff,G.isl,c,pack(),G.past,G);
   begin();
 }
-// Settings, on a computer only: the phone has no room for it and keeps its buttons. A slider changes things while it moves and saves when it is let go.
+// Settings. The phone has only the volumes: the rest is for a mouse, keys and a window. A slider changes things while it moves and saves when it is let go.
 const SET={mus:['Music',0,100,5],snd:['Sounds',0,100,5],cam:['Camera speed',50,200,10]};
 const setAt=k=>Math.round(100*(k==='cam'?opt.cam:opt[k]?opt[k+'V']:0)),setTxt=k=>setAt(k)?setAt(k)+'%':'Off';
 const isFull=()=>desk?native.isFull():!!document.fullscreenElement||matchMedia('(display-mode:fullscreen)').matches;
 function settingsPage(){
   const line=k=>`<label class="set"><span>${SET[k][0]}</span><input type="range" data-set="${k}" min="${SET[k][1]}" max="${SET[k][2]}" step="${SET[k][3]}" value="${setAt(k)}" aria-valuetext="${setTxt(k)}"><b>${setTxt(k)}</b></label>`;
   const pick=(name,m,a,on)=>`<div class="set" role="group" aria-label="${name}"><span>${name}</span><div class="seg" style="grid-template-columns:repeat(${a.length},1fr)">${a.map((x,i)=>`<button data-m="${m}" data-v="${i}" class="${i===on?'on':''}" aria-pressed="${i===on}">${x}</button>`).join('')}</div></div>`;
-  return`<div class="r"><h2>Settings</h2><button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div>${line('mus')}${line('snd')}${line('cam')}${pick('Interface size','size',SIZES.map(x=>x[0]),SIZES[opt.size]?opt.size:1)}${pick('Screen','screen',['Window','Full screen'],+isFull())}<p class="ver">Camera speed is for the wheel, the keys and gliding to a place.</p>`;
+  return`<div class="r"><h2>Settings</h2><button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div>${line('mus')}${line('snd')}${PCM?`${line('cam')}${pick('Interface size','size',SIZES.map(x=>x[0]),SIZES[opt.size]?opt.size:1)}${pick('Screen','screen',['Window','Full screen'],+isFull())}<p class="ver">Camera speed is for the wheel, the keys and gliding to a place.</p>`:''}`;
 }
 $('mbox').addEventListener('input',e=>{const k=e.target.dataset.set;if(!k)return;const v=+e.target.value/100;
   if(k==='cam')opt.cam=v;else{opt[k]=v>0;if(v)opt[k+'V']=v}e.target.nextElementSibling.textContent=setTxt(k);e.target.setAttribute('aria-valuetext',setTxt(k))});
 $('mbox').addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;saveOpt();audio();if(k==='snd')sfx('coin',true)});
+// The browser's own sliders do not follow a finger while the game is turned, so move them here: the settings and the troops in the send panel.
+let slide=null;
+const isSlide=e=>turned()&&e.target.matches&&e.target.matches('input[type=range]:not(:disabled)');
+function slideTo(e){
+  const s=slide.el,r=s.getBoundingClientRect(),was=s.value;s.value=+s.min+clamp((e.clientY-r.top-8)/(r.height-16),0,1)*(s.max-s.min); // 8: half the knob
+  if(s.value!==was)s.dispatchEvent(new Event('input',{bubbles:true}));
+}
+addEventListener('touchstart',e=>{if(isSlide(e)&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('pointerdown',e=>{if(slide||e.pointerType==='mouse'||!isSlide(e))return;slide={el:e.target,id:e.pointerId,was:e.target.value};slideTo(e)});
+addEventListener('pointermove',e=>{if(slide&&e.pointerId===slide.id)slideTo(e)});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(!slide||e.pointerId!==slide.id)return;const s=slide;slide=null;if(s.el.value!==s.was)s.el.dispatchEvent(new Event('change',{bubbles:true}))});
 // Full screen can also change from outside: F11, Esc or Alt+Enter.
 const reSet=()=>{if(!$('menu').hidden&&$('mbox').dataset.k==='settings')menu('settings')};
 if(desk)native.onFull(reSet);document.addEventListener('fullscreenchange',reSet);matchMedia('(display-mode:fullscreen)').addEventListener('change',reSet);
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest'||k==='saves');$('menu').classList.toggle('list',k==='saves');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${unread.includes(KEY)?'<p>Another program is using your save file, so it can’t be opened yet. Your game is safe.</p><button class="go" data-m="again">Try again</button>':contBtn()+(hasSave()||list().length?'<div class="r"><button data-m="new">New game</button><button data-m="saves">Load game</button></div>':'<button class="go" data-m="new">New game</button>')}<div class="r"><button data-m="help">How to play</button>${unread.includes(KEY)?'':'<button data-m="codes">Save codes</button>'}${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${unread.includes(KEY)?'<p>Another program is using your save file, so it can’t be opened yet. Your game is safe.</p><button class="go" data-m="again">Try again</button>':contBtn()+(hasSave()||list().length?'<div class="r"><button data-m="new">New game</button><button data-m="saves">Load game</button></div>':'<button class="go" data-m="new">New game</button>')}<div class="r"><button data-m="help">How to play</button>${unread.includes(KEY)?'':'<button data-m="codes">Save codes</button>'}<button data-m="settings">Settings</button></div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">Your current game is kept. You find it under Load game.</p>':''}<button class="go" data-m="start">Start</button>`;
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> '+(lost==='file'?'the save file can’t be written. The game keeps trying.':'this device has no room. Delete a game under Load game.'):prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r">${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>`}${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Quit without saving':'Save and quit to menu'}</button></div>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> '+(lost==='file'?'the save file can’t be written. The game keeps trying.':'this device has no room. Delete a game under Load game.'):prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r"><button data-m="settings">Settings</button>${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Quit without saving':'Save and quit to menu'}</button></div>`;
   if(k==='settings')box.innerHTML=settingsPage();
   if(k==='saves'){const was=box.dataset.k===k&&box.querySelector('.saves'),y=was?was.scrollTop:0;box.innerHTML=savesPage();box.querySelector('.saves').scrollTop=y}
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${replaced()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1970,10 +1981,8 @@ $('mbox').addEventListener('click',e=>{
   if(b.closest('.sv')){const k=b.dataset.v;if(e.detail&&performance.now()-sv.t<350)return; // the rows just moved under the finger
     if(m==='load')loadGame(k,sv.back);if(m==='del'||m==='delno'){sv.ask=m==='del'?k:null;sv.t=performance.now();menu('saves');if(!e.detail)$('mbox').querySelector(`[data-m=${m==='del'?'delno':'del'}][data-v="${k}"]`).focus()}if(m==='delyes')delGame(k,!e.detail)}
   if(m==='resume'){paused=false;$('menu').hidden=true}
-  if(m==='mus'){opt.mus=!opt.mus;saveOpt();menu(playing?'pause':'main')}
   if(m==='settings')menu(m);if(m==='screen'&&+b.dataset.v!==+isFull())fullScreen();
   if(m==='size'){opt.size=+b.dataset.v;saveOpt();resize();menu('settings');if(!e.detail)$('mbox').querySelector(`[data-m=size][data-v="${opt.size}"]`).focus()}
-  if(m==='snd'){opt.snd=!opt.snd;saveOpt();menu('pause')}
   if(m==='help'||m==='pause')menu(m);
   if(m==='main'){save();const done=G.over;playing=false;if(done)newGame(1);menu('main');paintLand()}
 });

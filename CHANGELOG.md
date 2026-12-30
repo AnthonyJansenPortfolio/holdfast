@@ -4,6 +4,12 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.23.0
+
+- **A Settings page on the phone,** on the title screen and in the pause menu, with sliders for music and sound volume. They take the place of the Music and Sounds buttons. All the way down is off.
+- You hear the change right away, and it is kept for next time. If you had music or sounds off, they stay off.
+- **Sliders follow your finger when the phone is upright.** This also fixes the troop sliders in the march panel.
+
 ## 0.22.1
 
 - **Windows app: saved games work.** Save game, Load game, Delete and starting a new game told you the save could not be written, and pause said your game was not being saved, even though it was.
