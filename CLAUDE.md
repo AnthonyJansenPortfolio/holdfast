@@ -23,7 +23,7 @@ Read `README.md` first, then the top of `CHANGELOG.md`. For the PC version, also
 - Never commit screenshots or scratch files.
 - Until December 2026 this game lived in the `Portfolio` repo, under `holdfast/`.
 - Test with `node tools/smoke.js`, `tools/orders.js`, `tools/saves.js`,
-  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js`, `tools/rivals.js`, `tools/keys.js` and `tools/pc.js`. They can run at the same time.
+  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js`, `tools/rivals.js`, `tools/city.js`, `tools/keys.js` and `tools/pc.js`. They can run at the same time.
   After a change to `desktop/`, `mobile/` or `sw.js`, also `npm run web` and `node tools/desktop.js`. GitHub's Apps workflow builds and starts every app.
 - The owner wants finished, tested updates released to `main` without being asked
   each time.

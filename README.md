@@ -13,12 +13,13 @@ The same page is also the iOS, Android and Steam app: see Apps.
 
 - **Play from this folder:** `npm run play`, or `play.cmd` on Windows. Reloads when `index.html` is saved. PC plans: `docs/PC.md`.
 - **Test:** `node tools/smoke.js [screenshot folder]`
-- **Armies and the All card:** `node tools/orders.js [screenshot folder]`
+- **Who is suggested, orders and the All card:** `node tools/orders.js [screenshot folder]`
 - **Tour:** `node tools/tour.js [screenshot folder]` plays the whole tour by following its own hand
-- **Menus fit the screen:** `node tools/menus.js [screenshot folder]`
+- **Menus and upgrades fit the screen:** `node tools/menus.js [screenshot folder]`
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
-- **Keyboard, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
+- **City, plots and Market saves:** `node tools/city.js [screenshot folder]`
+- **Keyboard, building with keys, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
 - **Computer layout and mouse:** `node tools/pc.js [screenshot folder]`
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
@@ -29,8 +30,20 @@ input, panels, menus, save, loop.
 
 The send panel is advice first: `suggest(tg)` picks who goes, `best(tg, hero)` the troops for one hero,
 `assign(tg, heroes)` for several, and `predict` plays the fight forward without skills. Heroes in the field
-count too (`usable`), but only idle, marching or returning ones are suggested (`spare`). `a.pc` slows an army
+count too (`usable`), but not all are suggested: see Who is suggested. `a.pc` slows an army
 so a group arrives together; `order` clears it. Keep `predict` in step with `strike` and `hurt`.
+
+### Who is suggested, since 0.21.0
+
+The owner clicks several resources in a row and presses March each time, so an army sent a moment ago must keep its job.
+
+- `spare(hero)` ranks who is free: 0 at home, 1 waiting in the open, 2 coming home, 3 at home with fewer than `FEW` troops left, 4 (`BUSY`) marching where the player sent them, 9 never.
+  `best` picks only from the lowest rank there is, and leaves out marching armies unless its `busy` is set. Armies more than 80% full are not suggested for gathering.
+- With nobody free, `suggest` returns nobody. The panel says why (`nobody`), March is off, and one tap on a leader sends them instead.
+- If the free leaders would lose a fight, `suggest` adds marching armies last, and `leaves` says whose job that ends. It also says so for a leader picked by hand.
+- What the player names is never overruled: a leader picked by hand, leaders selected on a computer, and All. For one resource, a group sends its nearest leader without a job.
+- `SHARE` is how much of the troops at home one gathering trip may take: 38% with four leaders at home, then 40, 45 and 55%. About 10% stays.
+  With 120 troops the four trips get 45, 30, 20 and 13. Before 0.21.0 it was always 60%, so the third got almost nobody. Fights still take all they can lead.
 
 Design rules from the owner:
 - The city view must not feel cramped: no hero cards there.
@@ -83,6 +96,10 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
 - `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
 - `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
+- `KEYS` is the one list of keys: codes, how the Keys page shows them and what it says. The keydown code asks `isKey`, and `hint(what, i)` writes the small key on a button, on this layout only.
+  Nothing else names a key, so changing keys in Settings can start there. `PAN` adds the directions of the camera's keys.
+- B, T and U are `keyBuild`, `keyTrain` and `keyUp`. While the build list or the Barracks is open (`picking`), `KEYS.pick` presses the button with that number in `data-k`, and the leaders' numbers are off and hidden.
+  A kind keeps its number wherever it stands in the list. A choice that is off carries its reason in `data-why`.
 - Write texts with "tap". `words` turns that into "click" on a computer.
 - Still to come: the whole city beside the map, changing keys, and controller support.
 
@@ -116,6 +133,20 @@ Resource icons are `ART`, layers of color and path used by both the page (`ico`)
 -1 and the Walls -2. `l.q` is the builders' queue. `l.b` is only a summary made by `tally`:
 the level of one-of-a-kind buildings, the total of all levels for the rest. Call `tally`
 after changing `l.bl`. `whyNot` and `whyNoNew` say why something can't be built.
+
+Rules since 0.21.0, from the owner: every building fits in one city, and nothing in the city needs fiddling with.
+
+- `PLOT` has 22 places, one for each building in `BL` up to its `max`. A new kind of building needs a new plot. Saves point at plots by number, so only add to the end and never move one.
+- `plotsAt(keep)` is 6 + 2 for each Keep level: 8 at the start, all 22 at level 8. So a new kind always finds a free plot when it unlocks.
+- Where a building stands does not matter. `makes(kind, level)` has a fixed 10% in it, in place of the old bonus of 10% for each neighbor of the same kind. A careful player could average 13%, a random city 4%, and rivals got almost nothing.
+- There is no Market. `migrate` pays back all it cost, to rivals too, and frees its plot.
+- `node tools/city.js [screenshot folder]` checks all of this.
+- Upgrading never needs scrolling. The Barracks has training below, so its upgrade is one row at the top (`.up`): cost and button, or a button for each thing that is missing.
+  The buttons of the first troops must stay on the screen too, at 874 by 402. `tools/menus.js` checks every building in every state.
+
+Scripted player, island 1, one decision every 15 s, wins of 80, before and after: Easy 52 and 55, Normal 60 and 52. That is within chance.
+Cities grow faster: at 45 minutes on Normal the player earns about 24% more and rivals about 68% more, because rivals fill new plots at once and used to get almost no neighbor bonus.
+
 Gear is `h.g[slot] = {k, t}` (kind, tier) and spare pieces are in `l.bag`. `gs(hero, stat)` sums it.
 
 Saves live in `localStorage` under `holdfast.save.v1`; time stops while the game is closed.

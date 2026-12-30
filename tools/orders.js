@@ -1,4 +1,4 @@
-// Checks redirecting armies from the send panel and moving everyone at once.
+// Checks who is suggested, sending several armies in a row, redirecting armies from the send panel, and moving everyone at once.
 // Usage: node tools/orders.js [screenshot folder]
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),errs=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>errs.push(e.message));
@@ -17,7 +17,7 @@ await p.evaluate(()=>{const s=HF.step;window.__n=0});
 let c=await reset(0);await p.tap('#bPause').catch(()=>{});
 // Tests run with the game paused so nothing moves between steps; the panel still redraws when used.
 await p.evaluate(()=>document.querySelector('#menu').hidden=true);
-await open(c.camp);await w(400);let pk=await picks();ok('with nobody home, a returning or marching army is suggested',pk==='bram'||pk==='wren',pk);await shot('o1_suggest');
+await open(c.camp);await w(400);let pk=await picks();ok('with nobody home, the returning army is suggested, not the marching one',pk==='bram',pk);await shot('o1_suggest');
 ok('every army shows as a choice',await p.locator('.pick .hc').count()===3);
 await p.tap('.pick [data-v=saca]');ok('tapping a gathering hero adds them',(await picks()).includes('saca'));
 if(pk){await p.tap(`.pick [data-v=${pk}]`);ok('tapping again takes one out',await picks()==='saca')}
@@ -25,6 +25,19 @@ c=await reset(90);await open(c.camp);await w(400);await p.tap('[data-a=all]');ok
 await p.tap('[data-a=auto]');ok('Best pick goes back to the suggestion',(await picks()).split(',').length<4);await p.tap('[data-a=all]');await p.tap('[data-a=march]');
 let s=await sts();ok('all four armies now march on the camp',Object.keys(s).length===4&&Object.values(s).every(x=>x.startsWith('go:site'+c.camp)),JSON.stringify(s));
 const arr=await p.evaluate(id=>{const G=HF.G,t={},e=G.sites.find(s=>s.id===id);e.u={i:9999,a:0,c:0};for(const a of G.armies)a.n0=.001;for(let i=0;i<900;i++){HF.step(.1);for(const a of G.armies)if(!a.o&&!t[a.h]&&Math.hypot(a.x-e.x,a.y-e.y)<=58.5)t[a.h]=G.t}return Object.values(t)},c.camp);ok('they arrive together',arr.length===4&&Math.max(...arr)-Math.min(...arr)<1.5,arr.join());
+// Everyone has a job: nobody is taken off it unless the player says so.
+const busy=()=>p.evaluate(()=>{for(const a of HF.G.armies)if(!a.o&&a.st==='home')a.st='go';HF.G.lords[0].heroes.find(h=>h.k==='isol').out=0});
+c=await reset(0);await busy();await open(c.camp);await w(400);let txt=await p.textContent('#sheet .out');ok('with everyone marching or gathering, nobody is suggested, and it says so',await picks()===''&&/everyone else has a job/.test(txt)&&/Tap a hero/.test(txt)&&await p.isDisabled('[data-a=march]'),txt);ok('and every army can be picked',await p.locator('.pick .hc').count()===3);await shot('o8_busy');
+await p.tap('.pick [data-v=wren]');txt=await p.textContent('#sheet .out');ok('picking one says what it leaves',await picks()==='wren'&&/Tomoe leaves the /.test(txt),txt);await shot('o9_leaves');await p.tap('[data-a=march]');ok('and sends it',(await sts()).wren.startsWith('go:site'+c.camp));
+const freeNode=()=>p.evaluate(()=>{const n=HF.G.nodes.filter(n=>!HF.G.armies.some(a=>a.tg.id===n.id))[0];HF.openSend({k:'node',id:n.id});return n.id});
+c=await reset(0);await busy();let nid=await freeNode();await w(400);ok('the same for a resource',await picks()===''&&/has a job/.test(await p.textContent('#sheet .out')));
+await p.evaluate(()=>{const G=HF.G,h=G.armies.find(a=>a.h==='bram');G.armies=G.armies.filter(a=>a!==h);G.lords[0].heroes.find(x=>x.k==='bram').out=0;G.lords[0].tr={i:30,a:0,c:0,t:0};HF.openSend(HF.draft.tg)});await w(400);ok('a leader at home is suggested before anyone on a job',['bram','isol'].includes(await picks()),await picks());
+c=await reset(0);await p.evaluate(()=>{const a=HF.G.armies.find(a=>a.h==='bram');a.load.w=HF.carry(a)});await freeNode();await w(400);txt=await p.textContent('#sheet .out');ok('a full army is left to unload, and it says when it is home',await picks()===''&&/Leonidas is home in/.test(txt),txt);
+await p.evaluate(()=>{HF.G.armies.find(a=>a.h==='wren').st='hold';HF.G.armies.find(a=>a.h==='wren').tg={k:'pt',x:300,y:1300};HF.G.armies.find(a=>a.h==='bram').load.w=0;HF.openSend(HF.draft.tg)});await w(400);ok('an army waiting in the open comes before one coming home',await picks()==='wren',await picks());
+c=await reset(0);await busy();await p.evaluate(()=>{const n=HF.G.nodes.filter(n=>!HF.G.armies.some(a=>a.tg.id===n.id))[0];HF.openSend({k:'node',id:n.id},'all')});await w(400);ok('All on a resource still redirects a marching army, and says so',/bram|wren/.test(await picks())&&/ leaves the /.test(await p.textContent('#sheet .out')));
+// A fight the leaders at home would lose: marching armies help, and it says who.
+c=await reset(60);await p.evaluate(id=>{const G=HF.G;for(const a of G.armies)if(a.h==='bram'){a.st='go';a.u={i:90,a:90,c:90,t:0}}else if(a.h==='wren')a.st='gather';G.sites.find(s=>s.id===id).u={i:50,a:50,c:50};HF.openSend({k:'site',id})},c.camp);await w(400);txt=await p.textContent('#sheet .out');ok('a fight lost by those at home adds a marching army, and says so',await picks()==='bram,isol'&&/win/.test(txt)&&/Leonidas leaves the timber/.test(txt),await picks()+' '+txt);await shot('o10_pulled');
+await p.evaluate(id=>{HF.G.sites.find(s=>s.id===id).u={i:3,a:3,c:3};HF.openSend({k:'site',id})},c.camp);await w(400);ok('an easy fight leaves everyone at their job',await picks()==='isol',await picks());
 // Gathering takes one army only.
 c=await reset(90);await p.evaluate(()=>{const n=HF.G.nodes.filter(n=>!HF.G.armies.some(a=>a.tg.id===n.id))[0];HF.openSend({k:'node',id:n.id},'all')});await w(400);ok('only one army is sent to gather',(await picks()).split(',').length===1&&!await p.isVisible('[data-a=all]'));await shot('o3_gather');
 // Strong target: suggests more than one hero when one is not enough.
@@ -37,4 +50,21 @@ await p.tap('[data-h=all]');await w(200);const q=await scr(...c.city);await p.ta
 c=await reset(90);await w(200);const h=await p.locator('[data-h=all]').boundingBox(),g=await scr(c.cx,c.cy);await p.mouse.move(h.x+30,h.y+30);await p.mouse.down();await p.mouse.move(300,250,{steps:4});await p.mouse.move(...g,{steps:4});await w(80);await shot('o7_drag');await p.mouse.up();await w(400);ok('dragging All to a target works',await p.isVisible('[data-a=march]')&&(await picks()).split(',').length===4);
 // Taking part in the panel while an army comes home
 await p.evaluate(()=>{const a=HF.G.armies.find(a=>a.h==='bram');a.x=HF.G.lords[0].x;a.y=HF.G.lords[0].y+30});await w(500);ok('panel survives an army arriving home',(await picks()).includes('bram'));await p.tap('[data-a=march]');
+// Several resources in a row, on the phone and then with right-click on a computer.
+const spotOf=(p,id)=>p.evaluate(id=>{const n=HF.G.nodes.find(n=>n.id===id),c=HF.cam;return[(n.x-c.x)*c.z+innerWidth/2,(n.y-c.y)*c.z+innerHeight/2]},id);
+const row=async(p,pc,tr)=>{const w=t=>p.waitForTimeout(t),ids=await p.evaluate(tr=>{const G=HF.G,l=G.lords[0];G.armies=[];for(const h of l.heroes){h.out=0;h.lv=3}l.tr={i:tr*.4,a:tr*.3,c:tr*.3,t:0};l.b.keep=l.bl.find(x=>x.k==='keep').l=3;for(const n of G.nodes){n.back=0;n.amt=n.max}HF.cam.z=.8;return G.nodes.slice().sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).slice(0,5).map(n=>n.id)},tr),men=[];
+  for(const id of ids.slice(0,4)){await p.evaluate(id=>{const n=HF.G.nodes.find(n=>n.id===id);HF.cam.x=n.x;HF.cam.y=n.y+60},id);await w(150);const q=await spotOf(p,id);
+    if(pc)await p.mouse.click(...q,{button:'right'});else await p.touchscreen.tap(...q);await w(420);men.push(await p.evaluate(()=>HF.draft.picks.reduce((n,x)=>n+x.u.i+x.u.a+x.u.c,0)));if(out&&men.length===3)await p.screenshot({path:path.join(out,(pc?'pc':'phone')+'_row.png')});await p[pc?'click':'tap']('[data-a=march]');await w(80)}
+  const r=await p.evaluate(ids=>({as:HF.G.armies.filter(a=>!a.o).map(a=>a.h+a.tg.id),home:Object.values(HF.G.lords[0].tr).reduce((a,b)=>a+b),pick:(HF.openSend({k:'node',id:ids[4]}),HF.draft.picks.length)}),ids),name=(pc?'computer':'phone')+', '+tr+' troops: ';
+  ok(name+'four resources in a row get four leaders ('+men+', '+r.home.toFixed(0)+' stay)',new Set(r.as.map(x=>x.slice(0,4))).size===4&&ids.slice(0,4).every(id=>r.as.some(x=>x.slice(4)==id)),r.as.join());ok(name+'everyone gets troops, and some stay home',Math.min(...men)>=tr*.08&&men[0]>=Math.min(75,tr*.3)&&r.home>=tr*.06,men.join());ok(name+'the fifth redirects nobody',r.pick===0);await w(400);if(out)await p.screenshot({path:path.join(out,(pc?'pc':'phone')+'_fifth.png')});await p[pc?'click':'tap']('[data-a=close]')};
+const pc=async()=>{const q=await b.newPage({viewport:{width:1440,height:810}});q.setDefaultTimeout(4000);q.on('pageerror',e=>errs.push(e.message));await q.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1,"mus":false}'));await q.goto('file://'+path.resolve(__dirname,'../index.html'));await q.waitForTimeout(400);for(let i=0;i<4;i++){await q.keyboard.press('Enter');await q.waitForTimeout(150)}await q.waitForTimeout(300);
+for(const n of [46,120,300])await row(q,true,n);
+// Everyone is out now. The tooltip says so, and a selected leader still goes at once.
+const at=await q.evaluate(()=>{const G=HF.G,l=G.lords[0],n=G.nodes.filter(n=>!G.armies.some(a=>a.tg.id===n.id)).sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y))[0];HF.cam.x=n.x;HF.cam.y=n.y+60;for(const a of G.armies)if(!a.o)a.st='go';return{id:n.id}});await q.waitForTimeout(150);[at.x,at.y]=await spotOf(q,at.id);
+await q.mouse.move(at.x+2,at.y);await q.mouse.move(at.x,at.y);await q.waitForTimeout(400);const tip=await q.innerText('#tip');ok('computer: the tooltip says everyone has a job',/has a job/.test(tip),tip);if(out)await q.screenshot({path:path.join(out,'pc_tip.png')});
+const go=()=>q.evaluate(id=>HF.G.armies.filter(a=>!a.o&&a.tg.id===id).map(a=>a.h).join(),at.id);
+await q.click('#heroes [data-h=isol]');await q.mouse.click(at.x,at.y,{button:'right'});await q.waitForTimeout(200);ok('computer: a selected marching leader is redirected at once',await go()==='isol'&&!await q.isVisible('#sheet'),await go());
+await q.evaluate(()=>{const G=HF.G,l=G.lords[0],a=G.armies.find(a=>a.h==='wren');G.armies=G.armies.filter(x=>x!==a);l.heroes.find(h=>h.k==='wren').out=0;l.tr={i:20,a:20,c:20,t:0};const i=G.armies.find(a=>a.h==='isol');i.tg={k:'pt',x:l.x+90,y:l.y-90};G.armies.find(a=>a.h==='bram').x+=30});
+await q.keyboard.press('KeyE');await q.mouse.click(at.x,at.y,{button:'right'});await q.waitForTimeout(200);ok('computer: with everyone selected, a leader at home goes to a resource first',await go()==='wren',await go());await q.close()};
+await Promise.all([pc(),(async()=>{for(const n of [46,120,300])await row(p,false,n)})()]);
 ok('no page errors',!errs.length,errs.slice(0,3).join(' | '));await b.close()})();

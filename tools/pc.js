@@ -98,6 +98,13 @@ await p.keyboard.press('Escape');await p.evaluate(()=>HF.setView('map'));
 const still=await p.evaluate(()=>new Promise(done=>{const l=HF.G.lords[0],a=HF.send(l,l.heroes[0].k,{i:10,a:0,c:0,t:0},{k:'pt',x:l.x+400,y:l.y-300})||HF.G.armies.find(a=>!a.o),P=CanvasRenderingContext2D.prototype,o=P.ellipse;let d=null;P.ellipse=function(x,y,rx,ry,...q){if(rx===27&&ry===13)d=[x,y];return o.call(this,x,y,rx,ry,...q)};const seen=[],f=()=>{if(d)seen.push(d);d=null;if(seen.length<60)return requestAnimationFrame(f);P.ellipse=o;done(seen.slice(11).filter((v,i)=>Math.hypot(v[0]-seen[i+10][0],v[1]-seen[i+10][1])<.001).length)};requestAnimationFrame(f)}));ok('a marching army moves in every frame ('+still+' still)',still<4);
 await p.context().close()}
 
+// The Barracks upgrade and the first troops need no scrolling, over the map and in the city. Keys fit on their buttons, and so does the Keys page.
+await Promise.all([[1180,620],[1440,810],[2560,1440]].map(async([w,h])=>{const p=await start(w,h);await go(p);const bad=[];
+  for(const v of ['map','town'])for(const wood of [9000,2])for(const k of ['t','b']){await p.evaluate(([v,wood])=>{const l=HF.G.lords[0];l.b.keep=l.bl.find(x=>x.k==='keep').l=9;l.bl.find(x=>x.k==='barracks').l=8;l.res={f:9000,w:wood,s:9000};HF.setView(v)},[v,wood]);await p.keyboard.press(k);await p.waitForTimeout(200);await shot(p,`pc${w}${v}${k}${wood}`);
+    bad.push(...await over(p),...await p.evaluate(()=>{const s=document.querySelector('#sheet'),z=s.getBoundingClientRect();return[...[...s.querySelectorAll('.up button,[data-t=i] button')].filter(e=>e.getBoundingClientRect().bottom>z.bottom).map(e=>e.textContent+' is below the edge'),...[...document.querySelectorAll('#sheet button,#heroes button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent+' is too long')]}))}
+  await p.evaluate(()=>HF.menu('help'));await p.click('.seg button:last-child');await shot(p,`pc${w}keys`);if(await p.evaluate(()=>{const m=document.querySelector('#menu');return m.scrollHeight>m.clientHeight+1}))bad.push('the Keys page scrolls');
+  ok(`${w} by ${h}: Barracks, build list and keys fit${bad.length?': '+[...new Set(bad)].join(', '):''}`,!bad.length);await p.context().close()}));
+
 // The tour's fight, played with the mouse.
 {const p=await start(1440,810,'{"tiers":6,"toured":1,"mus":false}'),w=t=>p.waitForTimeout(t);await p.click('[data-m=help]');await shot(p,'pcHelp');await p.click('[data-m=tour]');await w(400);await shot(p,'pcTour1');
 await p.evaluate(()=>{HF.G.tour.at='camp'});await p.click('#tBox [data-t=next],#tBox [data-t=ask]').catch(()=>{});await p.evaluate(()=>{HF.G.tour.at='camp'});await w(2500);

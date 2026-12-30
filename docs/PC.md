@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.20.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.21.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -35,6 +35,10 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 
 - A Settings page from the title screen and from pause: music, sounds, camera speed, interface size, full screen.
 
+## Done in 0.21.0
+
+- Keys for building, upgrading and training: B, T, U, and 1 to 9 inside those panels. `tools/keys.js` checks them.
+
 ## Next, in this order
 
 The owner asked for the first two on December 30, 2026. None of them has been started.
@@ -56,7 +60,7 @@ The owner asked for the first two on December 30, 2026. None of them has been st
 ### 3. Later
 
 - The whole city beside the map.
-- Changing keys, on the Settings page.
+- Changing keys, on the Settings page. All keys are in one list, `KEYS` in `index.html`.
 - Controller support.
 - Steam achievements and overlay, which need the Steamworks SDK and the owner's account. See `steam/README.md`.
 - The Windows app is not signed, so Windows warns about an unknown publisher.

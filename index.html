@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;borde
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45}
 @media(hover:hover) and (pointer:fine){button:hover:not(:disabled){filter:brightness(1.12)}}
-.how kbd{font:800 15px/1.2 inherit;font-family:inherit;color:var(--acc);white-space:nowrap}#menu .how.keys div{grid-template-columns:104px 1fr;padding:6px 12px}
+.how kbd{font:800 15px/1.2 inherit;font-family:inherit;color:var(--acc);white-space:nowrap}#menu .how.keys{grid-template-columns:1fr 1fr}#menu .how.keys div{grid-template-columns:70px 1fr;padding:6px 12px}#menu>#mbox:has(.keys){width:min(760px,100%)}
 .go{background:var(--acc);color:#2b2100;border-color:var(--acc);font-size:18px;font-weight:800;min-height:50px;width:100%}
 svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg.c{width:21px;height:21px;vertical-align:-5px}
 /* Always horizontal: held upright, the whole game is turned a quarter turn (XY in the script turns touches to match). */
@@ -70,6 +70,8 @@ svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg
 .gain{display:flex;justify-content:space-between;gap:10px}.gain b{white-space:nowrap}.gain em{font-style:normal;color:var(--good)}
 .mix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mix div{background:var(--card);border-radius:10px;padding:4px 2px 3px;font-weight:800;font-size:17px;line-height:1.15;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px}.mix small{grid-column:span 2;text-align:center;font-size:13px;font-weight:500;color:var(--mute)}.mix .z{opacity:.4}
 .out{background:var(--card);border-radius:10px;padding:7px 10px;line-height:1.25}
+/* The Barracks upgrade in one row: cost and button, or what is missing. */
+.up{display:flex;gap:8px;align-items:center;font-weight:700}.up>*{flex:1 1 0}.up .cost{gap:2px 12px}#sheet .up .go{position:static;flex:0 0 172px;min-height:46px;font-size:17px;line-height:1.1;padding:0 8px}.up>span{text-align:center}.up>button:not(.go){padding:0 4px;white-space:nowrap;font-size:15px}
 .rows{display:grid;gap:6px}.rows button{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:6px 10px;line-height:1.2}.rows small{display:block;font-size:14px;color:var(--mute);font-weight:500}.rows .cost{gap:2px 10px;font-size:14px}.rows canvas{width:46px;height:46px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slots button{padding:6px 4px;line-height:1.15;font-size:14px;display:grid;justify-items:center;align-content:center;gap:2px;min-height:74px}.slots small{font-size:13px;color:var(--mute);font-weight:500}
 .mats{display:flex;gap:14px;font-weight:700}
@@ -126,7 +128,10 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 .pc #heroes .hc kbd{position:absolute;right:8px;top:7px;font:700 13px/1 inherit;font-family:inherit;color:var(--mute)}
 .pc #heroes .hc.sel{border-color:#fff;background:#2b5d54}.pc #heroes .hc.sel.war{background:#93301f}
 .pc #heroes .hc.all{height:42px;grid-template-columns:1fr;justify-items:center;padding:0 26px}.pc #heroes .hc.all kbd{top:12px}.pc #heroes .hc.all.on{background:var(--acc)}.pc #heroes .hc.all.on kbd{color:inherit}
-.pc .st{margin-top:8px;flex:none}.pc .st button{width:100%;min-height:50px;font-size:15px;padding:5px 10px}.pc .st button>span:last-child{flex:1}.pc .st .bar{height:6px;margin-top:4px}.pc .st .fc{width:36px;height:36px;flex:none}
+.pc .st{margin-top:8px;flex:none}.pc .st button{width:100%;min-height:50px;font-size:15px;padding:5px 10px}.pc .st button>span:last-of-type{flex:1}.pc .st .bar{height:6px;margin-top:4px}.pc .st .fc{width:36px;height:36px;flex:none}
+/* Keys on buttons. */
+.pc #sheet kbd,.pc .st kbd,.pc #bView kbd{display:inline-block;font:700 13px/18px inherit;font-family:inherit;min-width:20px;padding:0 5px;margin-left:7px;text-align:center;border-radius:5px;background:rgba(12,31,28,.75);color:var(--acc);vertical-align:1px}.pc .st kbd{flex:none;margin:0}
+.pc #sheet .tr .r button{padding:0 4px}.pc.short #sheet .tr{gap:4px;padding:8px 10px}
 .pc #right{align-content:end}.pc #mini{width:200px;height:200px;border-radius:14px}.pc #bView{width:200px;height:50px}
 .pc #sheet{right:10px;top:68px;width:376px;max-height:calc(100% - 342px)}.pc.town #sheet{max-height:calc(100% - 138px)}
 .pc.short #mini{width:130px;height:130px}.pc.short #bView{width:130px}.pc.short:not(.town) #sheet{max-height:calc(100% - 272px)}
@@ -163,7 +168,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.20.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.21.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -209,21 +214,19 @@ const zero=()=>({i:0,a:0,c:0,t:0});
 const BL={
  keep:{n:'Keep',cost:{f:120,w:180,s:140},t:10,max:1,at:1},
  walls:{n:'Walls',cost:{s:110},t:8,max:1,at:1},
- farm:{n:'Farm',cost:{w:45,s:25},t:6,max:4,at:1,d:'Grows food. Better next to other farms.'},
- mill:{n:'Mill',cost:{w:50,s:25},t:6,max:4,at:1,d:'Cuts wood. Better next to other mills.'},
- quarry:{n:'Quarry',cost:{f:30,w:50},t:6,max:4,at:1,d:'Digs stone. Better next to other quarries.'},
+ farm:{n:'Farm',cost:{w:45,s:25},t:6,max:4,at:1,d:'Grows food for your city and troops.'},
+ mill:{n:'Mill',cost:{w:50,s:25},t:6,max:4,at:1,d:'Cuts wood for buildings and troops.'},
+ quarry:{n:'Quarry',cost:{f:30,w:50},t:6,max:4,at:1,d:'Digs stone for buildings and walls.'},
  barracks:{n:'Barracks',cost:{f:60,w:90,s:50},t:7,max:3,at:1,d:'Room for more troops, and faster training.'},
  store:{n:'Storehouse',cost:{f:40,w:70,s:30},t:6,max:2,at:1,d:'Holds more of every resource.'},
  smithy:{n:'Smithy',cost:{f:50,w:70,s:90},t:8,max:1,at:1,d:'All your troops hit harder.'},
  armory:{n:'Armory',cost:{f:80,w:100,s:120},t:10,max:1,at:2,d:'Forges weapons, armor and charms for heroes.'},
- market:{n:'Market',cost:{w:110,s:60},t:8,max:1,at:2,d:'Swaps one resource for another.'},
  hosp:{n:'Hospital',cost:{f:120,w:100,s:80},t:8,max:2,at:3,d:'More of your fallen troops recover.'},
  hall:{n:'Hero hall',cost:{f:130,w:130,s:130},t:10,max:1,at:3,d:'Heroes at home gain experience. Improves their skills.'}};
-const BK=Object.keys(BL),MAXL=15,ONE=['keep','walls','smithy','armory','market','hall'],MAKES={farm:'f',mill:'w',quarry:'s'},MADE={f:'farm',w:'mill',s:'quarry'};
+const BK=Object.keys(BL),MAXL=15,ONE=['keep','walls','smithy','armory','hall'],MAKES={farm:'f',mill:'w',quarry:'s'},MADE={f:'farm',w:'mill',s:'quarry'};
 const wallMax=l=>300+260*l,storeCap=l=>Math.round(1000*1.4**(l-1)/50)*50;
-// Plots in the city, in the order they open. Plots near each other are neighbors.
-const PLOT=[[-175,8],[175,8],[-108,-82],[108,-82],[-112,104],[112,104],...[120,60,150,30,180,0,210,330,235,305,258,282].map(d=>[Math.round(Math.cos(d*Math.PI/180)*365),Math.round(Math.sin(d*Math.PI/180)*190)])];
-const NEAR=PLOT.map((a,i)=>PLOT.map((b,j)=>j).filter(j=>j!==i&&Math.hypot(a[0]-PLOT[j][0],(a[1]-PLOT[j][1])*1.5)<185));
+// Plots in the city, in the order they open. There is one for every building in BL. Saves point at them by number: only ever add to the end.
+const PLOT=[[-175,8],[175,8],[-108,-82],[108,-82],[-112,104],[112,104],...[120,60,150,30,180,0,210,330,235,305,258,282].map(d=>[Math.round(Math.cos(d*Math.PI/180)*365),Math.round(Math.sin(d*Math.PI/180)*190)]),[-82,188],[82,188],[-214,-66],[214,-66]];
 const spot=p=>p===-1?[0,14]:p===-2?[0,236]:PLOT[p];
 // Materials for gear, found in bandit camps and special lands.
 const MAT={iron:{n:'Iron',c:'#b9c4cc'},hide:{n:'Hide',c:'#d09a5b'},gem:{n:'Gems',c:'#6fd3e8'}};
@@ -267,14 +270,14 @@ const perk=(h,k)=>h.p[k]||0,perkPts=h=>Math.floor(h.lv/3)-Object.values(h.p).red
 const LORDS=[{n:'You',c:'#2f7de1',x:300,y:1490},{n:'Attila',c:'#d63c31',x:1500,y:1500},{n:'Alexander',c:'#8e44c9',x:1490,y:300},{n:'Croesus',c:'#ef8e1f',x:310,y:310}];
 const BAND=4;LORDS.push({n:'Bandits',c:'#5a3d33'}); // raiders belong to nobody on G.lords; lordOf gives them a stand-in
 // Each island has its own rivals, one per personality: raider, conqueror, wealthy.
-const RIVALS=[['Attila','Alexander','Croesus'],['Genghis Khan','Julius Caesar','Mansa Musa'],['Boudica','Napoleon','Kublai Khan'],['Tamerlane','Cyrus','Suleiman']];
+const RIVALS=[['Attila','Alexander','Croesus'],['Genghis Khan','Julius Caesar','Mansa Musa'],['Boudica','Napoleon','Kublai Khan'],['Tamerlane','Cyrus','Suleiman'],['Ramesses','Charlemagne','Harun al-Rashid']];
 const nameRivals=isl=>RIVALS[(isl-1)%RIVALS.length].forEach((n,i)=>LORDS[i+1].n=n);
 // Rival personalities: war = eagerness to attack, army = share of troop room to fill, guard = share kept home, b = building tastes.
 const PERS=[
- {war:.6,army:.8,guard:.2,b:{farm:1.2,mill:1.3,quarry:1.2,barracks:1.1,smithy:.9,walls:.9,store:.8,keep:1.3,armory:.8,market:.2,hosp:.6,hall:.7}},
- {t:'raider',war:1,army:1,guard:.15,b:{farm:1.2,mill:1.1,quarry:1,barracks:1.4,smithy:1.3,walls:.6,store:.7,keep:1.2,armory:1.1,market:.1,hosp:.8,hall:.6}},
- {t:'conqueror',war:.6,army:.85,guard:.2,b:{farm:1.2,mill:1.3,quarry:1.3,barracks:1.2,smithy:1,walls:.8,store:.8,keep:1.5,armory:.8,market:.1,hosp:.6,hall:.8}},
- {t:'wealthy',war:.35,army:.75,guard:.4,b:{farm:1.4,mill:1.4,quarry:1.4,barracks:1,smithy:.9,walls:1.4,store:1.2,keep:1.3,armory:.7,market:.2,hosp:.6,hall:.8}}];
+ {war:.6,army:.8,guard:.2,b:{farm:1.2,mill:1.3,quarry:1.2,barracks:1.1,smithy:.9,walls:.9,store:.8,keep:1.3,armory:.8,hosp:.6,hall:.7}},
+ {t:'raider',war:1,army:1,guard:.15,b:{farm:1.2,mill:1.1,quarry:1,barracks:1.4,smithy:1.3,walls:.6,store:.7,keep:1.2,armory:1.1,hosp:.8,hall:.6}},
+ {t:'conqueror',war:.6,army:.85,guard:.2,b:{farm:1.2,mill:1.3,quarry:1.3,barracks:1.2,smithy:1,walls:.8,store:.8,keep:1.5,armory:.8,hosp:.6,hall:.8}},
+ {t:'wealthy',war:.35,army:.75,guard:.4,b:{farm:1.4,mill:1.4,quarry:1.4,barracks:1,smithy:.9,walls:1.4,store:1.2,keep:1.3,armory:.7,hosp:.6,hall:.8}}];
 // Difficulty: every number moves about 10% per tier, so each tier is one small step up from the last.
 // inc = rivals' income, war = their eagerness, rest = seconds they
 // leave your city alone between attacks, sacks = breaches you survive, hold = seconds a rival must hold the Crown to win,
@@ -413,17 +416,17 @@ const REACH={node:26,site:58,army:40,city:76,pt:4};
 const bcost=(k,l,have=0)=>Object.fromEntries(Object.entries(BL[k].cost).map(([r,v])=>[r,Math.round(v*(l?1.48**(l-1):1+have*1.2)/5)*5])); // level 0: a new one, dearer for each you have
 const btime=(k,l)=>Math.min(180,BL[k].t*1.33**Math.max(0,l-1)); // never more than 3 minutes
 const at=(l,p)=>l.bl.find(x=>x.p===p),countB=(l,k)=>l.bl.filter(x=>x.k===k).length;
-const plots=l=>Math.min(PLOT.length,7+l.b.keep),builders=l=>1+(l.b.keep>=4)+(l.b.keep>=9)+has(l,'home');
+const plotsAt=n=>Math.min(PLOT.length,6+2*n),plots=l=>plotsAt(l.b.keep), // two more with every Keep level, so all are open at level 8
+ builders=l=>1+(l.b.keep>=4)+(l.b.keep>=9)+has(l,'home');
 const capOf=l=>Math.max(600,l.bl.reduce((s,x)=>s+(x.k==='store'&&x.l?storeCap(x.l):0),0))*(has(l,'winter')?1.3:1);
-const nextTo=(l,x)=>x.p<0?0:Math.min(3,NEAR[x.p].filter(p=>{const y=at(l,p);return y&&y.k===x.k&&y.l>0}).length);
-const makes=(l,x,lv=x.l)=>(x.k==='quarry'?.75+.675*lv:1.05+.75*lv)*(1+.1*nextTo(l,x));
+const makes=(k,lv)=>1.1*(k==='quarry'?.75+.675*lv:1.05+.75*lv); // the 1.1 stands in for the bonus for neighbors of the same kind, removed in 0.21.0
 const can=(l,c,m=1)=>Object.entries(c).every(([r,v])=>l.res[r]>=v*m);
 const pay=(l,c,m=1)=>{for(const r in c)l.res[r]-=c[r]*m};
 const roomFor=(l,r)=>Math.max(0,capOf(l)-l.res[r]);
 const gain=(l,r,v)=>{l.res[r]=Math.max(0,Math.min(Math.max(l.res[r],capOf(l)),l.res[r]+v))};
 const inc=l=>l.id?dif().inc*(1+.2*Math.min(3,G.isl-1))*(tw('league')?.62:1):1; // rivals earn more on every new island, up to the fourth, and less where they are allies, who lose nothing to each other
 function rate(l,r){
-  const g=1+gp(l,'tam')+.04*gk(l,'rich'),z=(1+3*gp(l,'zhen'))*(has(l,'crown')?1.25:1),ice=r==='f'&&cold();let v=.3;if(!ice)for(const x of l.bl)if(x.l&&MAKES[x.k]===r)v+=makes(l,x)*g;
+  const g=1+gp(l,'tam')+.04*gk(l,'rich'),z=(1+3*gp(l,'zhen'))*(has(l,'crown')?1.25:1),ice=r==='f'&&cold();let v=.3;if(!ice)for(const x of l.bl)if(x.l&&MAKES[x.k]===r)v+=makes(x.k,x.l)*g;
   for(const s of G.sites)if(s.o===l.id&&s.k==='vil')v+=(s.r===r?3:1)*z;
   v*=inc(l);return ice?v-troopsAll(l)*(isGov(l,'wuze')?.01:.02):r==='f'?v-Math.max(0,troopsAll(l)-100)*(isGov(l,'wuze')?.005:.01):v; // big armies eat
 }
@@ -797,7 +800,7 @@ function think(l){
   if(l.q.length<builders(l)){
     const o=l.bl.filter(x=>x.l&&x.l<MAXL&&(x.k==='keep'||x.l<=l.b.keep)&&!l.q.some(q=>q.p===x.p)).map(x=>[P.b[x.k]/x.l*(x.k==='keep'&&l.bl.filter(y=>y.l>=l.b.keep).length>5?1.6:1),x.p,bcost(x.k,x.l)]);
     const free=PLOT.map((q,i)=>i).filter(i=>i<plots(l)&&!at(l,i));
-    if(free.length)for(const k of BK){const n=countB(l,k);if(n>=BL[k].max||l.b.keep<BL[k].at)continue;const p=free.find(i=>NEAR[i].some(j=>at(l,j)&&at(l,j).k===k))??free[0];o.push([P.b[k]/(1+n*1.3),p,bcost(k,0,n),k])}
+    if(free.length)for(const k of BK){const n=countB(l,k);if(n>=BL[k].max||l.b.keep<BL[k].at)continue;o.push([P.b[k]/(1+n*1.3),free[0],bcost(k,0,n),k])}
     for(const [,p,c,k] of o.sort((a,b)=>b[0]-a[0]).slice(0,4)){if(k?place(l,k,p):build(l,p))break;saving=saving||c}
   }
   if(l.b.armory&&R()<.12){const h=l.heroes[Math.floor(R()*l.heroes.length)],sl=Object.keys(SLOT)[Math.floor(R()*3)];
@@ -896,20 +899,27 @@ const onIt=(a,tg)=>a.tg.k===tg.k&&a.tg.id===tg.id&&a.st!=='home';
 const canGo=(h,tg)=>{const a=outOf(h);return!h.out||!!a&&a.st!=='flee'&&sum(a.u)>=1&&!onIt(a,tg)};
 const usable=tg=>me().heroes.filter(h=>canGo(h,tg));
 const inFight=a=>{const e=find(a.tg);return G.t-a.ht<2||!!e&&e.hit===a.id&&G.t-e.ht<2};
-// Worth suggesting without being asked: at home, marching, returning or waiting in the open. Not gathering, guarding or fighting.
-const spare=h=>{const a=outOf(h);return!a||!inFight(a)&&(a.st==='go'||a.st==='home'||a.st==='hold'&&a.tg.k==='pt')};
+// Who to suggest first: 0 at home, 1 waiting in the open, 2 coming home, 3 at home with almost no troops left, 4 marching where the player sent them,
+// 9 never: gathering, guarding, fighting or fleeing. Below 4 is free. A marching army has a job, so nobody takes it off that job without saying so.
+const FEW=6,BUSY=4;
+const spare=h=>{const a=outOf(h);return!a?h.out?9:homeN()<FEW?3:0:inFight(a)?9:a.st==='hold'&&a.tg.k==='pt'?1:a.st==='home'?2:a.st==='go'?BUSY:9};
+// How much of the troops at home one gathering trip may take, by how many leaders are at home. Sent one after another, all four get a fair share and about 10% stays to defend.
+const SHARE=[0,.55,.45,.4,.38];
+const fullness=a=>loadOf(a)/Math.max(1,carry(a));
 const reachT=(h,tg,e,u)=>Math.max(0,dist(outOf(h)||me(),e)-REACH[tg.k])/pace(h,outOf(h)?outOf(h).u:u);
 // The best hero and troops for a target. Gathering takes just enough to carry it all; fights try every mix in steps of 10%.
-// An army in the field goes as it is. Home troops come from l.tr. only: this hero, whatever they are doing. skip: not these.
-function best(tg,only,skip=[]){
-  const l=me(),e=find(tg),foe=foeAt(tg),have=zero();sum(l.tr);for(const t of TK)have[t]=Math.floor(l.tr[t]);let top=null,ts=-1e9;
+// An army in the field goes as it is. Home troops come from l.tr. only: this hero, whatever they are doing.
+// Otherwise the best of those who are most free (see spare), but not skip, and marching armies only if busy is set.
+function best(tg,only,skip=[],busy=false){
+  const l=me(),e=find(tg),foe=foeAt(tg),have=zero();sum(l.tr);for(const t of TK)have[t]=Math.floor(l.tr[t]);let top=null,ts=-1e9,tr=busy?BUSY:BUSY-1;
   if(!e)return null;
   // Trebuchets go along to break walls or to guard something. Elsewhere they would only slow everyone down, unless they are all you have.
   const foot=have.i+have.a+have.c,engines=tg.k==='city'||tg.k==='site'&&e.o===0||foot<1,all=foot+(engines?have.t:0);
   for(const h of usable(tg)){
-    if(only?h.k!==only:skip.includes(h.k)||!spare(h))continue;
-    const f=outOf(h);let u,score;if(!f&&all<1)continue;
-    const cap=Math.min(armyCap(l,h),foe||tg.k!=='node'?all:Math.max(Math.min(all,12),Math.floor(all*.6))); // gathering leaves troops at home for other heroes and defense
+    const f=outOf(h),rank=only?0:spare(h);let u,score;if(only?h.k!==only:skip.includes(h.k)||rank>tr)continue;
+    if(!only&&f&&!foe&&tg.k==='node'&&fullness(f)>.8)continue; // no room for more: let them unload
+    if(!f&&all<1)continue;
+    const cap=Math.min(armyCap(l,h),foe||tg.k!=='node'?all:Math.max(Math.min(all,FEW),Math.floor(all*SHARE[Math.min(4,freeHeroes().length)]))); // gathering leaves troops at home for other heroes and defense
     if(f){u=zero();sum(f.u);for(const t of TK)u[t]=Math.floor(f.u[t])}
     else if(!foe&&tg.k==='node')u=haulers(l,h,have,cap,e.amt,all);
     else if(!foe){
@@ -928,10 +938,9 @@ function best(tg,only,skip=[]){
     if(foe){const p=predict({o:0,h:h.k,u},...foe);score=p.win?10+p.left/n:1-p.foe}
     else if(tg.k==='node'){const load=Math.min(e.amt,roomIn(h,u));score=load/(far+dist(l,e)/pace(h,u)+load/gRate(l,h,u)+1)}
     else score=n/100;
-    // Prefer whoever is close, and don't pull an army off a job or away with a load for a small gain.
-    if(foe||tg.k!=='node')score-=Math.min(.4,far/300)+(f?(f.st==='go'?.15:0)+.2*loadOf(f)/Math.max(1,carry(f)):0);
-    else if(f&&f.st==='go')score*=.6;
-    if(score>ts){ts=score;top={h:h.k,u}}
+    // Prefer whoever is close, and whoever keeps the smallest load waiting.
+    if(foe||tg.k!=='node')score-=Math.min(.4,far/300)+(f?.5*fullness(f):0);else if(f)score*=1-fullness(f);
+    if(rank<tr||score>ts){tr=rank;ts=score;top={h:h.k,u}}
   }
   return top;
 }
@@ -958,11 +967,12 @@ function assign(tg,keys){
   const worth=ps=>{if(!ps.length)return 0;const v=units(foe[0],foe[1]),u=whole(ps).u;return ps.reduce((s,p)=>s+eff({o:0,h:p.h,u:p.u},'army',p.u,v,foe[1])**.75,0)/Math.max(.1,eff(foe[0],foe[1],v,u,'army')**.75)*sum(u)},two=share(1);
   return worth(two)>worth(one)?two:one;
 }
-// What to suggest: one hero if that is enough, otherwise as many as it takes to win.
-function suggest(tg){
-  const one=best(tg),foe=foeAt(tg);if(!one)return[];
+// What to suggest: one hero if that is enough, otherwise as many as it takes to win, marching armies last. Empty if nobody is free: the player decides
+// who leaves a job. any: marching armies will do as well.
+function suggest(tg,any){
+  const one=best(tg,null,[],any),foe=foeAt(tg);if(!one)return[];
   if(foe&&!predict(whole([one]),...foe).win){const keys=[one.h];
-    for(let n=0;n<3;n++){const b=best(tg,null,keys);if(!b)break;keys.push(b.h);const all=assign(tg,keys);if(all.length&&predict(whole(all),...foe).win)return all}}
+    for(let n=0;n<3;n++){const b=best(tg,null,keys,true);if(!b)break;keys.push(b.h);const all=assign(tg,keys);if(all.length&&predict(whole(all),...foe).win)return all}}
   return[one];
 }
 function nearestNode(r){const l=me();return G.nodes.filter(n=>n.r===r&&!n.back&&!frozen(n)&&n.amt>60&&!G.armies.some(a=>a.tg&&a.tg.k==='node'&&a.tg.id===n.id&&a.st!=='home'&&a.st!=='flee')).sort((a,b)=>dist(a,l)-dist(b,l))[0]}
@@ -1070,7 +1080,6 @@ function paintB(g,k,lv,col){ // one town building, about 80 wide, standing on 0,
 function paintNew(g,k,lv,col){ // the buildings added in 0.4.0
   if(k==='armory'){house(g,-4,0,38,21,'#3f4a59','#a9a49a');oval(g,'#c9d1d5',-4,-32,7,8);oval(g,col,-4,-32,4.5,5.5);box(g,'#2f353b',24,-6,15,5);box(g,'#2f353b',28,-2,7,4);g.strokeStyle='#dfe5e7';g.lineWidth=2.5;g.beginPath();g.moveTo(-34,2);g.lineTo(-28,-22);g.moveTo(-28,2);g.lineTo(-34,-22);g.stroke()}
   if(k==='hosp'){house(g,-2,0,40,20,'#3c8a6a','#f4f1e6');box(g,'#3c8a6a',-14,-15,3.5,10);box(g,'#3c8a6a',-17.2,-11.7,10,3.5);if(lv>4)house(g,-34,2,14,11,'#3c8a6a','#f4f1e6')}
-  if(k==='market')for(const [x,y,c] of [[-22,-6,'#d63c31'],[20,-8,'#2f7de1'],[0,3,'#ef8e1f']]){oval(g,'rgba(20,40,20,.25)',x,y,18,5);box(g,'#8c5a31',x-13,y-9,26,9);for(let i=0;i<4;i++)poly(g,i%2?'#fff6e0':c,x-15+i*7.5,y-14,x-12+i*6.2,y-25,x-5.8+i*6.2,y-25,x-7.5+i*7.5,y-14);oval(g,'#e2574c',x-6,y-10,3);oval(g,'#f3cf55',x+2,y-10,3)}
   if(k==='hall'){box(g,'#d8cfb5',-34,-4,68,6);box(g,'#f1ead6',-30,-26,60,23);for(let i=0;i<5;i++){box(g,'#fffaf0',-28+i*12.5,-26,6,23);box(g,'#cfc4a4',-24+i*12.5,-26,2,23)}poly(g,'#e8b32e',-37,-26,0,-46,37,-26);poly(g,'#c99a1e',-24,-29,0,-41,24,-29);flag(g,0,-44,20,col)}
 }
 const bSprite=(k,lv,col)=>sprite('b'+k+lv+col,130,130,g=>{paintB(g,k,lv,col);paintNew(g,k,lv,col)});
@@ -1265,7 +1274,7 @@ function drawTown(dt,real){
   g.translate(town.x,town.y);g.scale(town.s,town.s);
   const q=rng(77);for(let i=0;i<80;i++){const a=q()*TAU,d=480+q()*430;oval(g,i%2?'#86b858':'#6fa349',Math.cos(a)*d,Math.sin(a)*d*.66,50+q()*60,24+q()*30)}
   oval(g,'rgba(30,50,20,.3)',6,18,452,268);oval(g,'#a5a99f',0,9,446,262);oval(g,'#d3d5cb',0,-2,446,262);oval(g,'#a4c06c',0,0,430,247);
-  g.strokeStyle='#dcc48d';g.lineCap='round';g.lineWidth=16;const n=plots(l);
+  g.strokeStyle='#dcc48d';g.lineCap='round';g.lineWidth=16;const n=plots(l),soon=plotsAt(l.b.keep+1);
   g.beginPath();for(let i=0;i<n;i++){g.moveTo(0,16);g.lineTo(PLOT[i][0],PLOT[i][1]+2)}g.moveTo(0,16);g.lineTo(0,300);g.stroke();oval(g,'#dcc48d',0,16,72,36);
   for(let i=0;i<64;i++){const a=i/64*TAU+.03;if(Math.abs(a-Math.PI/2)<.1)continue;box(g,'#e6e8df',Math.cos(a)*438-6,Math.sin(a)*254-13,12,14)}
   for(let i=0;i<60;i++){const a=q()*TAU,d=1.14+q()*.5;put(g,treeSprite(i%3),Math.cos(a)*446*d,Math.sin(a)*262*d+10,1.2)}
@@ -1274,7 +1283,7 @@ function drawTown(dt,real){
   const L=[];
   for(const f of folk){if(f.w>0)f.w-=dt;else if(!f.to){const b=stops[Math.floor(R()*stops.length)],o=b?spot(b.p):[0,16];f.to=Math.hypot(f.x,f.y-16)>24?[0,16]:[o[0]*.86,o[1]*.86+4]}else{const dx=f.to[0]-f.x,dy=f.to[1]-f.y,d=Math.hypot(dx,dy);if(d<3){f.to=null;f.w=R()*3}else{f.x+=dx/d*24*dt;f.y+=dy/d*24*dt;f.ph+=dt*9}}
     L.push([f.y,()=>{oval(g,'rgba(20,40,20,.25)',f.x,f.y,3.5,1.5);const b=f.to?Math.abs(Math.sin(f.ph))*1.5:0;oval(g,f.c,f.x,f.y-4-b,2.8,4);oval(g,'#f0c9a0',f.x,f.y-9.5-b,2.3)}])}
-  for(let i=0;i<Math.min(PLOT.length,n+1);i++)if(!at(l,i)){const [x,y]=PLOT[i],open=i<n;L.push([y-20,()=>{oval(g,open?'#c9b078':'#8fb05c',x,y-8,42,21);g.strokeStyle=open?'#fff6c8':'rgba(255,255,255,.45)';g.lineWidth=2.5;g.setLineDash([7,6]);g.beginPath();g.ellipse(x,y-8,42,21,0,0,TAU);g.stroke();g.setLineDash([]);
+  for(let i=0;i<soon;i++)if(!at(l,i)){const [x,y]=PLOT[i],open=i<n;L.push([y-20,()=>{oval(g,open?'#c9b078':'#8fb05c',x,y-8,42,21);g.strokeStyle=open?'#fff6c8':'rgba(255,255,255,.45)';g.lineWidth=2.5;g.setLineDash([7,6]);g.beginPath();g.ellipse(x,y-8,42,21,0,0,TAU);g.stroke();g.setLineDash([]);
     if(open){box(g,'#fff6c8',x-3,y-18,6,20);box(g,'#fff6c8',x-10,y-11,20,6)}tag(g,x,y+16,open?'Build':'Keep '+(l.b.keep+1),open?'#3c8a2e':'#5b7c45',town.s)}])}
   for(const b of l.bl){const [x,y]=spot(b.p),q=l.q.find(q=>q.p===b.p);L.push([y,()=>{
     if(sel&&sheet.v===b.p){g.strokeStyle='#ffc93c';g.lineWidth=4;g.beginPath();g.ellipse(x,y-4,54,24,0,0,TAU);g.stroke()}
@@ -1282,7 +1291,7 @@ function drawTown(dt,real){
     if(q){g.strokeStyle='#8c5a31';g.lineWidth=2.5;for(let i=0;i<4;i++){g.beginPath();g.moveTo(x-33+i*22,y+3);g.lineTo(x-33+i*22,y-46);g.stroke()}for(const h of [-18,-38]){g.beginPath();g.moveTo(x-37,y+h);g.lineTo(x+37,y+h);g.stroke()}}}])}
   L.sort((a,b)=>a[0]-b[0]).forEach(p=>p[1]());
   for(const b of l.bl){const [x,y]=spot(b.p),q=l.q.find(q=>q.p===b.p),up=!q&&!whyNot(l,b);
-    tag(g,x,y+16,BL[b.k].n+(b.l?' '+b.l:'')+(up?' ▲':''),up?'#3c8a2e':'#14302c',town.s);
+    tag(g,x,y+16,BL[b.k].n+(b.l?' '+b.l:'')+(up&&town.s>.75?' ▲':''),up?'#3c8a2e':'#14302c',town.s);
     if(q){bar(g,x,y+32,1-q.t/q.tot,'#ffc93c',town.s);tag(g,x,y+44,clock(q.t),'#14302c',town.s)}
     else if(b.k==='barracks'&&l.tq&&b===l.bl.find(z=>z.k==='barracks'))tag(g,x,y+36,'Training '+l.tq.n,'#a8693a',town.s);
   }
@@ -1349,8 +1358,8 @@ function tapAt(x,y){
 }
 function plotAt(wx,wy){
   const l=me();let b=null,bd=60;
-  const n=plots(l),try1=(p,o)=>{const d=Math.hypot(o[0]-wx,o[1]-18-wy);if(d<bd){bd=d;b=p}};
-  for(const x of l.bl)try1(x.p,spot(x.p));for(let i=0;i<Math.min(PLOT.length,n+1);i++)if(!at(l,i))try1(i,PLOT[i]);
+  const soon=plotsAt(l.b.keep+1),try1=(p,o)=>{const d=Math.hypot(o[0]-wx,o[1]-18-wy);if(d<bd){bd=d;b=p}};
+  for(const x of l.bl)try1(x.p,spot(x.p));for(let i=0;i<soon;i++)if(!at(l,i))try1(i,PLOT[i]);
   return b;
 }
 function tapTown(wx,wy){
@@ -1387,7 +1396,7 @@ const sel=new Set();let hov=null,tipFor='',tipAt=0,tipHtml='';
 function plan(tg,keys){
   const e=find(tg),d={tg,picks:[],own:false,best:!keys.length,all:false};if(!e||noGo(tg,e))return d;
   d.picks=keys.length?assign(tg,keys):suggest(tg);
-  if(keys.length>1&&d.picks.length>1&&!group(tg)){const b=d.picks.map(p=>({p,t:reachT(me().heroes.find(h=>h.k===p.h),tg,e,p.u)})).sort((a,b)=>a.t-b.t)[0];d.picks=[b.p]}
+  if(keys.length>1&&d.picks.length>1&&!group(tg)){const b=d.picks.map(p=>{const h=heroBy(me(),p.h);return{p,r:spare(h),t:reachT(h,tg,e,p.u)}}).sort((a,b)=>(a.r>=BUSY)-(b.r>=BUSY)||a.t-b.t)[0];d.picks=[b.p]} // the nearest, but someone without a job first
   return d;
 }
 function command(x,y){
@@ -1423,7 +1432,7 @@ function tipText(){
   if(!h)return'';const e=h.e,tg=tgOf(h),keys=[...sel],who=keys.map(k=>HR[k].n).join(', ');
   if(h.k==='city'&&!e.id)return tipBox('Your city',`${homeN()} troops at home.`,keys.length?'Right-click to call them home':'Click to go inside');
   if(h.k==='army'&&!e.o)return tipBox(nameOf(h),`${TXT[e.st]}. ${about(tg,e)}.`,'Click to select');
-  const d=plan(tg,keys),ps=d.picks,txt=ps.length?`<b>${ps.map(p=>HR[p.h].n).join(', ')}</b>, ${ps.reduce((n,p)=>n+sum(p.u),0)} troops: ${outcome(e,{...d,best:false})}`:keys.length&&!noGo(tg,e)?`${who} can’t go there right now.`:'',f=foeAt(tg),bad=f&&ps.length&&!forecast(tg,ps,f).win;
+  const d=plan(tg,keys),ps=d.picks,txt=ps.length?`<b>${ps.map(p=>HR[p.h].n).join(', ')}</b>, ${ps.reduce((n,p)=>n+sum(p.u),0)} troops: ${outcome(e,{...d,best:false})}`:noGo(tg,e)?'':keys.length?`${who} can’t go there right now.`:nobody(tg,1),f=foeAt(tg),bad=f&&ps.length&&!forecast(tg,ps,f).win;
   return tipBox(nameOf(h),[about(tg,e)+'.',txt],noGo(tg,e)?'':keys.length&&ps.length&&!bad?'Right-click to send. Click to choose troops':'Click to plan it');
 }
 function tipDraw(){
@@ -1450,14 +1459,16 @@ let sheet=null,sheetHtml='',draft=null,paused=false;
 const costHtml=(c,l,m=1)=>'<div class="cost">'+Object.entries(c).map(([r,v])=>`<span class="${l.res[r]<v*m?'no':''}">${ico(r)} ${fmt(v*m)}</span>`).join('')+'</div>';
 let openedAt=0; // a tap that opens a panel must not also press the button that appears under the finger
 const mats=l=>`<div class="mats">${Object.keys(MAT).map(m=>`<span>${ico(m)} ${Math.floor(l.mat[m])} ${MAT[m].n.toLowerCase()}</span>`).join('')}</div>`;
-let mk={a:'f',b:'w'};const swapQ=(l,f)=>Math.min(l.res[mk.a]*f,roomFor(l,mk.b)/swapRate(l)),swapRate=l=>Math.min(.8,.48+.02*l.b.market);
 // What a building gives at a level, as [label, value] rows, so panels can show now and next side by side.
-const making=n=>(l,x,lv)=>[[n+' a second',makes(l,x,lv).toFixed(1)],['Neighbor bonus','+'+nextTo(l,x)*10+'%']];
-const STAT={keep:(l,x,n)=>[['Other buildings up to level',n+1],['Plots',Math.min(PLOT.length,7+n)],['Builders',1+(n>=4)+(n>=9)]],farm:making('Food'),mill:making('Wood'),quarry:making('Stone'),
+const making=n=>(l,x,lv)=>[[n+' a second',makes(x.k,lv).toFixed(1)]];
+const STAT={keep:(l,x,n)=>[['Other buildings up to level',n+1],['Plots',plotsAt(n)],['Builders',1+(n>=4)+(n>=9)]],farm:making('Food'),mill:making('Wood'),quarry:making('Stone'),
  barracks:(l,x,n)=>[['Room for troops','+'+40*n],['Training speed','+'+20*(l.b.barracks-x.l+n-1)+'%']],smithy:(l,x,n)=>[['Troop damage','+'+6*(n-1)+'%']],walls:(l,x,n)=>[['Wall strength',wallMax(n)],['Militia',Math.round(12*n*milMax(l)/(12*l.b.walls))],['Defender toughness','+'+8*n+'%']],store:(l,x,n)=>[['Holds of each',fmt(storeCap(n))]],
- armory:(l,x,n)=>[['Best gear',TIER[Math.min(tierCap(),1+Math.floor(n/3))][0]]],market:(l,x,n)=>[['You get for 100',Math.round(Math.min(.8,.48+.02*n)*100)]],hosp:(l,x,n)=>[['More fallen recover','+'+2*n+'%']],hall:(l,x,n)=>[['Experience at home',(.07*n).toFixed(2)+'/s'],['Skill rank up to',Math.min(tierCap(),Math.floor((n+1)/2))]]};
+ armory:(l,x,n)=>[['Best gear',TIER[Math.min(tierCap(),1+Math.floor(n/3))][0]]],hosp:(l,x,n)=>[['More fallen recover','+'+2*n+'%']],hall:(l,x,n)=>[['Experience at home',(.07*n).toFixed(2)+'/s'],['Skill rank up to',Math.min(tierCap(),Math.floor((n+1)/2))]]};
 const govLines=h=>{const V=GV[h.k],p=govP(h);return[['City',V.do(p)],['Armies',V.aid(p)],['Under attack',V.def]]},leadLines=k=>[['On the map',HR[k].out],['In a fight',HR[k].war],['Skill',HR[k].sk]];
 const lines=a=>a.map(([x,y])=>`<p><b style="color:var(--acc)">${x}:</b> ${y}.</p>`).join('');
+const NEWB=BK.filter(k=>BL[k].d),needs=(l,c)=>{const m=Object.keys(c).filter(r=>l.res[r]<c[r]);return m.length?'Not enough '+m.map(r=>RES[r].n.toLowerCase()).join(' and '):''};
+// Marks a button as choice number i of a panel, for the keys in KEYS.pick. why: what the key says when the choice is off.
+const pickKey=(i,why)=>`data-k="${i}"${why?` data-why="${why}" disabled`:''}`,picking=()=>!!sheet&&(sheet.k==='n'||sheet.k==='b'&&(at(me(),sheet.v)||{}).k==='barracks'&&at(me(),sheet.v).l>0);
 function openSheet(k,v){openedAt=performance.now();sheet={k,v};sheetHtml='';if(k!=='g')drawSheet()}
 const noGo=(tg,e)=>tg.k==='site'&&sealed(e)||tg.k==='city'&&shielded()||tg.k==='node'&&(frozen(e)||G.armies.some(a=>!a.o&&a.st==='gather'&&a.tg.id===e.id)); // closed, or already being gathered
 function closeSheet(){sheet=null;sheetHtml='';$('sheet').hidden=true;$('app').classList.remove('open')}
@@ -1467,25 +1478,23 @@ function sheetBody(){
   if(sheet.k==='b'){
     const x=at(l,v);if(!x){closeSheet();return''}
     const n=x.l,B=BL[x.k],busy=l.q.some(q=>q.p===v),why=whyNot(l,x),c=bcost(x.k,n),miss=Object.keys(c).filter(r=>l.res[r]<c[r]),now=n?STAT[x.k](l,x,n):[],nx=n<MAXL?STAT[x.k](l,x,n+1):null;
-    let later='',h=head(`${B.n}${n?' '+n:''}`,busy?(n?`Building level ${n+1}`:'Being built'):n>=MAXL?'Fully upgraded':B.d||'');
+    const bar=n&&x.k==='barracks',short=n<MAXL&&why==='short',lack=miss.map(r=>RES[r].n.toLowerCase()).join(' and '),go=`data-a="build" data-v="${v}" ${why?'disabled':''}>${why||`Upgrade, ${clock(btime(x.k,n))}${hint('go')}`}</button>`;
+    let h=head(`${B.n}${n?' '+n:''}`,busy?(n?`Building level ${n+1}`:'Being built'):n>=MAXL?'Fully upgraded':bar?short?'Not enough to upgrade yet':'':B.d||'');
+    // The Barracks has a lot below, so its upgrade is one row at the top. Nobody should scroll for it, nor for the first troops.
+    if(bar&&!busy&&n<MAXL)h+=`<div class="up">${short?Object.keys(c).map(r=>miss.includes(r)?`<button data-a="fetch" data-v="${r}">Get ${ico(r)} ${fmt(c[r])}</button>`:`<span>${ico(r)} ${fmt(c[r])}</span>`).join(''):costHtml(c,l)+'<button class="go" '+go}</div>`;
     if(n)h+=now.map((y,i)=>`<div class="gain"><span>${y[0]}</span><b>${y[1]}${nx&&nx[i][1]!==y[1]?` <em>→ ${nx[i][1]}</em>`:''}</b></div>`).join('');
-    if(busy)h+=`<div class="bar"><i data-live="bq"></i></div><p>Ready in <b data-live="bt"></b>. Loads brought home make it quicker.</p>`;
-    else if(n<MAXL){
-      const cut=h.length;h+=costHtml(c,l);
-      if(miss.length&&(why==='short'))h+=`<p>Short of ${miss.map(r=>RES[r].n.toLowerCase()).join(' and ')}. Send a hero to fetch some:</p><div class="r">${miss.map(r=>`<button data-a="fetch" data-v="${r}">${ico(r)} Get ${RES[r].n.toLowerCase()}</button>`).join('')}</div>`;
-      else h+=`<button class="go" style="position:static" data-a="build" data-v="${v}" ${why?'disabled':''}>${why||`Upgrade, ${clock(btime(x.k,n))}`}</button>`;
-      if(n&&(x.k==='barracks'||x.k==='market')){later='<h2 style="font-size:19px">Upgrade</h2>'+h.slice(cut);h=h.slice(0,cut)}
+    if(busy)h+=`<div class="bar"><i data-live="bq"></i></div><p>Ready in <b data-live="bt"></b>.${bar?'':' Loads brought home make it quicker.'}</p>`;
+    else if(n<MAXL&&!bar){
+      h+=costHtml(c,l);
+      if(short)h+=`<p>Short of ${lack}. Send a hero to fetch some:</p><div class="r">${miss.map(r=>`<button data-a="fetch" data-v="${r}">${ico(r)} Get ${RES[r].n.toLowerCase()}</button>`).join('')}</div>`;
+      else h+='<button class="go" style="position:static" '+go;
     }
-    if(n&&x.k==='barracks'){
+    if(bar){
       h+=`<h2 style="font-size:19px">Train troops, ${fmt(troopsAll(l))} of ${troopRoom(l)}</h2>`;
       const out=away(l),own=t=>Math.floor(l.tr[t]||0)+Math.round(out[t])+(l.tq&&l.tq.k===t?l.tq.n:0),most=Math.max(1,...TK.map(own));
       for(const t of TK){const T=TR[t],no=l.tq&&l.tq.k!==t,lock=l.b.keep<(T.at||1),tn=l.tq&&l.tq.k===t?l.tq.n:0,where=[`${Math.floor(l.tr[t]||0)} home`];if(Math.round(out[t]))where.push(`${Math.round(out[t])} out`);if(tn)where.push(`${tn} in training`);
-        h+=`<div class="tr" data-t="${t}"><div class="r"><b>${ico(t)} ${own(t)} ${T.n.toLowerCase()}</b><small class="where">${where.join(', ')}</small></div><div class="bar"><i style="width:${Math.round(own(t)/most*100)}%"></i></div><p>${T.d}</p>${lock?`<p>Needs Keep level ${T.at}.</p>`:`${costHtml(trCost(l,t),l)}<div class="r">${[10,25,100].map(n=>`<button data-a="train" data-v="${t}" data-n="${n}" ${no||troopsAll(l)>=troopRoom(l)||!can(l,trCost(l,t))?'disabled':''}>${n<100?'Train '+n:'Max'}</button>`).join('')}</div>`}</div>`}
+        h+=`<div class="tr" data-t="${t}"><div class="r"><b>${ico(t)} ${own(t)} ${T.n.toLowerCase()}</b><small class="where">${where.join(', ')}</small></div><div class="bar"><i style="width:${Math.round(own(t)/most*100)}%"></i></div><p>${T.d}</p>${lock?`<p>Needs Keep level ${T.at}.</p>`:`${costHtml(trCost(l,t),l)}<div class="r">${[10,25,100].map((n,i)=>{const w=no?'Finish the current training first':troopsAll(l)>=troopRoom(l)?'No room for more troops':needs(l,trCost(l,t));return`<button data-a="train" data-v="${t}" data-n="${n}" ${pickKey(TK.indexOf(t)*3+i,w)}>${n<100?'Train '+n:'Max'}${hint('pick',TK.indexOf(t)*3+i)}</button>`}).join('')}</div>`}</div>`}
     }
-    if(n&&x.k==='market'){const q=mk;
-      h+=`<h2 style="font-size:19px">Swap</h2><div class="r">${['f','w','s'].map(r=>`<button data-a="mfrom" data-v="${r}" style="${q.a===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div><p>for</p><div class="r">${['f','w','s'].filter(r=>r!==q.a).map(r=>`<button data-a="mto" data-v="${r}" style="${q.b===r?'border:2px solid var(--acc)':''}">${ico(r)} ${RES[r].n}</button>`).join('')}</div>
-      <div class="r">${[.25,.5,1].map(f=>`<button data-a="swap" data-v="${f}" ${swapQ(l,f)<10?'disabled':''}>${fmt(swapQ(l,f))}<br>→ ${fmt(swapQ(l,f)*swapRate(l))}</button>`).join('')}</div>`}
-    h+=later;
     if(x.k==='keep')h+=`<h2 style="font-size:19px">Governor</h2><div class="rows"><button data-a="hero2" data-v="${l.gov.k}" style="grid-template-columns:40px 1fr"><span style="width:40px;height:40px">${face(l.gov.k)}</span><span>${HR[l.gov.k].n}, level ${l.gov.lv}${perkPts(l.gov)>0?' <b style="color:var(--good)">Pick a perk</b>':''}<small>${govLines(l.gov).map(x=>x[1]).slice(0,2).join('. ')}.</small></span></button></div>`;
     if(n&&(x.k==='armory'||x.k==='hall'))h+=(x.k==='armory'?mats(l)+`<p>Choose a leader to forge and upgrade their gear.${tierCap()<5?` ${TIER[tierCap()][0]} is the best on this island.`:''}</p>`:mats(l)+`<p>Choose a hero to improve their skill.${tierCap()<5?` Rank ${tierCap()} is the highest on this island.`:''}</p>`)+`<div class="rows">${(x.k==='hall'?crewOf(l):l.heroes).map(y=>`<button data-a="hero2" data-v="${y.k}"><span style="width:40px;height:40px">${face(y.k)}</span><span>${HR[y.k].n}<small>Level ${y.lv}, skill rank ${y.sr}${GV[y.k]?', Governor':`, ${Object.keys(y.g).length} of 3 gear`}</small></span></button>`).join('')}</div>`;
     if(n&&canRaze(l,x))h+=sheet.sure?`<div class="r"><button data-a="keepit">Keep it</button><button data-a="raze" data-v="${v}" style="background:#7d2219">Tear it down</button></div><p>You get back 40% of what it cost.</p>`:`<button data-a="sure" style="background:none;color:var(--mute)">Tear down</button>`;
@@ -1493,7 +1502,7 @@ function sheetBody(){
   }
   if(sheet.k==='n'){
     if(at(l,v)){sheet={k:'b',v};return sheetBody()}
-    return head('Build here',`${l.bl.filter(x=>x.p>=0).length} of ${plots(l)} plots used. The Keep opens more.`)+`<div class="rows">${BK.filter(k=>BL[k].d).map(k=>{const have=countB(l,k),why=whyNoNew(l,k),nb=MAKES[k]?NEAR[v].filter(p=>at(l,p)&&at(l,p).k===k).length:0;return[why&&why!=='short'?1:0,`<button data-a="place" data-v="${k}" ${why?'disabled':''}><span>${BL[k].n}<small>${have} of ${BL[k].max}</small></span><small>${BL[k].d}${nb?` <b style="color:var(--good)">+${Math.min(3,nb)*10}% here</b>`:''}</small>${why&&why!=='short'?`<small>${why}</small>`:costHtml(bcost(k,0,have),l)}</button>`]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')}</div>`;
+    return head('Build here',`${l.bl.filter(x=>x.p>=0).length} of ${plots(l)} plots used.${plots(l)<PLOT.length?' The Keep opens more.':''}`)+`<div class="rows">${NEWB.map(k=>{const have=countB(l,k),why=whyNoNew(l,k);return[why&&why!=='short'?1:0,`<button data-a="place" data-v="${k}" ${pickKey(NEWB.indexOf(k),why==='short'?needs(l,bcost(k,0,have)):why&&`${BL[k].n}: ${why[0].toLowerCase()+why.slice(1)}`)}><span>${BL[k].n}<small>${have} of ${BL[k].max}${hint('pick',NEWB.indexOf(k))}</small></span><small>${BL[k].d}</small>${why&&why!=='short'?`<small>${why}</small>`:costHtml(bcost(k,0,have),l)}</button>`]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')}</div>`;
   }
   if(sheet.k==='h'){
     const h=heroBy(l,v),H=HR[v],gov=h===l.gov,a=h.out&&byId(G.armies,h.out);
@@ -1538,7 +1547,7 @@ const group=tg=>tg.k!=='node'||!!foeAt(tg); // only one army fits at a resource
 function advise(who){
   const d=draft;if(!find(d.tg))return closeSheet();
   const keys=who==='all'?usable(d.tg).map(h=>h.k):who?[].concat(who):null;
-  d.picks=keys&&(who!=='all'||group(d.tg))?assign(d.tg,keys):suggest(d.tg);d.best=!keys;d.all=who==='all';d.own=false;d.edit=false;
+  d.picks=keys&&(who!=='all'||group(d.tg))?assign(d.tg,keys):suggest(d.tg,who==='all');d.best=!keys;d.all=who==='all';d.own=false;d.edit=false;
   if(who==='all'&&!group(d.tg))toast('Only one army can gather at a spot');
   sheetHtml='';drawSend();
 }
@@ -1553,22 +1562,34 @@ function freshen(d){
 const homeN=()=>TK.reduce((n,t)=>n+Math.floor(me().tr[t]||0),0);
 // Your armies already on their way to a target, or fighting there.
 const joining=tg=>G.armies.filter(a=>!a.o&&a.tg&&a.tg.k===tg.k&&a.tg.id===tg.id&&(a.st==='go'||a.st==='gather')).reduce((n,a)=>n+sum(a.u),0);
+// Why nobody is suggested, and what this order would take someone away from.
+function nobody(tg,tip){
+  const can=usable(tg),n=homeN(),back=me().heroes.map(outOf).filter(a=>a&&a.st==='home').sort((a,b)=>eta(a)-eta(b))[0];
+  if(!can.some(h=>h.out||n>=1))return n<1&&freeHeroes().length?'No troops at home. Train some at the Barracks.':joining(tg)?'Everyone who can go is already on the way.':'None of your heroes can go right now.';
+  return(n<1&&freeHeroes().length?'No troops at home, and everyone else has a job.':'Everyone has a job.')+(back?` ${HR[back.h].n} is home in ${clock(eta(back))}.`:'')+(tip?'':' Tap a hero to send them here instead.');
+}
+const jobOf=a=>{const e=a&&a.st!=='home'&&a.st!=='flee'&&a.tg.k!=='pt'&&find(a.tg),n=e&&nameOf({k:a.tg.k,e});return!e?'':a.tg.k==='node'||e.k==='camp'?'the '+n.toLowerCase():a.tg.k==='army'&&e.o===BAND?'the '+n.toLowerCase():e.k==='crown'?'the '+n:n};
+function leaves(ps){
+  const x=ps.map(p=>[HR[p.h].n,jobOf(outOf(heroBy(me(),p.h)))]).filter(x=>x[1]);
+  return x.length?` <b class="odds e">${x.length>2?x.length+' armies leave their jobs':x.map(q=>`${q[0]} leaves ${q[1]}`).join(', ')}.</b>`:'';
+}
 function drawSend(){
   const l=me(),d=draft,e=find(d.tg);if(!e)return closeSheet();
-  freshen(d);const can=usable(d.tg).filter(x=>x.out||homeN()>=1||d.picks.some(p=>p.h===x.k)),shut=noGo(d.tg,e);
+  freshen(d);if(d.best&&!d.picks.length)d.picks=suggest(d.tg); // someone came home while the panel was open
+  const can=usable(d.tg).filter(x=>x.out||homeN()>=1||d.picks.some(p=>p.h===x.k)),shut=noGo(d.tg,e);
   let h=head(nameOf({k:d.tg.k,e}),about(d.tg,e)+'.');
   const mine=d.tg.k==='site'&&e.o===0&&e.k!=='camp',left=mine&&e.g?Math.floor(sum(e.g)):0;
   if(mine&&!can.length&&left)h+=`<button data-a="unpost">Call back ${left}</button>`;
   if(shut);
-  else if(!can.length)h+=`<div class="out">${homeN()<1&&freeHeroes().length?'No troops at home. Train some at the Barracks.':joining(d.tg)?'Everyone who can go is already on the way.':'None of your heroes can go right now.'}</div>`;
+  else if(!can.length)h+=`<div class="out">${nobody(d.tg)}</div>`;
   else{
     const ps=d.picks,p0=ps.length===1?ps[0]:null,home1=p0&&!l.heroes.find(x=>x.k===p0.h).out;if(!home1)d.edit=false;
-    const u=ps.length?whole(ps).u:zero(),out=`<div class="out">${ps.length?outcome(e):'Your heroes are busy. Tap one to send them here instead.'}</div>`;
+    const u=ps.length?whole(ps).u:zero(),out=`<div class="out">${ps.length?outcome(e):nobody(d.tg)}</div>`;
     if(d.edit)h+=out+TK.map(t=>`<label class="r"><span class="k">${ico(t)} ${TR[t].n}</span><input type="range" id="r_${t}" data-t="${t}" min="0" max="${Math.floor(l.tr[t])}"><span class="n">${d.picks[0].u[t]}</span></label>`).join('');
     else h+=`<div class="pick">${can.map(x=>{const a=outOf(x),on=ps.some(p=>p.h===x.k);return`<button class="hc ${on?'on':''}" aria-pressed="${on}" data-a="hero" data-v="${x.k}">${face(x.k)}<span>${HR[x.k].n}</span><span class="${a?'busy':''}">${a?inFight(a)?'Fighting':TXT[a.st]:'Lv '+x.lv}</span></button>`}).join('')}</div><div class="mix">${TK.map(t=>`<div class="${u[t]?'':'z'}" aria-label="${u[t]} ${TR[t].n.toLowerCase()}">${ico(t)}<span>${u[t]}</span><small>${TR[t].n}</small></div>`).join('')}</div>`+out;
     const many=can.length,multi=group(d.tg)&&many>1,every=ps.length>=many||d.all;
     if(mine&&!d.edit)h+=`<div class="r">${left?`<button data-a="unpost">Call back ${left}</button>`:''}${ps.length?'<button data-a="leave">Drop off and return</button>':''}</div>`;
-    h+=d.edit?`<div class="two five"><button data-a="size" data-v=".5">Half</button><button data-a="size" data-v="1">Full</button><button data-a="best">Best</button><button data-a="edit">Done</button><button class="go" data-a="march">March</button></div>`:`<div class="two">${home1?'<button data-a="edit">Adjust</button>':''}${multi?every?'<button data-a="auto">Best pick</button>':`<button data-a="all">All ${many}</button>`:''}<button class="go" data-a="march" ${ps.length?'':'disabled'}>${mine?'Guard it':'March'}</button></div>`;
+    h+=d.edit?`<div class="two five"><button data-a="size" data-v=".5">Half</button><button data-a="size" data-v="1">Full</button><button data-a="best">Best</button><button data-a="edit">Done</button><button class="go" data-a="march">March</button></div>`:`<div class="two">${home1?'<button data-a="edit">Adjust</button>':''}${multi?every?'<button data-a="auto">Best pick</button>':`<button data-a="all">All ${many}</button>`:''}<button class="go" data-a="march" ${ps.length?'':'disabled'}>${mine?'Guard it':'March'}${hint('go')}</button></div>`;
   }
   if(h!==sheetHtml){const first=!sheetHtml;sheetHtml=h;show($('sheet'),h);$('sheet').hidden=false;if(first)$('sheet').scrollTop=0}
   if(d.edit)for(const t of TK){const i=$('r_'+t);if(i&&+i.value!==d.picks[0].u[t])i.value=d.picks[0].u[t]}
@@ -1580,15 +1601,16 @@ function forecast(tg,ps,foe){const m=whole(ps),k=1+joining(tg)/sum(m.u);return{k
 function outcome(e,d=draft){
   const l=me(),ps=d.picks,hs=ps.map(p=>l.heroes.find(x=>x.k===p.h)),h=hs[0],m=whole(ps),n=sum(m.u),foe=foeAt(d.tg),sec=Math.max(...ps.map((p,i)=>reachT(hs[i],d.tg,e,p.u))),many=ps.length>1;
   if(!n)return'Pick some troops.';
+  const off=d.all&&many?'':leaves(ps);
   let s=d.own||!d.best?'':'<b class="odds e">Best pick.</b> ';const go=many?` They arrive together in ${clock(sec)}.`:` ${clock(sec)} away.`;
   if(foe){
     const more=joining(d.tg),p=forecast(d.tg,ps,foe),left=p.left/p.k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall*(isGov(e,'tam')?2:1)/Math.max(.01,ps.reduce((s,q)=>s+wallHit({o:0,h:q.h},q.u),0)*p.left/n))} to break the walls.`:'';
     if(more)s+=`With your ${fmt(more)} already going: `;
     s+=p.win?`<b class="odds ${left>n*.5?'w':'e'}">${left>n*.5?'You should win':'A close win'}</b>, losing about ${lost} of ${n}.${wall}`:`<b class="odds l">You will probably lose</b>. About ${Math.round(p.foe*100)}% of them would be left. ${!d.all&&ps.length<usable(d.tg).length?'Add more heroes.':'Train more troops first.'}`;
-    return s+go;
+    return s+go+off;
   }
-  if(d.tg.k==='node'){const q=Math.min(e.amt,roomIn(h,m.u));return q<1?s+`${HR[h.k].n} has no room left to carry more. Let them unload at home first.`:s+`Brings home <b>${fmt(q)} ${RES[e.r].n.toLowerCase()}</b> in about ${clock(sec+dist(l,e)/pace(h,m.u)+q/gRate(l,h,m.u))}.`}
-  return s+`${n} troops will guard it.${go}`;
+  if(d.tg.k==='node'){const q=Math.min(e.amt,roomIn(h,m.u));return q<1?s+`${HR[h.k].n} has no room left to carry more. Let them unload at home first.`:s+`Brings home <b>${fmt(q)} ${RES[e.r].n.toLowerCase()}</b> in about ${clock(sec+dist(l,e)/pace(h,m.u)+q/gRate(l,h,m.u))}.`+off}
+  return s+`${n} troops will guard it.${go}${off}`;
 }
 // Sends every pick. Armies in the field turn around; several armies slow down to match the last one, so they arrive together.
 function marchAll(drop){
@@ -1613,8 +1635,6 @@ $('sheet').addEventListener('click',e=>{
   if(a==='place'&&place(l,v,sheet.v)){sfx('build');sheet={k:'b',v:sheet.v};drawSheet()}
   if(a==='sure'){sheet.sure=1;openedAt=performance.now();drawSheet()}if(a==='keepit'){sheet.sure=0;drawSheet()}
   if(a==='raze'&&raze(l,+v)){sfx('hit');closeSheet()}
-  if(a==='mfrom'){mk.a=v;if(mk.b===v)mk.b=['f','w','s'].find(r=>r!==v);drawSheet()}if(a==='mto'){mk.b=v;drawSheet()}
-  if(a==='swap'){const q=swapQ(l,+v);l.res[mk.a]-=q;gain(l,mk.b,q*swapRate(l));sfx('coin');drawSheet()}
   if(a==='hero2')openSheet('h',v);
   if(a==='slot'){const k=sheet.v;openSheet('g',k);sheet.s=v;sheetHtml='';drawSheet()}
   if(['forge','equip','temper'].includes(a)){const h=l.heroes.find(x=>x.k===sheet.v),done=a==='forge'?forge(l,h,v):a==='temper'?temper(l,h,sheet.s):(equip(l,h,l.bag[+v]),1);if(done)sfx('skill');drawSheet()}
@@ -1672,13 +1692,13 @@ function hud(){
   $('app').classList.toggle('open',!!sheet);$('app').classList.toggle('town',view==='town');
   const l=me(),cap=capOf(l);
   setH('top',['f','w','s'].map(r=>`<button data-r="${r}" aria-label="${RES[r].n}: send a hero for more" class="${l.res[r]>=cap-1?'full':''}">${ico(r)}<b>${fmt(l.res[r])}</b><small>${l.res[r]>=cap-1?'Full':(rate(l,r)<0?'−':'+')+Math.abs(rate(l,r)).toFixed(1)}</small></button>`).join('')+`<button data-r="t" aria-label="Troops">${ico('x')}<b>${fmt(troopsAll(l))}</b><small>of ${troopRoom(l)}</small></button><span class="mt">${Object.keys(MAT).map(m=>`<button data-r="${m}" aria-label="${MAT[m].n}: ${Math.floor(l.mat[m])}. Find more">${ico(m)}<b>${fmt(l.mat[m])}</b></button>`).join('')}</span>`);
-  const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0;
+  const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&canNew(l)?open:0):0;
   if(PCM)setH('heroes',leftSide(l,free,ups));
   else if(view==='map')setH('heroes',l.heroes.map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All leaders">${ico('x')}<span>All</span><span>${allOn?'Tap target':'leaders'}</span></button>`));
   else{const soon=[...l.q].sort((a,b)=>a.t-b.t)[0];
     setH('heroes',`<div class="st">${perkPts(l.gov)>0?`<button data-go="gov" class="free">${ico('charm')}<span>${HR[l.gov.k].n}<small>Pick a perk</small></span></button>`:''}<button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
   const g=GOALS[G.goal];setH('goal',g?`${g[0]==='end'?winBy(G.tw):g[1]}${g[3]?` <small>+${g[3]} ${RES[g[2]].n.toLowerCase()}</small>`:''}`:'');$('goal').hidden=!g||!!G.tour&&G.tour.at!=='goal';
-  setH('bView',view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet&&!PCM?'hidden':'';
+  setH('bView',(view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''))+hint('city'));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet&&!PCM?'hidden':'';
   setH('bSpeed',opt.spd+'×');const bar=status();$('crownbar').hidden=!bar;$('crownbar').textContent=bar;
   if(PCM){const g=$('goal'),x=$('top').offsetLeft+$('top').offsetWidth+8;g.style.left=x+'px';$('crownbar').style.maxWidth=VW-116-x-(g.hidden?0:g.offsetWidth+8)+'px'}
   tipDraw();
@@ -1688,12 +1708,12 @@ function hud(){
 function leftSide(l,free,ups){
   const st=a=>{const e=find(a.tg);return a.st==='go'&&e&&a.tg.k!=='pt'?'To '+nameOf({k:a.tg.k,e}):a.st==='gather'&&e?'Gathering '+RES[e.r].n.toLowerCase():a.st==='hold'&&e&&a.tg.k==='site'?'Guarding '+e.n:TXT[a.st]};
   return l.heroes.map((h,i)=>{const a=outOf(h),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;
-    return`<button class="hc ${a?'out':''} ${war?'war':''} ${sel.has(h.k)?'sel':''}" data-h="${h.k}" aria-pressed="${sel.has(h.k)}" aria-label="${HR[h.k].n}">${face(h.k)}<span class="nm">${HR[h.k].n}</span><span>${a?`${ico('x')} ${Math.floor(sum(a.u))}`:'Lv '+h.lv}</span><span class="st2 ${a?'':'ok'}">${war?'Fighting':a?st(a)+(t>=1?', '+clock(t):''):perkPts(h)>0?'Pick a perk!':'Ready'}</span><kbd>${i+1}</kbd></button>`}).join('')
-  +`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}"><span>${allOn?'Right-click a target':'All leaders'}</span><kbd>E</kbd></button><div class="st">`
+    return`<button class="hc ${a?'out':''} ${war?'war':''} ${sel.has(h.k)?'sel':''}" data-h="${h.k}" aria-pressed="${sel.has(h.k)}" aria-label="${HR[h.k].n}">${face(h.k)}<span class="nm">${HR[h.k].n}</span><span>${a?`${ico('x')} ${Math.floor(sum(a.u))}`:'Lv '+h.lv}</span><span class="st2 ${a?'':'ok'}">${war?'Fighting':a?st(a)+(t>=1?', '+clock(t):''):perkPts(h)>0?'Pick a perk!':'Ready'}</span>${picking()?'':hint('lead',i)}</button>`}).join('')
+  +`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}"><span>${allOn?'Right-click a target':'All leaders'}</span>${hint('all')}</button><div class="st">`
   +`<button data-go="gov" class="${perkPts(l.gov)>0?'free':''}"><span class="fc">${face(l.gov.k)}</span><span>${HR[l.gov.k].n}<small>${perkPts(l.gov)>0?'Pick a perk':'Governor, level '+l.gov.lv}</small></span></button>`
   +[...l.q].sort((a,b)=>a.t-b.t).map(q=>`<button data-go="${q.p}">${ico('h')}<span>${BL[at(l,q.p).k].n} to ${at(l,q.p).l+1}<small>${clock(q.t)} left</small><div class="bar"><i style="width:${Math.round((1-q.t/q.tot)*100)}%"></i></div></span></button>`).join('')
-  +(free>0?`<button data-go="free" class="free">${ico('h')}<span>${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small></span></button>`:'')
-  +`<button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`;
+  +(free>0?`<button data-go="free" class="free">${ico('h')}<span>${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small></span>${canNew(l)?hint('build'):''}${canUp(l).length?hint('up'):''}</button>`:'')
+  +`<button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span>${hint('train')}</button></div>`;
 }
 let toasts=[];
 function toast(s,e,bad){
@@ -1705,9 +1725,10 @@ function setView(v,keep){if(v!==view){still();cut=true}view=v;allOn=false;if(!ke
 $('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map')lookHome()};
 $('top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!playing)return;sfx('tap');if(b.dataset.r==='t')toBarracks();else if(MAT[b.dataset.r])fetchMat(b.dataset.r);else fetchRes(b.dataset.r)});
 $('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v==='gov')return openSheet('h',l.gov.k);if(v!=='free')return openSheet('b',+v);
-  const x=l.bl.filter(x=>!whyNot(l,x)).sort((a,b)=>a.l-b.l)[0],p=PLOT.findIndex((q,i)=>i<plots(l)&&!at(l,i));
-  if(p>=0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k)))openSheet('n',p);else openSheet('b',x?x.p:-1)});
-const toBarracks=()=>{if(!PCM||G.tour)setView('town');openSheet('b',me().bl.find(x=>x.k==='barracks').p)};
+  if(canNew(l))openSheet('n',freePlot(l));else{const x=canUp(l)[0];openSheet('b',x?x.p:-1)}});
+const freePlot=l=>PLOT.findIndex((q,i)=>i<plots(l)&&!at(l,i)),canNew=l=>freePlot(l)>=0&&NEWB.some(k=>!whyNoNew(l,k)),canUp=l=>l.bl.filter(x=>!whyNot(l,x)).sort((a,b)=>a.l-b.l||a.p-b.p);
+const toCity=()=>{if(!PCM||G.tour)setView('town')}; // a big enough screen shows these panels beside the map
+const toBarracks=()=>{toCity();openSheet('b',me().bl.find(x=>x.k==='barracks').p)};
 $('goal').onclick=()=>{const l=me(),g=GOALS[G.goal];if(!g)return;const near=f=>G.sites.filter(s=>!s.back&&s.o!==0&&f(s)).sort((a,b)=>dist(a,l)-dist(b,l)||0)[0];
   if(g[0]==='train')return toBarracks();if(g[0]==='wood')return fetchRes('w');if(g[0]==='gear'||g[0]==='fine')return openSheet('h',(l.heroes.find(h=>!Object.keys(h.g).length)||l.heroes[0]).k);
   const s0={camp:near(s=>s.k==='camp'&&s.lv===1)||near(s=>s.k==='camp'),vil:near(s=>s.k==='vil'&&!s.b),land:near(s=>s.b)}[g[0]];if(s0){setView('map');look(s0);return openSend({k:'site',id:s0.id})}
@@ -1746,7 +1767,7 @@ const TOUR=[
    return{who:'bram',t:'<b>Leonidas</b> here. While they build, we need soldiers. Tap the <b>Barracks</b>.',at:{p:x.p}}})},
  {id:'plot',ok:()=>me().bl.length>8,now:()=>inTown(()=>{
    const l=me(),b=qs('#sheet [data-a=place][data-v=farm]:not(:disabled)')||qs('#sheet [data-a=place]:not(:disabled)'),p=PLOT.findIndex((q,i)=>i<plots(l)&&!at(l,i));
-   if(sheet)return b?{t:'Two of a kind side by side make more. Pick a <b>'+BL[b.dataset.v].n+'</b> for now.',at:{el:b}}:{t:'Close this first.',at:xBtn()};
+   if(sheet)return b?{t:'In time there is room for every kind of building. Pick a <b>'+BL[b.dataset.v].n+'</b> for now.',at:{el:b}}:{t:'Close this first.',at:xBtn()};
    if(l.q.length>=builders(l))return{t:'You have one builder, so one job at a time. This is nearly done.',wait:1,at:{p:l.q[0].p}};
    if(!BK.some(k=>BL[k].d&&!whyNoNew(l,k)))return{t:'Your stores are filling up. One moment.',wait:1,at:{el:$('top')}};
    return{t:'The builder is free again. Tap this <b>empty plot</b>.',at:{p}}})},
@@ -1821,12 +1842,33 @@ $('tBox').addEventListener('click',e=>{
 // How to play: a few short cards per topic, as [icon, text].
 const HOW=[
  ['Orders',[['x','Tap a target. The best hero and troops are picked for you, so just press March.'],['m','You can also drag to it from your city or a hero card. Drag an army to redirect it.'],['k','The All card sends everyone at once, or calls them all home.']]],
- ['City',[['h','Tap a building to upgrade it, or an empty plot to build. The Keep opens more plots.'],['w','Farms, mills and quarries fill your stores by themselves. Side by side with their own kind, they make more.'],['f','Short of something? Tap it at the top to send a hero for it. Each load also hurries the builders.']]],
+ ['City',[['h','Tap a building to upgrade it, or an empty plot to build. Each Keep level opens two more plots, until there is room for everything.'],['w','Farms, mills and quarries fill your stores by themselves, wherever you put them.'],['f','Short of something? Tap it at the top to send a hero for it. Each load also hurries the builders.']]],
  ['Troops',[['i','Infantry beat cavalry, cavalry beat archers, and archers beat infantry.'],['x','Train them at the Barracks. Past 100, they eat food.'],['t','Trebuchets, from Keep 4, break walls and defend well. They are slow and weak in the open.'],['f','Cavalry carry the most. Infantry gather fastest.']]],
  ['Heroes',[['charm','Leaders learn by gathering and fighting, and your Governor with them. Every 3 levels, pick a perk.'],['armor','Bandit camps drop iron, hide and gems. An Armory makes gear of them.'],['k','A Governor runs your city and four leaders go out. Swap them before each island: newcomers take over level, skill and gear.']]],
  ['Lands',[['h','Villages pay you every second for as long as you hold them.'],['charm','The four special lands strengthen your whole kingdom and bring in materials.'],['x','Rivals want them too. Tap your own to post troops there, with or without the hero.']]],
  ['Winning',[['k','Take all three rival cities, or hold the Crown Keep for 8 minutes once its gates open at minute 30.'],['i','Every city is shielded for the first 15 minutes. If yours is breached you lose supplies. The 4th breach ends your rule, or the 3rd on Brutal and Legend.'],['m','After a win you choose the next island. Each kind has a rule of its own, and leaves you a lasting reward.']]]];
-if(keys)HOW.push(['Keys',[['Space','Pause and resume'],['1 2 3 4','Your leaders, from left to right'],['E','Everyone, like the All card'],['C','City and map'],['H','Back to your city on the map'],['F','Game speed'],['W A S D','Move around. Arrows work too.'],['+ and −','Zoom, or use the wheel'],['Enter','The yellow button'],['Esc','Close, go back, pause'],...(desk?[['F11','Full screen on and off']]:[])]]);
+// Every key of the game, by what it does: c the keys (their codes), s how the Keys page shows them, t what it says there.
+// Hints on buttons (hint) and the Keys page are made from this list too. The camera's keys also need their direction, in PAN.
+const KEYS={
+ pause:{c:['Space'],s:'Space',t:'Pause and resume'},
+ lead:{c:['Digit1','Digit2','Digit3','Digit4'],s:'1 2 3 4',t:'Your leaders, from left to right'},
+ all:{c:['KeyE'],s:'E',t:'Everyone, like the All card'},
+ build:{c:['KeyB'],s:'B',t:'Build something new'},
+ up:{c:['KeyU'],s:'U',t:'Next building to upgrade'},
+ train:{c:['KeyT'],s:'T',t:'Train troops'},
+ pick:{c:['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','KeyI','KeyO','KeyP'],s:'1 to 9',t:'Choose what to build or train. I, O and P for trebuchets.'},
+ go:{c:['Enter','NumpadEnter'],s:'Enter',t:'The yellow button'},
+ city:{c:['KeyC'],s:'C',t:'City and map'},
+ home:{c:['KeyH'],s:'H',t:'Back to your city on the map'},
+ speed:{c:['KeyF'],s:'F',t:'Game speed'},
+ move:{c:['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],s:'W A S D',t:'Move around. Arrows work too.'},
+ zoom:{c:['Equal','Minus','NumpadAdd','NumpadSubtract'],s:'+ and −',t:'Zoom, or use the wheel'},
+ back:{c:['Escape'],s:'Esc',t:'Close, go back, pause'}};
+const PAN={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],Equal:0,NumpadAdd:0,Minus:0,NumpadSubtract:0};
+const isKey=(k,c)=>KEYS[k].c.includes(c);
+// The small key on a button, on the computer layout only.
+function hint(k,i=0){return PCM?`<kbd>${KEYS[k].c[i].replace(/^(Digit|Key)/,'')}</kbd>`:''}
+if(keys)HOW.push(['Keys',[...Object.values(KEYS).map(k=>[k.s,k.t]),...(desk?[['F11','Full screen on and off']]:[])]]);
 const MOUSE=['Orders',[['k','Click a leader, then right-click a target to send them. Hold Shift to pick several. If the fight looks lost, you are asked first.'],['x','Or click a target. The best leader and troops are picked for you, so just press March.'],['m','Point at anything to see what it is and how a fight there would go. Right-click the ground to move an army, or your city to call it home.'],['h','The builders and the Barracks on the left work from the map too.']]];
 const how=()=>PCM?[MOUSE,...HOW.slice(1)]:HOW;
 let howAt=0;
@@ -1880,7 +1922,7 @@ if(desk)native.onFull(reSet);document.addEventListener('fullscreenchange',reSet)
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button>${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button>${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
   if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r">${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>`}${desk||PCM?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
   if(k==='settings')box.innerHTML=settingsPage();
@@ -1939,25 +1981,40 @@ function goBack(){
 if(native)native.back=goBack;
 // A click leaves no focus behind, so Space and Enter belong to the game unless someone moves around with Tab.
 addEventListener('click',e=>{const b=document.activeElement;if(e.detail&&b&&b.tagName==='BUTTON')b.blur()});
-const down=new Set(),PAN={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],Equal:0,NumpadAdd:0,Minus:0,NumpadSubtract:0};
+const down=new Set();
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>down.clear());
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;audio();
-  const f=document.activeElement,c=e.code;if(c==='Escape'){e.preventDefault();if(!e.repeat)goBack();return}
+  const f=document.activeElement,c=e.code.replace(/^Numpad(?=\d)/,'Digit'),is=k=>isKey(k,c);if(is('back')){e.preventDefault();if(!e.repeat)goBack();return}
   if(f&&f.tagName==='TEXTAREA'||f&&f.tagName==='INPUT'&&c.startsWith('Arrow'))return;
   if((c==='Enter'||c==='Space')&&f&&f.tagName==='BUTTON')return;
   if(c in PAN){down.add(c);return}
   if(e.repeat)return;
-  const open=!$('menu').hidden;
-  if(c==='Enter'||c==='NumpadEnter'){const b=(open?$('mbox'):$('sheet')).querySelector('.go:not(:disabled)');if(b&&(open||sheet)){e.preventDefault();b.click()}return}
-  if(c==='Space'){e.preventDefault();if(!open)$('bPause').click();else if($('mbox').dataset.k==='pause')goBack();return}
+  const open=!$('menu').hidden,press=b=>{openedAt=-1e9;b.click()}; // a key can't land on the wrong button, so it need not wait
+  if(is('go')){const b=(open?$('mbox'):$('sheet')).querySelector('.go:not(:disabled)');if(b&&(open||sheet&&!G.over&&!drag)){e.preventDefault();press(b)}return}
+  if(is('pause')){e.preventDefault();if(!open)$('bPause').click();else if($('mbox').dataset.k==='pause')goBack();return}
   if(open||!playing||G.over||drag)return;
-  if(c==='KeyF')$('bSpeed').click();
-  if(c==='KeyC')$('bView').click();
-  if(c==='KeyH'){setView('map');lookHome()}
-  if(c==='KeyE'){sfx('tap');pickAll()}
-  const h=/^(Digit|Numpad)[1-4]$/.test(c)&&me().heroes[c.slice(-1)-1];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null,PCM&&e.shiftKey)}
+  if(is('speed'))$('bSpeed').click();
+  if(is('city'))$('bView').click();
+  if(is('home')){setView('map');lookHome()}
+  if(is('all')){sfx('tap');pickAll()}
+  if(is('build'))keyBuild();if(is('train'))keyTrain();if(is('up'))keyUp();
+  if(picking()){ // the keys belong to the panel until it closes; the leaders' numbers are hidden meanwhile
+    if(is('pick')){const b=$('sheet').querySelector(`[data-k="${KEYS.pick.c.indexOf(c)}"]`);if(b&&b.disabled)toast(b.dataset.why);else if(b)press(b);if(b)b.scrollIntoView({block:'nearest'});hud()}return}
+  const h=is('lead')&&me().heroes[KEYS.lead.c.indexOf(c)];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null,PCM&&e.shiftKey)}
 });
+// B and T open their panel, and close it again. U goes from one building that can be upgraded to the next, lowest level first.
+function keyPanel(k,v){sfx('tap');allOn=false;toCity();openSheet(k,v);hud()}
+function keyBuild(){
+  if(sheet&&sheet.k==='n')return closeSheet();const l=me(),p=freePlot(l);
+  if(p<0)return toast(plots(l)<PLOT.length?'Every plot is in use. The Keep opens more':'Every plot is in use');keyPanel('n',p);
+}
+function keyTrain(){const b=me().bl.find(x=>x.k==='barracks');if(picking()&&sheet.k==='b')return closeSheet();keyPanel('b',b.p)}
+function keyUp(){
+  const l=me(),all=canUp(l),x=sheet&&sheet.k==='b'&&at(l,sheet.v),next=x&&all.find(y=>y.l>x.l||y.l===x.l&&y.p>x.p)||all[0];
+  if(!next)return toast(l.q.length>=builders(l)?'All builders are busy':'Nothing can be upgraded yet. Gather more');
+  if(next===x)return toast('Nothing else can be upgraded right now');keyPanel('b',next.p);
+}
 function keyPan(dt){
   if(!playing||!$('menu').hidden){vel.x=vel.y=vel.z=0;return}if(!down.size&&!(PCM&&(vel.x||vel.y||vel.z)))return;let x=0,y=0,z=(down.has('Equal')||down.has('NumpadAdd')?1:0)-(down.has('Minus')||down.has('NumpadSubtract')?1:0);
   for(const c of down)if(PAN[c]){x+=PAN[c][0];y+=PAN[c][1]}
@@ -1980,7 +2037,7 @@ function save(){if(!playing||!G||prac())return;putSave(JSON.stringify(G))}
 const saveOver=()=>putSave(JSON.stringify(G)); // keeps the heroes for the next island
 const hasSave=()=>!!rawSave();
 // Old saves are brought up to date here. SCHEMA goes up whenever the shape of G changes; add a step and never remove one.
-const SCHEMA=7;
+const SCHEMA=8;
 function migrate(g){
   if(!g||typeof g!=='object'||!(g.v>=1)||!Array.isArray(g.lords)||g.lords.length!==4||!Array.isArray(g.sites)||!Array.isArray(g.armies)||!Array.isArray(g.nodes))throw Error('This is not a Rival Isles save.');
   if(g.v>SCHEMA)throw Error('This save is from a newer version. Update the game first.');
@@ -2019,6 +2076,15 @@ function migrate(g){
   }
   if(g.v===6){ // 0.15.0: kinds of islands. The ones before were all alike
     g.tw=['home'];g.troph=(g.past||[]).some(p=>p.won||/fallen|You held/.test(p.why||''))?['home']:[];g.stars=0;g.hostT=SHIELD;g.bandT=360;g.crown.sc=[0,0,0,0];g.crownAt=Math.min(g.crownAt,Math.max(CROWN_AT,g.t+300));g.v=7;
+  }
+  if(g.v===7){ // 0.21.0: no more Markets. Everything paid for one comes back, even above what the stores hold, and its plot is free again
+    for(const l of g.lords){
+      for(const x of l.bl.filter(x=>x.k==='market')){const q=l.q.some(q=>q.p===x.p);
+        for(const [r,v] of [['w',110],['s',60]])for(let n=0;n<x.l+(q?1:0);n++)l.res[r]+=Math.round(v*(n?1.48**(n-1):1)/5)*5;
+        l.q=l.q.filter(q=>q.p!==x.p)}
+      l.bl=l.bl.filter(x=>x.k!=='market');tally(l);
+    }
+    g.v=8;
   }
   if(g.tour&&g.tour.prac)delete g.tour; // a code copied on the practice island becomes a normal game
   if(!g.meta.vers.includes(VERSION))g.meta.vers.push(VERSION);
@@ -2092,7 +2158,7 @@ async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.HF={TW,PAIRS,tw,frost,cold,race,holdOut,march,status,builders,capOf,choices,wonHere,pickDest,get dest(){return dest},pickTeam,get team(){return team},TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,gp,govP,GV,LK,GK,CREW,hire,crewOf,rivalCrew,strike,eff,carry,gRate,rate,pace,hurt,trCost,opt,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,NEAR,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+window.HF={TW,PAIRS,tw,frost,cold,race,holdOut,march,status,builders,capOf,choices,wonHere,pickDest,get dest(){return dest},pickTeam,get team(){return team},TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,gp,govP,GV,LK,GK,CREW,hire,crewOf,rivalCrew,strike,eff,carry,gRate,rate,pace,hurt,trCost,opt,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){G=g},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();
 }
 </script>

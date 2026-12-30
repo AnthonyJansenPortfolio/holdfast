@@ -1,4 +1,4 @@
-// Keyboard on a computer, the Keys page, the save backup in the phone apps, and opening on a weak signal.
+// Keyboard on a computer, building and training with keys, the Keys page, the save backup in the phone apps, and opening on a weak signal.
 // Usage: node tools/keys.js [screenshot folder]
 const path=require('path'),fs=require('fs'),http=require('http'),{chromium}=require('playwright'),out=process.argv[2];
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
@@ -25,6 +25,41 @@ await key('KeyC');ok('C opens the city',await city());await shot('keys3city');aw
 await p.click('#bView');await key('Space');ok('Space pauses after a click on a button',await box()==='pause'&&!await shut()&&await city());
 await p.click('[data-m=codes]');await p.click('#xCode');await p.keyboard.type('f c 1');ok('typing in the save code box is only typing',await p.inputValue('#xCode')==='f c 1');
 await key('Escape');await key('Escape');ok('Esc twice goes from save codes to the game',await shut());await c.close();
+
+// Building, upgrading and training without the mouse, on the computer layout and in a window too small for it.
+await Promise.all([[1440,810],[1000,560]].map(async([W,H])=>{const c=await b.newContext({viewport:{width:W,height:H}}),p=await c.newPage(),N=W+': ';p.on('pageerror',e=>errs.push(W+': '+e.message));p.setDefaultTimeout(4000);await p.goto(url);await p.waitForTimeout(400);
+const T=(n,c)=>ok(N+n,c),w=t=>p.waitForTimeout(t),key=async k=>{await p.keyboard.press(k);await w(60)},ev=(f,a)=>p.evaluate(f,a),head=()=>ev(()=>{const s=document.querySelector('#sheet');return s.hidden?'':s.querySelector('h2').textContent}),me=f=>p.evaluate(`(${f})(HF.G.lords[0])`),said=t=>p.locator('#toast button',{hasText:t}).count().then(n=>n>0);
+const fresh=(keep=1,res=5000)=>ev(([k,r])=>{HF.newGame(1);HF.begin();const l=HF.G.lords[0];l.bl.find(x=>x.k==='keep').l=l.b.keep=k;l.res={f:r,w:r,s:r};document.querySelector('#toast').innerHTML=''},[keep,res]),none=()=>me(l=>!l.q.length&&!l.tq&&l.bl.length===8);
+const pc=W>1180;
+await fresh();await key('b');T('B opens the build list',await head()==='Build here');await key('b');T('and closes it',await head()==='');
+await p.keyboard.press('b');await p.keyboard.press('2');await w(60);T('B 2 builds a mill at once',await me(l=>l.q.length===1&&l.bl.some(x=>x.k==='mill'&&!x.l)));
+await key('1');T('then 1 is a leader again',/Leonidas/.test(await head()));
+await key('b');await key('6');T('a choice that is off says why',await me(l=>l.bl.length===9)&&await said('Smithy: already built')&&await head()==='Build here');await key('3');T('no builder free: says so',await said('all builders are busy')&&await me(l=>l.bl.length===9));
+await fresh(1,10);await key('b');await key('1');T('too poor to build: says so',await said('Not enough wood and stone')&&await none());
+await fresh();await key('t');T('T opens the Barracks',/^Barracks/.test(await head()));await key('t');T('and closes it',await head()==='');
+await key('t');await key('4');T('4 trains 10 archers',await me(l=>l.tq&&l.tq.k==='a'&&l.tq.n===10));await key('5');T('5 trains 25 more',await me(l=>l.tq.n===35));await key('1');T('other troops wait, and it says why',await said('Finish the current training first')&&await me(l=>l.tq.k==='a'&&l.tq.n===35));
+await key('6');T('6 trains all there is room for',await me(l=>l.tq.n>35));await key('i');T('no trebuchets yet: I does nothing',await me(l=>l.tq.k==='a')&&/^Barracks/.test(await head()));
+await fresh(4);await key('t');await key('p');T('P trains trebuchets once they are open',await me(l=>l.tq&&l.tq.k==='t'&&l.tq.n>25));
+T('the button of the key is in view',await ev(()=>{const s=document.querySelector('#sheet').getBoundingClientRect(),r=document.querySelector('[data-k="11"]').getBoundingClientRect();return r.top>=s.top&&r.bottom<=s.bottom}));
+await p.keyboard.press('Enter');await w(60);T('Enter upgrades the Barracks',await me(l=>l.q.length===1&&l.bl.find(x=>x.p===l.q[0].p).k==='barracks'));
+await fresh(4);const seen=[];for(let i=0;i<9;i++){await key('u');seen.push(await head())}T('U goes through every building and starts over ('+seen.join(', ')+')',new Set(seen.slice(0,8)).size===8&&seen[8]===seen[0]&&/^Keep/.test(seen[7]));
+await fresh();await p.keyboard.press('u');await p.keyboard.press('Enter');await w(60);T('U Enter upgrades at once',await me(l=>l.q.length===1));await key('u');T('U with no builder free says so',await said('All builders are busy'));
+await fresh(1,10);await key('u');T('U when too poor says so',await said('Gather more')&&await head()==='');
+if(pc){await fresh(4);await w(150);const kb=q=>p.locator(q).allInnerTexts();T('leaders, builders and Barracks show their keys',(await kb('#heroes kbd')).join('')==='1234EBUT');await key('t');T('in the Barracks the numbers move to its buttons',(await kb('#heroes kbd')).join('')==='EBUT'&&(await kb('#sheet kbd')).join(' ')==='Enter 1 2 3 4 5 6 7 8 9 I O P');await shotOf('keysTrain');
+await key('b');T('and in the build list to its rows',(await kb('#heroes kbd')).join('')==='EBUT'&&(await kb('#sheet kbd')).sort().join('')==='123456789');await shotOf('keysBuild');await key('Escape');T('and go back when it closes',(await kb('#heroes kbd')).join('')==='1234EBUT')}
+else T('no hints on the small layout',await p.locator('kbd').count()===0);
+async function shotOf(n){if(out)await p.screenshot({path:path.join(out,n+'.png')})}
+// Where keys must do nothing.
+const press=async()=>{for(const k of 'but1i')await key(k)};
+await fresh();await key('Space');await press();T('nothing in a menu',await none()&&await head()===''&&!await ev(()=>document.querySelector('#menu').hidden));
+await p.click('[data-m=codes]');await p.click('#xCode');await p.keyboard.type('but12');T('only typing in a text box',await p.inputValue('#xCode')==='but12'&&await none());
+await fresh();await w(100);const card=await p.locator('#heroes [data-h=bram]').boundingBox();await p.mouse.move(card.x+20,card.y+20);await p.mouse.down();await p.mouse.move(W/2,H/2,{steps:4});await press();T('nothing during a drag',await none()&&await head()==='');await p.mouse.move(card.x+20,card.y+20);await p.mouse.up();
+await fresh();await key('t');await ev(()=>{HF.G.over={win:false,why:'Test.'}});await p.keyboard.press('Enter');await p.keyboard.press('1');await p.keyboard.press('u');T('nothing after the match',await none());
+// The tour's city steps with keys only.
+await ev(()=>HF.menu('help'));await p.click('[data-m=tour]');await w(300);await ev(()=>{HF.G.tour.at='up';for(const r of 'fws')HF.G.lords[0].res[r]=900});await w(400);const at=()=>ev(()=>HF.G.tour&&HF.G.tour.at);
+await key('u');await w(300);T('tour: U shows a building and the hand points at Upgrade',/Press Upgrade/.test(await p.innerText('#tBox')));await key('Enter');await w(1500);T('tour: Enter does that step',await at()!=='up');
+await ev(()=>{HF.G.tour.at='train';HF.G.lords[0].tq=null;HF.G.st.trained=0});await w(400);await key('Escape');await key('t');await w(300);T('tour: T shows the Barracks',/Press Train 10/.test(await p.innerText('#tBox')));await key('1');await w(1500);T('tour: 1 does that step',await at()!=='train');
+await ev(()=>{HF.G.tour.at='plot';HF.G.lords[0].q=[];for(const r of 'fws')HF.G.lords[0].res[r]=900});await w(400);await key('b');await w(300);T('tour: B shows the build list',/Pick a/.test(await p.innerText('#tBox')));await c.close()}));
 
 // The phone apps: a stand-in for Capacitor with a save in the app's storage and none in the page.
 {const save=await(async()=>{const q=await b.newPage();await q.goto(url);const s=await q.evaluate(()=>JSON.stringify(HF.G));await q.close();return s})();

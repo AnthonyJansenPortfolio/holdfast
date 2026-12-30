@@ -4,6 +4,22 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.21.0
+
+- **Every building fits in your city.** There are four new plots inside the walls, 22 in all, so you can own every kind of building, as many as allowed, without tearing anything down.
+- **Plots open sooner.** Every Keep level opens two instead of one, and all of them are open at Keep level 8. Rivals get them too.
+- **It no longer matters where you build.** The bonus for putting the same kind side by side is gone. Instead, every farm, mill and quarry makes 10% more, for you and your rivals.
+- **The Market is gone.** If you had one, or were building one, you get back everything it cost, and its plot is free.
+- **Send armies out one after another.** An army you just sent keeps its job. Tap the next target and someone else is suggested: first leaders at home, then armies waiting in the open, then armies coming home.
+- **Troops are shared more fairly.** One gathering trip takes fewer of the troops at home, so all four leaders get a useful share and some soldiers stay to defend.
+- **When everyone is busy, the game says so** and lets you choose. Tap a leader to send them anyway, and you see what job they leave.
+- If a fight needs help from an army on the march, the panel names who would leave their job.
+- **Upgrade the Barracks without scrolling.** The cost and the Upgrade button are now one row at the top, with the first troops right below. If something is missing, its button there sends a leader for it.
+- **Build and train with the keyboard on a computer.** B opens the build list, T the Barracks, and U the next building you can upgrade. Press U again for the one after it, and Enter to upgrade.
+- In the build list and the Barracks, 1 to 9 choose what to build or train, and every button shows its key. While one of them is open the numbers belong to it, and they go back to your leaders when it closes.
+- A key for something you can't do yet tells you why. All keys are under How to play, Keys.
+- **New rivals on your fifth island:** Ramesses, Charlemagne and Harun al-Rashid. The first five islands now each have three lords of their own.
+
 ## 0.20.0
 
 - **A Settings page on a computer,** on the title screen and in the pause menu: music volume, sound volume, camera speed, interface size, and window or full screen. Everything changes right away and is kept for next time.
