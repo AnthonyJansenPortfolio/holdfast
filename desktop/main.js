@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path'), { pathToFileURL } = require('u
 
 const WWW = path.join(__dirname, '..', 'www');
 // Steam Cloud watches this folder, so its place must never change: see steam/README.md.
-app.setPath('userData', path.join(app.getPath('appData'), 'Holdfast'));
+// HOLDFAST_DATA is for tests, so they never touch a real save.
+app.setPath('userData', process.env.HOLDFAST_DATA || path.join(app.getPath('appData'), 'Holdfast'));
 const DATA = app.getPath('userData'), SAVES = path.join(DATA, 'saves'), WINDOW = path.join(DATA, 'window.json');
 const KEY = /^holdfast\.[\w.-]+$/;
 

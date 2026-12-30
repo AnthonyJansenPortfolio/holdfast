@@ -6,7 +6,8 @@ xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b || exit 1
 xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/App.app || exit 1
 xcrun simctl launch "$SIM" $ID || exit 1
 cat > /tmp/read.swift <<'S'
-import Vision, AppKit
+import Vision
+import AppKit
 let image = NSImage(contentsOfFile: CommandLine.arguments[1])!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
 // A simulator picture may be stored sideways, so read it every way up.
 for way in [CGImagePropertyOrientation.up, .left, .right] {

@@ -2,10 +2,12 @@
 // Usage: npm run web, then node tools/desktop.js [screenshot folder] [built app]   (on a server: xvfb-run -a -s "-screen 0 1920x1080x24" node tools/desktop.js)
 const path=require('path'),fs=require('fs'),os=require('os'),{_electron}=require('playwright'),out=process.argv[2]&&process.argv[2]!=='-'?process.argv[2]:null,built=process.argv[3],root=path.resolve(__dirname,'..');
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
-(async()=>{const home=fs.mkdtempSync(path.join(os.tmpdir(),'holdfast-')),env={...process.env,XDG_CONFIG_HOME:home,APPDATA:home,HOME:home,USERPROFILE:home};
-const start=async()=>{const a=await _electron.launch({executablePath:built||require(path.join(root,'node_modules/electron')),args:[...(built?[]:[root]),...(process.platform==='linux'?['--no-sandbox']:[])],env}),p=await a.firstWindow();p.setDefaultTimeout(5000);p.on('pageerror',e=>ok('page error: '+e.message,false));await p.waitForTimeout(1500);return[a,p]};
+(async()=>{const home=fs.mkdtempSync(path.join(os.tmpdir(),'holdfast-')),real=!!process.env.CI,env={...process.env,...(real?{}:{HOLDFAST_DATA:home})};
+const start=async()=>{const a=await _electron.launch({executablePath:built&&path.resolve(built)||require(path.join(root,'node_modules/electron')),args:[...(built?[]:[root]),...(process.platform==='linux'?['--no-sandbox']:[])],env,timeout:40000}),p=await a.firstWindow();p.setDefaultTimeout(5000);p.on('pageerror',e=>ok('page error: '+e.message,false));await p.waitForTimeout(1500);return[a,p]};
 let[a,p]=await start();const dir=path.join(await a.evaluate(({app})=>app.getPath('userData')),'saves');
-ok('saves stay in the test folder',dir.startsWith(home));if(!dir.startsWith(home)){await a.close();return}
+// GitHub's machines are thrown away, so there the real folder is used and checked against the ones in steam/README.md.
+const want=real?path.join({win32:process.env.APPDATA,darwin:path.join(os.homedir(),'Library/Application Support')}[process.platform]||process.env.XDG_CONFIG_HOME||path.join(os.homedir(),'.config'),'Holdfast','saves'):path.join(home,'saves');
+ok(`saves go to ${dir}`,dir===want);if(dir!==want){await a.close();return}
 ok('the title screen has Quit',await p.isVisible('[data-m=quit]'));ok('the game finds the desktop app',await p.evaluate(()=>holdfastNative.kind==='desktop'&&typeof require==='undefined'));
 await p.evaluate(()=>{HF.opt.toured=1});for(const m of ['new','start','teamlead','teamgo'])await p.click(`[data-m=${m}]`);await p.waitForTimeout(400);
 for(const [w,h] of [[1280,800],[1920,1080],[1280,720]]){await a.evaluate(({BrowserWindow},[w,h])=>{const x=BrowserWindow.getAllWindows()[0];x.setFullScreen(false);x.setContentSize(w,h)},[w,h]);await p.waitForTimeout(700);
