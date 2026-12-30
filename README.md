@@ -73,12 +73,13 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 One game, two layouts. `resize` sets `PCM` and the class `pc` on `#app` when `roomy()`: a mouse, and at least 1180 by 620 points.
 It can change while playing, when the window changes size. Phones and tablets never get it, so keep phone behavior in the other branch.
 
+- `UI` enlarges `#app` with CSS zoom so 1440 by 810 points fill the screen, times the player's size setting (`SIZES`). Mouse positions are divided by it: use `XY(e)`, and `rectOf` for page boxes. Sizes in `VW` and `VH` are already in the game's own points. For heights use the class `short`, not a media query.
 - Styles start with `.pc`. `DOCK` and `PANEL` are the widths the left side and an open panel cover; the camera (`bound`, `look`, `lookHome`, `drawTown`) keeps things between them.
 - `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
 - `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
 - `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
 - Write texts with "tap". `words` turns that into "click" on a computer.
-- Still to come: the whole city beside the map, a title screen and settings made for a computer (interface size, volume, keys), and controller support.
+- Still to come: the whole city beside the map, a title screen and settings made for a computer (volume, keys), and controller support.
 
 ## The old name
 

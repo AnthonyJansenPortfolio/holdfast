@@ -10,6 +10,8 @@ Bump `VERSION` in `index.html` and `version.json` together, then add an entry he
 - **Right-click to give orders.** Click a leader, or hold Shift for several, then right-click a resource, camp, village or rival, and they go at once. If the fight looks lost, the march panel opens first so you can decide. Right-click the ground to move an army, or your city to call it home.
 - **Point at anything to see what it is:** who would go and how the fight should turn out, what a building gives at its next level, or what a leader is doing.
 - **Build and train without leaving the map,** from the builders and the Barracks on the left.
+- **It fits your monitor.** Everything grows with the screen, up to 4K. Small, Normal and Large sizes are on the title screen and in the pause menu.
+- **The title screen is in the middle,** with the island behind it, and there is a Full screen button in the browser too.
 - New keys: H goes back to your city on the map, and pressing a leader's number twice goes to that leader.
 - The tour and How to play explain the mouse when you play on a computer.
 

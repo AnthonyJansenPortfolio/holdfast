@@ -8,10 +8,12 @@ const shot=async(p,n)=>{if(out)await p.screenshot({path:path.join(out,n+'.png')}
 const go=async p=>{for(let i=0;i<4;i++){await p.keyboard.press('Enter');await p.waitForTimeout(150)}await p.waitForTimeout(250)};
 const over=p=>p.evaluate(()=>{const R=q=>{const e=document.querySelector(q);if(!e||e.hidden||getComputedStyle(e).visibility==='hidden')return null;const r=e.getBoundingClientRect();return r.width?{q,l:r.left,t:r.top,r:r.right,b:r.bottom}:null},a=['#top','#goal','#side','#crownbar','#heroes','#mini','#bView','#sheet'].map(R).filter(Boolean),bad=[];
   for(const x of a){if(x.l<0||x.t<0||x.r>innerWidth||x.b>innerHeight)bad.push(x.q+' is off the screen');for(const y of a)if(x.q<y.q&&x.l<y.r-1&&y.l<x.r-1&&x.t<y.b-1&&y.t<x.b-1)bad.push(x.q+' covers '+y.q)}return bad});
-const at=(p,f)=>p.evaluate(f=>{const e=eval('('+f+')')(HF.G),c=HF.cam;return{x:(e.x-c.x)*c.z+innerWidth/2,y:(e.y-c.y)*c.z+innerHeight/2}},String(f));
+const at=(p,f)=>p.evaluate(f=>{const e=eval('('+f+')')(HF.G),c=HF.cam,u=+getComputedStyle(document.querySelector('#app')).zoom||1;return{x:(e.x-c.x)*c.z*u+innerWidth/2,y:(e.y-c.y)*c.z*u+innerHeight/2}},String(f));
+const timber=g=>g.nodes.filter(n=>n.r==='w'&&!n.back).sort((a,b)=>Math.hypot(a.x-300,a.y-1490)-Math.hypot(b.x-300,b.y-1490))[0];
 
 // Nothing overlaps, at the sizes people have.
-await Promise.all([[1920,1080],[1440,810],[1366,650],[1180,620],[2560,1080]].map(async([w,h])=>{const p=await start(w,h);await shot(p,`pc${w}title`);await go(p);
+await Promise.all([[1920,1080],[1440,810],[1366,650],[1180,620],[2560,1080],[2560,1440],[3840,2160]].map(async([w,h])=>{const p=await start(w,h);await shot(p,`pc${w}title`);
+  const mid=await p.evaluate(()=>{const r=document.querySelector('#mbox').getBoundingClientRect(),W=(r.left+r.right)/2/innerWidth,H=(r.top+r.bottom)/2/innerHeight;return Math.abs(W-.5)<.01&&Math.abs(H-.5)<.03&&[...document.querySelectorAll('#mbox button')].every(b=>b.scrollWidth<=b.clientWidth+1)});ok(`${w} by ${h}: the title screen is in the middle`,mid);await go(p);
   await p.evaluate(()=>{const l=HF.me?0:HF.G.lords[0];for(const r of 'fws')l.res[r]=900;HF.build(l,-1)});await p.waitForTimeout(250);await shot(p,`pc${w}map`);let bad=await over(p);
   await p.keyboard.press('1');await p.waitForTimeout(250);bad.push(...await over(p));await shot(p,`pc${w}leader`);await p.keyboard.press('Escape');
   await p.evaluate(()=>{const G=HF.G;G.goal=6;G.tw=['winter','league'];for(const r of 'fws')G.lords[0].res[r]=9999;for(const m of ['iron','hide','gem'])G.lords[0].mat[m]=8888});await p.waitForTimeout(250);bad.push(...await over(p));await shot(p,`pc${w}busy`);
@@ -48,6 +50,16 @@ await p.keyboard.press('KeyH');await p.keyboard.press('KeyC');await w(700);const
 await p.setViewportSize({width:960,height:540});await w(300);ok('a small window gets the phone layout, and the game goes on',await p.evaluate(()=>!document.querySelector('#app').classList.contains('pc')&&document.querySelector('#menu').hidden));
 await p.setViewportSize({width:1440,height:810});await w(300);ok('and back',await p.evaluate(()=>document.querySelector('#app').classList.contains('pc')));
 await p.keyboard.press('Escape');await p.keyboard.press('Escape');await w(200);await p.context().close()}
+
+// A big monitor in a browser: everything is enlarged, and the mouse still lands where it points.
+{const p=await start(2560,1440),w=t=>p.waitForTimeout(t),scale=()=>p.evaluate(()=>+getComputedStyle(document.querySelector('#app')).zoom);const u=await scale();ok(`everything is enlarged on a big monitor (${u.toFixed(2)})`,u>1.7);
+await p.click('[data-m=size]');ok('the size setting makes it larger',await scale()>u*1.1);await p.click('[data-m=size]');await p.click('[data-m=size]');ok('and comes back around',Math.abs(await scale()-u)<.01);
+await go(p);let t=await at(p,timber);await p.mouse.move(t.x,t.y);await w(300);ok('pointing works there',/Timber/.test(await p.innerText('#tip')));await shot(p,'pc2560tip');
+const home=await at(p,g=>g.lords[0]);await p.mouse.move(home.x,home.y);await p.mouse.down();await p.mouse.move(t.x+20,t.y-60,{steps:4});await p.mouse.move(t.x,t.y,{steps:4});await p.mouse.up();await w(200);ok('dragging works there',/Timber/.test(await p.innerText('#sheet')));await p.keyboard.press('Escape');
+await p.click('#heroes [data-h=saca]');await p.mouse.click(t.x,t.y,{button:'right'});await w(200);ok('right-click works there',await p.evaluate(()=>HF.G.armies.some(a=>!a.o&&a.h==='saca'&&a.tg.k==='node')));
+const m=await p.locator('#mini').boundingBox();await p.mouse.click(m.x+m.width*.8,m.y+m.height*.2);await w(150);ok('the small map works there',await p.evaluate(()=>HF.cam.x>1100&&HF.cam.y<700));
+await p.keyboard.press('Escape');await w(200);await shot(p,'pc2560pause');ok('the pause buttons fit',await p.evaluate(()=>[...document.querySelectorAll('#mbox button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
+await p.click('[data-m=full]');await w(300);ok('Full screen works in a browser',await p.evaluate(()=>!!document.fullscreenElement));await p.context().close()}
 
 // The tour's fight, played with the mouse.
 {const p=await start(1440,810,'{"tiers":6,"toured":1,"mus":false}'),w=t=>p.waitForTimeout(t);await p.click('[data-m=help]');await shot(p,'pcHelp');await p.click('[data-m=tour]');await w(400);await shot(p,'pcTour1');
