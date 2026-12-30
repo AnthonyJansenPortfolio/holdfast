@@ -1,7 +1,7 @@
 # Notes for Claude
 
 Rival Isles is an original, ad-free solo kingdom strategy game for phones, and since 0.16.0 for computers too.
-Read `README.md` first, then the top of `CHANGELOG.md`.
+Read `README.md` first, then the top of `CHANGELOG.md`. For the PC version, also `docs/PC.md`: what is next, and how to work on the owner's PC.
 
 - The owner plays on an iPhone 16 Pro (402×874 points) from the home screen, horizontal only,
   including when the phone is held upright.

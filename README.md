@@ -11,6 +11,7 @@ rules. Target device: iPhone 16 Pro, horizontal only.
 Same setup as Spire: everything is in `index.html`, no build step for the website.
 The same page is also the iOS, Android and Steam app: see Apps.
 
+- **Play from this folder:** `npm run play`, or `play.cmd` on Windows. Reloads when `index.html` is saved. PC plans: `docs/PC.md`.
 - **Test:** `node tools/smoke.js [screenshot folder]`
 - **Armies and the All card:** `node tools/orders.js [screenshot folder]`
 - **Tour:** `node tools/tour.js [screenshot folder]` plays the whole tour by following its own hand

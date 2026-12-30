@@ -6,6 +6,7 @@
   "private": true,
   "main": "desktop/main.js",
   "scripts": {
+    "play": "node tools/play.js",
     "web": "node tools/web.js",
     "desktop": "npm run web && electron .",
     "desktop:build": "npm run web && electron-builder --win --publish never",
