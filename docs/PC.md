@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, at version 0.18.0, for the next session, which should work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.19.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -18,7 +18,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 4. Tests use Playwright, which is not in `package.json`: `npm i --no-save playwright`, then `npx playwright install chromium`. Run `node tools/pc.js` after any change to the computer layout, and all of the tests in `CLAUDE.md` before a release.
 5. Try things locally first. A push to `main` updates the live game on every device within a minute or so, the owner's phone too.
 
-`play.cmd` was written on Linux and has not been run on Windows yet. The server behind it was tested.
+`play.cmd` works on the owner's Windows PC. Starting all the tests at once there can make one time out while loading; run them in two groups.
 
 ## Done in 0.18.0
 
@@ -26,40 +26,22 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - Everything grows with the monitor. Sizes Small, Normal and Large.
 - Menus in the middle of the screen, and a Full screen button in the browser too.
 
+## Done in 0.19.0
+
+- The camera: the wheel, W A S D, H, the small map and dragging are all smooth, the city stays put when a panel opens, and armies are drawn between steps. `tools/pc.js` checks it frame by frame.
+- Not checked: how it feels to the owner on the real monitor. Ask. The numbers to change are in `goTo`, `camTick` and `keyPan`.
+
 ## Next, in this order
 
-The owner asked for the first four on December 30, 2026. None of them has been started.
+The owner asked for the first three on December 30, 2026. None of them has been started.
 
-### 1. The camera is "very glitchy"
-
-The owner most likely saw this in 0.17.0, where a 1440p window could hardly zoom out (the furthest zoom was .76, and a game starts at .8). 0.18.0 fixed that limit. Ask whether it still feels bad, and when.
-Measured in 0.18.0 at 2560 by 1440, frame by frame:
-
-| Action | What happens |
-| --- | --- |
-| One notch of the wheel | zoom jumps 15% in a single frame, no easing |
-| H, or going to a place | the view jumps up to 1141 points in a single frame |
-| W A S D | starts and stops at full speed, 560 points a second |
-| Dragging | the map skips 8 points when the drag starts (`pan.mv`) |
-
-No frame went backwards. Frame times came from a machine without a graphics card, so measure speed on the PC.
-
-Ideas, for the computer layout only:
-- Ease the wheel toward a target zoom while the place under the mouse stays put.
-- Glide in `look` and `lookHome`, and cancel the glide on any drag, key or wheel. `begin` should still snap.
-- Ease W A S D in and out, and start a drag from where it was recognized.
-- In the city, `drawTown` slides the whole view when a panel opens. Move it only if the panel would cover the chosen building. The city's wheel zoom also ignores where the mouse is.
-- The game runs at 30 steps a second and armies are drawn where the last step left them, so they may look jerky on a fast monitor. Draw them between steps if so.
-
-`tools/pc.js` reads `HF.cam` right after some actions, so it will need short waits.
-
-### 2. A proper settings menu
+### 1. A proper settings menu
 
 - One Settings page, from the title screen and from pause: music volume, sound volume, interface size, full screen, camera speed. Later: changing keys.
 - Now there are only on and off buttons: `opt.mus`, `opt.snd` and `opt.size`, saved with `saveOpt`. Music volume is `mus.vol`; `sfx` has no volume yet.
 - Phones keep their short menus. There is little height there, and `tools/menus.js` checks that they fit.
 
-### 3. Continue, and loading earlier saves
+### 2. Continue, and loading earlier saves
 
 - Continue exists and appears once there is a save. It should say which game it is: island, difficulty, time played.
 - Add Load game: a list with island, difficulty, time played and date, with Load and Delete (ask first), and Save game in the pause menu.
@@ -68,12 +50,12 @@ Ideas, for the computer layout only:
 - Write with `keep(key, text)`, under names like `holdfast.slot.1`. The Windows app accepts any `holdfast.` name and Steam Cloud takes every `*.json`. There is no way to delete a key through `keep` yet.
 - Saves from the list go through `migrate`, like any other.
 
-### 4. Quit
+### 3. Quit
 
 - The Windows app has Quit on the title screen only. Add it to the pause menu.
 - In a browser, a page often may not close itself. Show Quit only in the Windows app and the installed web app, and say to press Alt+F4 if closing fails. Not tried yet.
 
-### 5. Later
+### 4. Later
 
 - The whole city beside the map.
 - Controller support.

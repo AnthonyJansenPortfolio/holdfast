@@ -4,6 +4,15 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.19.0
+
+- **The camera is smooth on a computer.** The mouse wheel eases in and out around the place you point at, and W A S D speeds up and slows down instead of starting and stopping dead.
+- **Going somewhere glides there:** H, the small map, a leader's number twice, and messages. Dragging, the wheel or a key takes over at any moment.
+- Dragging the map no longer skips at the start, and you can zoom while you drag.
+- **The city stays put when you open a building.** It only moves over when the panel would cover it. The wheel now zooms around the mouse there too.
+- Armies march more smoothly on the screen.
+- The phone has not changed.
+
 ## 0.18.0
 
 - **A real computer layout.** With a mouse and a big enough window, you see far more of the island. Your leaders, Governor, builders and Barracks are always on the left, panels open on the right, and the small map is bigger. It works in the Windows app and in a browser on a computer. The phone layout has not changed.

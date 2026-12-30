@@ -45,7 +45,7 @@ await p.click('#heroes [data-h=bram]');await p.click('#heroes [data-h=wren]',{mo
 await p.keyboard.press('Escape');await p.keyboard.press('KeyE');await w(150);ok('E selects everyone',await p.locator('#heroes .hc.sel').count()===4);await p.keyboard.press('Escape');
 await p.click('#heroes [data-go=barracks]');await w(450);ok('the Barracks opens beside the map',/Map/.test(await p.innerText('#bView'))===false&&/Train troops/.test(await p.innerText('#sheet')));await shot(p,'pcTrain');
 await p.click('#sheet [data-a=train]:not(:disabled)');await w(150);ok('and trains from there',await p.evaluate(()=>!!HF.G.lords[0].tq));await p.keyboard.press('Escape');
-const z=await p.evaluate(()=>HF.cam.z);await p.mouse.move(700,400);await p.mouse.wheel(0,3000);await w(200);ok('the wheel zooms out to the whole island',await p.evaluate(()=>HF.cam.z)<z*.7);await shot(p,'pcFar');
+const z=await p.evaluate(()=>HF.cam.z);await p.mouse.move(700,400);await p.mouse.wheel(0,3000);await w(500);ok('the wheel zooms out to the whole island',await p.evaluate(()=>HF.cam.z)<z*.7);await shot(p,'pcFar');
 await p.keyboard.press('KeyH');await p.keyboard.press('KeyC');await w(700);const farm=await p.evaluate(()=>{const s=HF.spot(HF.G.lords[0].bl.find(b=>b.k==='farm').p),t=HF.town;return{x:t.x+s[0]*t.s,y:t.y+(s[1]-18)*t.s}});await p.mouse.move(farm.x,farm.y);await w(300);ok('pointing at a building shows its next level',/Farm 1/.test(await p.innerText('#tip'))&&/→/.test(await p.innerText('#tip')));await shot(p,'pcFarm');
 await p.setViewportSize({width:960,height:540});await w(300);ok('a small window gets the phone layout, and the game goes on',await p.evaluate(()=>!document.querySelector('#app').classList.contains('pc')&&document.querySelector('#menu').hidden));
 await p.setViewportSize({width:1440,height:810});await w(300);ok('and back',await p.evaluate(()=>document.querySelector('#app').classList.contains('pc')));
@@ -57,9 +57,32 @@ await p.click('[data-m=size]');ok('the size setting makes it larger',await scale
 await go(p);let t=await at(p,timber);await p.mouse.move(t.x,t.y);await w(300);ok('pointing works there',/Timber/.test(await p.innerText('#tip')));await shot(p,'pc2560tip');
 const home=await at(p,g=>g.lords[0]);await p.mouse.move(home.x,home.y);await p.mouse.down();await p.mouse.move(t.x+20,t.y-60,{steps:4});await p.mouse.move(t.x,t.y,{steps:4});await p.mouse.up();await w(200);ok('dragging works there',/Timber/.test(await p.innerText('#sheet')));await p.keyboard.press('Escape');
 await p.click('#heroes [data-h=saca]');await p.mouse.click(t.x,t.y,{button:'right'});await w(200);ok('right-click works there',await p.evaluate(()=>HF.G.armies.some(a=>!a.o&&a.h==='saca'&&a.tg.k==='node')));
-const m=await p.locator('#mini').boundingBox();await p.mouse.click(m.x+m.width*.8,m.y+m.height*.2);await w(150);ok('the small map works there',await p.evaluate(()=>HF.cam.x>1100&&HF.cam.y<700));
+const m=await p.locator('#mini').boundingBox();await p.mouse.click(m.x+m.width*.8,m.y+m.height*.2);await w(700);ok('the small map works there',await p.evaluate(()=>HF.cam.x>1100&&HF.cam.y<700));
 await p.keyboard.press('Escape');await w(200);await shot(p,'pc2560pause');ok('the pause buttons fit',await p.evaluate(()=>[...document.querySelectorAll('#mbox button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
 await p.click('[data-m=full]');await w(300);ok('Full screen works in a browser',await p.evaluate(()=>!!document.fullscreenElement));await p.context().close()}
+
+// The camera moves smoothly. rec holds every frame: x, y, zoom, and the city's x, y, zoom.
+{const p=await start(2560,1440),w=t=>p.waitForTimeout(t);await go(p);
+await p.evaluate(()=>{window.rec=[];const f=()=>{const c=HF.cam,t=HF.town;rec.push([c.x,c.y,c.z,t.x,t.y,t.s]);requestAnimationFrame(f)};f()});
+const film=async(f,t=900)=>{await w(100);await p.evaluate(()=>{rec=rec.slice(-1)});await f();await w(t);return p.evaluate(()=>rec)};
+const far=(r,i=0)=>Math.hypot(r.at(-1)[i]-r[0][i],r.at(-1)[i+1]-r[0][i+1]),most=(r,i=0)=>Math.max(...r.slice(1).map((b,n)=>Math.hypot(b[i]-r[n][i],b[i+1]-r[n][i+1])));
+const under=(r,x,y,u)=>[(x-1280)/u/r[2]+r[0],(y-720)/u/r[2]+r[1]],u=await p.evaluate(()=>+getComputedStyle(document.querySelector('#app')).zoom),near=(a,b,d)=>Math.hypot(a[0]-b[0],a[1]-b[1])<d;
+await p.mouse.move(1500,600);let r=await film(()=>p.mouse.wheel(0,-100));const steps=new Set(r.map(q=>q[2])).size;ok(`one notch of the wheel takes several frames (${steps})`,steps>4&&Math.abs(r.at(-1)[2]/r[0][2]-Math.exp(.15))<.001);
+ok('and the place under the mouse stays there, in every frame',r.every(q=>near(under(q,1500,600,u),under(r[0],1500,600,u),.5)));
+const m=await p.locator('#mini').boundingBox();r=await film(()=>p.mouse.click(m.x+m.width*.8,m.y+m.height*.2));ok('the small map glides there',far(r)>300&&most(r)<far(r)*.45);
+r=await film(()=>p.keyboard.press('KeyH'));ok('H glides home',far(r)>300&&most(r)<far(r)*.45);
+await p.keyboard.press('KeyC');await w(100);r=await film(()=>p.keyboard.press('KeyH'));ok('coming from the city, the map is there at once',new Set(r.slice(-20).map(q=>q[0])).size===1);
+await p.mouse.click(m.x+m.width*.8,m.y+m.height*.2);await w(60);await p.mouse.move(1300,500);await p.mouse.down();r=await film(()=>p.mouse.up(),300);ok('pressing the ground stops a glide',far(r)<1);await p.keyboard.press('KeyH');await w(800);await p.evaluate(()=>document.querySelector('[data-a=close]')?.click());
+await p.mouse.move(1500,300);await p.mouse.down();r=await film(async()=>{for(let i=1;i<=30;i++){await p.mouse.move(1500-i*4,300);await w(16)}},100);ok('a drag starts without a skip',far(r)>50&&most(r)*r[0][2]*u<30);
+const held=under(r.at(-1),1380,300,u);await p.mouse.wheel(0,-100);await w(400);await p.mouse.move(1370,300);await p.mouse.move(1380,300);await w(100);r=await p.evaluate(()=>rec.slice(-1));ok('and keeps hold of the ground while zooming',near(under(r[0],1380,300,u),held,2));await p.mouse.up();
+await p.keyboard.press('KeyC');await w(700);await p.mouse.move(1300,700);r=await film(()=>p.mouse.wheel(0,-100));const spot=(q,x,y)=>[(x/u-q[3])/q[5],(y/u-q[4])/q[5]];ok('in the city the wheel zooms around the mouse',r.at(-1)[5]>r[0][5]*1.1&&r.every(q=>near(spot(q,1300,700),spot(r[0],1300,700),.5)));await shot(p,'pcCityZoom');
+await p.mouse.wheel(0,3000);await w(700);const seen=await p.evaluate(()=>{const b=HF.G.lords[0].bl.map(b=>({p:b.p,x:HF.town.x+HF.spot(b.p)[0]*HF.town.s,y:HF.town.y+HF.spot(b.p)[1]*HF.town.s}));b.sort((a,c)=>a.x-c.x);const e=b.filter(q=>q.x>400&&q.x<900&&q.y>200&&q.y<700);return{a:e[0].p,b:b.at(-1).p}});
+r=await film(()=>p.evaluate(p=>HF.openSheet('b',p),seen.a));ok('opening a building in view leaves the city where it is',far(r,3)<1);
+const worst=await p.evaluate(()=>{let bad=[];for(const b of HF.G.lords[0].bl)bad.push(b.p);return bad});let hid=[];for(const q of worst){await p.evaluate(p=>HF.openSheet('b',p),q);await w(500);const o=await p.evaluate(q=>{const u=+getComputedStyle(document.querySelector('#app')).zoom,s=document.querySelector('#sheet').getBoundingClientRect(),d=document.querySelector('#heroes').getBoundingClientRect(),x=(HF.town.x+HF.spot(q)[0]*HF.town.s)*u;return x<s.left&&x>d.right},q);if(!o)hid.push(q)}
+ok('and the panel never covers the building it is about'+(hid.length?': '+hid:''),!hid.length);await shot(p,'pcCityPanel');
+await p.keyboard.press('Escape');await p.evaluate(()=>HF.setView('map'));
+const still=await p.evaluate(()=>new Promise(done=>{const l=HF.G.lords[0],a=HF.send(l,l.heroes[0].k,{i:10,a:0,c:0,t:0},{k:'pt',x:l.x+400,y:l.y-300})||HF.G.armies.find(a=>!a.o),P=CanvasRenderingContext2D.prototype,o=P.ellipse;let d=null;P.ellipse=function(x,y,rx,ry,...q){if(rx===27&&ry===13)d=[x,y];return o.call(this,x,y,rx,ry,...q)};const seen=[],f=()=>{if(d)seen.push(d);d=null;if(seen.length<60)return requestAnimationFrame(f);P.ellipse=o;done(seen.slice(11).filter((v,i)=>Math.hypot(v[0]-seen[i+10][0],v[1]-seen[i+10][1])<.001).length)};requestAnimationFrame(f)}));ok('a marching army moves in every frame ('+still+' still)',still<4);
+await p.context().close()}
 
 // The tour's fight, played with the mouse.
 {const p=await start(1440,810,'{"tiers":6,"toured":1,"mus":false}'),w=t=>p.waitForTimeout(t);await p.click('[data-m=help]');await shot(p,'pcHelp');await p.click('[data-m=tour]');await w(400);await shot(p,'pcTour1');

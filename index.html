@@ -162,7 +162,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.18.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.19.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -1166,10 +1166,30 @@ function bound(c){
   const s=90,z=c.z,lim=(v,a,b)=>a>b?(a+b)/2:clamp(v,a,b);
   c.x=lim(c.x,-s+(VW/2-DOCK)/z,W+s-(VW/2-PANEL)/z);c.y=lim(c.y,-s+(VH/2-60)/z,W+s-(VH/2-20)/z);return c;
 }
-function camFix(){cam.z=clamp(cam.z,PCM?Math.max(.32,Math.min((VW-DOCK)/(W+180),(VH-80)/(W+180))):Z0(),1.8);bound(cam)}
+const zoomed=z=>clamp(z,PCM?Math.max(.32,Math.min((VW-DOCK)/(W+180),(VH-80)/(W+180))):Z0(),1.8);
+function camFix(){cam.z=zoomed(cam.z);bound(cam)}
+// On a computer the camera never jumps. glide: the place it moves to. spin: the zoom the wheel asked for and the mouse, whose place on the map stays put.
+// vel: the speed of the keys. cut: the map was not on the screen until now, so go there at once. camTick moves it all, once a frame.
+let glide=null,spin=null,cut=false;const vel={x:0,y:0,z:0};
+const still=()=>{glide=spin=null;vel.x=vel.y=vel.z=0};
+function goTo(x,y,chase){ // chase follows a moving point, for the small map
+  const p=bound({x,y,z:cam.z});spin=null;if(cut){still();cam.x=p.x;cam.y=p.y;return}
+  glide={x:p.x,y:p.y,x0:cam.x,y0:cam.y,t:0,d:clamp(.25+dist(cam,p)*cam.z/3000,.25,.55),chase};
+}
+function zoomAt(q,f){camFix();const w=toW(q.x,q.y);cam.z*=f;camFix();const n=toW(q.x,q.y);cam.x+=w.x-n.x;cam.y+=w.y-n.y;bound(cam)}
+function camTick(dt){
+  cut=false;if(!PCM||!playing)return;const {x,y,z}=cam;
+  if(glide){const g=glide;if(g.chase){const k=1-Math.exp(-dt*22);cam.x+=(g.x-cam.x)*k;cam.y+=(g.y-cam.y)*k;if(dist(cam,g)<.5)glide=null}
+    else{g.t=Math.min(1,g.t+dt/g.d);const k=g.t*g.t*(3-2*g.t);cam.x=g.x0+(g.x-g.x0)*k;cam.y=g.y0+(g.y-g.y0)*k;if(g.t===1)glide=null}}
+  if(spin){const r=Math.log(spin.z/cam.z),done=Math.abs(r)<.002;zoomAt(spin,Math.exp(done?r:r*(1-Math.exp(-dt*16))));if(done)spin=null}
+  if(cam.x===x&&cam.y===y&&cam.z===z)return;
+  if(pan&&view==='map')regrab();if(drag&&drag.on)dragAim();
+}
+// The mouse holds the ground while the camera moves for another reason: hold it where it is now.
+function regrab(){const o=[...pt.values()][0],c=view==='map'?cam:tc;if(pan.mv&&o){pan.x=o.x;pan.y=o.y}pan.cx=c.x;pan.cy=c.y}
 // Brings a place into view, left of an open panel.
-function look(e){if(PCM){cam.x=e.x+(PANEL-DOCK)/2/cam.z;cam.y=e.y-20/cam.z;camFix()}else{cam.x=e.x+150/cam.z;cam.y=e.y}}
-function lookHome(t=me()){if(PCM){cam.x=t.x+(VW/2-DOCK-260)/cam.z;cam.y=t.y-120/cam.z;camFix()}else{cam.x=t.x+130;cam.y=t.y-120}}
+function look(e){if(PCM)goTo(e.x+(PANEL-DOCK)/2/cam.z,e.y-20/cam.z);else{cam.x=e.x+150/cam.z;cam.y=e.y}}
+function lookHome(t=me()){if(PCM)goTo(t.x+(VW/2-DOCK-260)/cam.z,t.y-120/cam.z);else{cam.x=t.x+130;cam.y=t.y-120}}
 function drawMap(dt){
   camFix();const g=cx,z=cam.z;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#2f7f8f';g.fillRect(0,0,VW,VH);
   g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
@@ -1223,13 +1243,24 @@ function drawFX(g,dt,z){
 }
 // ---------- Drawing the town ----------
 // tc is the town camera: the point looked at and the zoom. A panel narrows the view and slides to its building.
+// On a computer the view stays where it is and only moves over when the panel would cover the building.
 const tc={x:0,y:20,z:.84};let town={s:0,x:0,y:0},folk=[];
 const TZ=()=>Math.max(.5,Math.min((PCM?VW-DOCK:VW)/960,(VH-(PCM?70:46))/560));
 function tcFix(){tc.z=clamp(tc.z,TZ(),1.7);tc.x=clamp(tc.x,-400,400);tc.y=clamp(tc.y,-230,240)}
+const townX=()=>(PCM?VW+DOCK:VW)/2,townY=()=>46+(VH-46)/2;
+function townZoom(q,f){ // around the mouse
+  const wx=(q.x-town.x)/town.s,wy=(q.y-town.y)/town.s;tc.z*=f;tcFix();tc.x=wx+(townX()-q.x)/tc.z;tc.y=wy+(townY()-q.y)/tc.z;tcFix();if(pan)regrab();
+}
+function uncover([x,y]){
+  const z=tc.z,l=DOCK+75,r=VW-PANEL-75,X=townX()+(x-tc.x)*z,Y=townY()+(y-tc.y)*z;
+  tc.x+=(X-clamp(X,l,r))/z;tc.y+=(Y-clamp(Y,150,VH-60))/z;tcFix();
+}
 function drawTown(dt,real){
   const g=cx,l=me(),col=LORDS[0].c;tcFix();g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#79ad50';g.fillRect(0,0,VW,VH);
-  const side=sheet&&!$('sheet').hidden,left=PCM?DOCK:0,room=VW+left-(side?PCM?PANEL:365:0),sel=side&&(sheet.k==='b'||sheet.k==='n')?spot(sheet.v):null,k=town.s?Math.min(1,real*10):1,z=tc.z;
-  const X=room/2-(sel?sel[0]:tc.x)*z,Y=46+(VH-46)/2-(sel?clamp(sel[1],-140,170):tc.y)*z;town.s+=(z-town.s)*(pt.size?1:k);town.x+=(X-town.x)*(pt.size?1:k);town.y+=(Y-town.y)*(pt.size?1:k);
+  const side=sheet&&!$('sheet').hidden,room=VW-(side?365:0),sel=side&&(sheet.k==='b'||sheet.k==='n')?spot(sheet.v):null,k=!town.s?1:PCM?1-Math.exp(-real*14):Math.min(1,real*10);
+  if(PCM){const on=sel?sheet.k+sheet.v:'';if(on&&on!==town.on)uncover(sel);town.on=on}
+  const z=tc.z,hold=PCM?pan&&pan.mv:pt.size;
+  const X=PCM?townX()-tc.x*z:room/2-(sel?sel[0]:tc.x)*z,Y=townY()-(sel&&!PCM?clamp(sel[1],-140,170):tc.y)*z;town.s+=(z-town.s)*(hold?1:k);town.x+=(X-town.x)*(hold?1:k);town.y+=(Y-town.y)*(hold?1:k);
   g.translate(town.x,town.y);g.scale(town.s,town.s);
   const q=rng(77);for(let i=0;i<80;i++){const a=q()*TAU,d=480+q()*430;oval(g,i%2?'#86b858':'#6fa349',Math.cos(a)*d,Math.sin(a)*d*.66,50+q()*60,24+q()*30)}
   oval(g,'rgba(30,50,20,.3)',6,18,452,268);oval(g,'#a5a99f',0,9,446,262);oval(g,'#d3d5cb',0,-2,446,262);oval(g,'#a4c06c',0,0,430,247);
@@ -1274,7 +1305,7 @@ cv.addEventListener('pointerdown',e=>{if(PCM&&e.button===2){if(playing&&!paused&
   if(!playing)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}
   pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pt.size===2){const [a,b]=[...pt.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);drag=null;pan=null;return}
-  if(held)return;drag=null;pan={x:e.clientX,y:e.clientY,cx:view==='map'?cam.x:tc.x,cy:view==='map'?cam.y:tc.y,mv:false};
+  if(held)return;drag=null;if(PCM)still();pan={x:e.clientX,y:e.clientY,cx:view==='map'?cam.x:tc.x,cy:view==='map'?cam.y:tc.y,mv:false};
   if(view==='map'){const w=toW(e.clientX,e.clientY),h=hitAt(w);if(h&&((h.k==='city'&&h.e.id===0)||(h.k==='army'&&h.e.o===0)))drag={from:h.e,army:h.k==='army'?h.e:null,hero:null,on:false,sx:e.clientX,sy:e.clientY,w}}
 });
 cv.addEventListener('pointermove',e=>{e=XY(e);
@@ -1282,7 +1313,7 @@ cv.addEventListener('pointermove',e=>{e=XY(e);
   if(pt.size===2&&view==='town'){const [a,b]=[...pt.values()],d=Math.hypot(a.x-b.x,a.y-b.y);tc.z*=d/(pinch||d);pinch=d;tcFix();return}
   if(pt.size===2&&view==='map'){const [a,b]=[...pt.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,w=toW(mx,my);cam.z*=d/(pinch||d);pinch=d;camFix();const n=toW(mx,my);cam.x+=w.x-n.x;cam.y+=w.y-n.y;return}
   if(drag){dragMove(e);return}
-  if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(Math.hypot(dx,dy)>8)pan.mv=true;if(pan.mv&&view==='map'){cam.x=pan.cx-dx/cam.z;cam.y=pan.cy-dy/cam.z;camFix()}else if(pan.mv){if(sheet)closeSheet();tc.x=pan.cx-dx/tc.z;tc.y=pan.cy-dy/tc.z;tcFix()}}
+  if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(PCM&&!pan.mv){if(Math.hypot(dx,dy)>4){if(view!=='map'){tc.z=town.s;tc.x=(townX()-town.x)/town.s;tc.y=(townY()-town.y)/town.s;if(sheet)closeSheet()}pan.mv=true;regrab()}return}if(Math.hypot(dx,dy)>8)pan.mv=true;if(pan.mv&&view==='map'){cam.x=pan.cx-dx/cam.z;cam.y=pan.cy-dy/cam.z;camFix()}else if(pan.mv){if(sheet)closeSheet();tc.x=pan.cx-dx/tc.z;tc.y=pan.cy-dy/tc.z;tcFix()}}
 });
 function dragMove(e){drag.px=e.clientX;drag.py=e.clientY;if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10){drag.on=true;closeSheet()}if(drag.on)dragAim()}
 function dragAim(){drag.w=toW(drag.px,drag.py);const h=hitAt(drag.w,drag.army);drag.hit=h&&!(h.k==='army'&&h.e.o===0)&&!(h.k==='city'&&h.e.id===0&&!drag.army&&!drag.all)?h:null}
@@ -1305,7 +1336,8 @@ const up=e=>{e=XY(e);
   if(pan&&!pan.mv)tapAt(e.clientX,e.clientY);pan=null;
 };
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(view!=='map'){tc.z*=Math.exp(-e.deltaY*.0015);return tcFix()}const q=XY(e),w=toW(q.clientX,q.clientY);cam.z*=Math.exp(-e.deltaY*.0015);camFix();const n=toW(q.clientX,q.clientY);cam.x+=w.x-n.x;cam.y+=w.y-n.y},{passive:true});
+cv.addEventListener('wheel',e=>{if(PCM&&playing){const f=Math.exp(-clamp(e.deltaY,-600,600)*.0015),q={x:e.clientX/UI,y:e.clientY/UI};if(view!=='map')return townZoom(q,f);glide=null;spin={...q,z:zoomed((spin?spin.z:cam.z)*f)};return}
+  if(view!=='map'){tc.z*=Math.exp(-e.deltaY*.0015);return tcFix()}const q=XY(e),w=toW(q.clientX,q.clientY);cam.z*=Math.exp(-e.deltaY*.0015);camFix();const n=toW(q.clientX,q.clientY);cam.x+=w.x-n.x;cam.y+=w.y-n.y},{passive:true});
 function tapAt(x,y){
   if(view==='town')return tapTown((x-town.x)/town.s,(y-town.y)/town.s);
   const h=hitAt(toW(x,y)),all=allOn;allOn=false;if(!h){sel.clear();return closeSheet()}sfx('tap');
@@ -1345,7 +1377,7 @@ function pickHero(k,a,more){
   }
   allOn=false;if(a){setView('map');look(a)}openSheet('h',k)}
 addEventListener('pointercancel',e=>{if(held&&e.pointerId===held.id){held=null;drag=null}});
-$('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;cam.x=fx*(W+200)-100;cam.y=(.5+(fy-.5)*Math.min(r.width,r.height)/Math.max(r.width,r.height))*(W+200)-100;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
+$('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;const x=fx*(W+200)-100,y=(.5+(fy-.5)*Math.min(r.width,r.height)/Math.max(r.width,r.height))*(W+200)-100;if(PCM)return goTo(x,y,ev!==e);cam.x=x;cam.y=y;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
 
 // ---------- Mouse on a computer ----------
 // sel: the leaders the next right-click is for. hov: what the mouse is over, {x, y, h: map target, p: plot, el: page element}.
@@ -1666,9 +1698,9 @@ let toasts=[];
 function toast(s,e,bad){
   s=words(s);  if(!playing)return;if(bad||/yours|fallen|beat |joined/.test(s)){G.ev.push([+(G.t/60).toFixed(1),s]);if(G.ev.length>70)G.ev.shift()}if(bad)sfx('alert');const old=[...$('toast').children].find(b=>b.textContent===s);if(old)return;
   const b=document.createElement('button');b.textContent=s;if(bad)b.className='bad';
-  b.onclick=()=>{if(e){setView('map');cam.x=e.x;cam.y=e.y}b.remove()};$('toast').append(b);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>b.remove(),bad?5000:3000);
+  b.onclick=()=>{if(e){setView('map');if(PCM)look(e);else{cam.x=e.x;cam.y=e.y}}b.remove()};$('toast').append(b);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>b.remove(),bad?5000:3000);
 }
-function setView(v,keep){view=v;allOn=false;if(!keep)closeSheet();hud()}
+function setView(v,keep){if(v!==view){still();cut=true}view=v;allOn=false;if(!keep)closeSheet();hud()}
 $('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map')lookHome()};
 $('top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!playing)return;sfx('tap');if(b.dataset.r==='t')toBarracks();else if(MAT[b.dataset.r])fetchMat(b.dataset.r);else fetchRes(b.dataset.r)});
 $('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v==='gov')return openSheet('h',l.gov.k);if(v!=='free')return openSheet('b',+v);
@@ -1760,7 +1792,7 @@ function tourTick(dt){
   if(n.chase)tv.fly=flyTo(n.chase);if(busy)tv.fly=null;
   const goal=n.to||n.at;
   if(!busy&&!tv.fly&&!sheet&&goal&&!n.read){const b=aim(goal);if(b&&!goal.el&&(b.x+b.w/2<20||b.x+b.w/2>VW-20||b.y+b.h/2<60||b.y+b.h/2>VH-20)){if(goal.w)tv.fly=flyTo({x:goal.w[0],y:goal.w[1]});else{const o=spot(goal.p);tc.x=o[0];tc.y=o[1]}}}
-  if(tv.fly&&view==='map'){const k=Math.min(1,dt*5),f=tv.fly;cam.x+=(f.x-cam.x)*k;cam.y+=(f.y-cam.y)*k;cam.z+=(f.z-cam.z)*k;if(dist(cam,f)<1.5&&Math.abs(cam.z-f.z)<.01)tv.fly=null}
+  if(tv.fly&&view==='map'){glide=spin=null;const k=Math.min(1,dt*5),f=tv.fly;cam.x+=(f.x-cam.x)*k;cam.y+=(f.y-cam.y)*k;cam.z+=(f.z-cam.z)*k;if(dist(cam,f)<1.5&&Math.abs(cam.z-f.z)<.01)tv.fly=null}
   const html=tv.ask?`${face('tam')}<p>End the tour here? You can take it again from <b>How to play</b>.</p><footer><span></span><button data-t="stay">Keep going</button><button class="yes" data-t="end">End tour</button></footer>`
    :`${face(n.who||'tam')}<p>${n.t}</p><footer><span>${i+1} of ${TOUR.length}</span>${i+1<TOUR.length?`<button data-t="${n.no?'end':'ask'}">${n.no||'End tour'}</button>`:''}${n.read?`<button class="yes" data-t="next">${n.yes||'Next'}</button>`:'<button data-t="next">Skip step</button>'}</footer>`;
   const fresh=html!==tv.html;if(fresh){tv.html=html;show($('tBox'),html);tv.since=performance.now()}
@@ -1909,13 +1941,18 @@ addEventListener('keydown',e=>{
   const h=/^(Digit|Numpad)[1-4]$/.test(c)&&me().heroes[c.slice(-1)-1];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null,PCM&&e.shiftKey)}
 });
 function keyPan(dt){
-  if(!down.size||!playing||!$('menu').hidden)return;let x=0,y=0,z=(down.has('Equal')||down.has('NumpadAdd')?1:0)-(down.has('Minus')||down.has('NumpadSubtract')?1:0);
+  if(!playing||!$('menu').hidden){vel.x=vel.y=vel.z=0;return}if(!down.size&&!(PCM&&(vel.x||vel.y||vel.z)))return;let x=0,y=0,z=(down.has('Equal')||down.has('NumpadAdd')?1:0)-(down.has('Minus')||down.has('NumpadSubtract')?1:0);
   for(const c of down)if(PAN[c]){x+=PAN[c][0];y+=PAN[c][1]}
-  const c=view==='map'?cam:tc;c.z*=Math.exp(z*1.4*dt);c.x+=Math.sign(x)*560*dt/c.z;c.y+=Math.sign(y)*560*dt/c.z;if(view==='map')camFix();else tcFix();
+  const c=view==='map'?cam:tc;
+  if(PCM){ // speeds up and slows down instead of starting and stopping dead
+    x=Math.sign(x);y=Math.sign(y);const n=x&&y?Math.SQRT1_2:1,k=1-Math.exp(-dt*14),to=(o,v,e)=>{vel[o]+=(v-vel[o])*k;if(!v&&Math.abs(vel[o])<e)vel[o]=0};
+    if(x||y)glide=null;if(z)glide=spin=null;to('x',x*n*620,6);to('y',y*n*620,6);to('z',z*1.4,.02);
+    c.z*=Math.exp(vel.z*dt);c.x+=vel.x*dt/c.z;c.y+=vel.y*dt/c.z;if(view==='map')camFix();else tcFix();if(pan)regrab();if(drag&&drag.on)dragAim();return}
+  c.z*=Math.exp(z*1.4*dt);c.x+=Math.sign(x)*560*dt/c.z;c.y+=Math.sign(y)*560*dt/c.z;if(view==='map')camFix();else tcFix();
 }
 // Forget every finger, for when the phone never reports one lifting.
 function letGo(){pt.clear();drag=null;pan=null;held=null}
-function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=PCM?Math.min(1.5,TZ()):.84;sel.clear();hov=null;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.z=.8;lookHome();$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
+function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=PCM?Math.min(1.5,TZ()):.84;sel.clear();hov=null;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.z=.8;still();cut=true;lookHome();$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
 
 // ---------- Save ----------
 const saveOpt=()=>{try{keep(OPT,JSON.stringify(opt))}catch(e){}};
@@ -2006,22 +2043,29 @@ addEventListener('pagehide',save);
 // ---------- Loop ----------
 function resize(){const was=PCM,vw=VW,vh=VH;PCM=roomy();$('app').classList.toggle('pc',PCM);
   const w=innerWidth,h=innerHeight;UI=PCM?Math.min(Math.max(1,Math.min(w/1440,h/810))*(SIZES[opt.size]||SIZES[1])[1],w/1180,h/620):1;$('app').style.zoom=UI===1?'':UI;$('app').classList.toggle('short',h/UI<780);
-  if(was!==PCM){$('goal').style.left=$('crownbar').style.maxWidth='';sel.clear();hov=null;hudWas={};sheetHtml='';if(!$('menu').hidden&&$('mbox').dataset.k&&!$('xCode'))menu($('mbox').dataset.k)}VW=$('app').clientWidth;VH=$('app').clientHeight;DPR=Math.min(PCM?4:3,(devicePixelRatio||1)*UI);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+  if(was!==PCM){still();$('goal').style.left=$('crownbar').style.maxWidth='';sel.clear();hov=null;hudWas={};sheetHtml='';if(!$('menu').hidden&&$('mbox').dataset.k&&!$('xCode'))menu($('mbox').dataset.k)}VW=$('app').clientWidth;VH=$('app').clientHeight;DPR=Math.min(PCM?4:3,(devicePixelRatio||1)*UI);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   if(PCM&&was&&vw){cam.x+=(VW-vw)/2/cam.z;cam.y-=(VH-vh)/2/cam.z;camFix()}} // the lower left corner of the view stays where it was
 addEventListener('resize',resize);
 let was=0,acc=0,hudT=0,saveT=0,mt=0;
+// The game moves 30 times a second. On a computer armies are drawn between their last two places, so they are smooth on a fast monitor too.
+const trail=new WeakMap();
+function drawSmooth(dt){
+  if(!PCM||!playing)return drawMap(dt);const real=[],f=Math.min(1,acc*30);
+  for(const a of G.armies){const p=trail.get(a);if(!p||dist(p,a)>30)continue;real.push([a,a.x,a.y]);a.x=p.x+(a.x-p.x)*f;a.y=p.y+(a.y-p.y)*f}
+  try{drawMap(dt)}finally{for(const [a,x,y] of real){a.x=x;a.y=y}}
+}
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.1,(now-was)/1000||0);was=now;
   if(playing&&!paused&&!G.over&&!(G.tour&&tv&&tv.read)){
-    acc+=dt*opt.spd;G.meta.real+=dt;G.meta.spd[opt.spd]=(G.meta.spd[opt.spd]||0)+dt;while(acc>=1/30){step(1/30);acc-=1/30}
+    acc+=dt*opt.spd;G.meta.real+=dt;G.meta.spd[opt.spd]=(G.meta.spd[opt.spd]||0)+dt;while(acc>=1/30){if(PCM)for(const a of G.armies)trail.set(a,{x:a.x,y:a.y});step(1/30);acc-=1/30}
     if(G.over){save();setTimeout(()=>{if(playing&&G.over)menu('over')},900)}
     if((saveT+=dt)>5){saveT=0;save()}
   }
   if(drag&&drag.on){const e=46;let mx=0,my=0;if(drag.px<e)mx=-1;if(drag.px>VW-e)mx=1;if(drag.py<e+12)my=-1;if(drag.py>VH-e)my=1;if(mx||my){cam.x+=mx*340*dt/cam.z;cam.y+=my*340*dt/cam.z;camFix();dragAim()}}
-  keyPan(dt);
+  keyPan(dt);camTick(dt);
   if(!playing){mt+=dt;cam.z=.72;cam.x=LORDS[0].x+Math.sin(mt*.1)*40+290;cam.y=LORDS[0].y-20;if(PCM){cam.z=VH/1500;cam.x=W/2+Math.sin(mt*.1)*60;cam.y=W/2+Math.cos(mt*.07)*40}}
   tourTick(dt);
-  if(view==='town'&&playing)drawTown(paused?0:dt,dt);else drawMap(dt);
+  if(view==='town'&&playing)drawTown(paused?0:dt,dt);else drawSmooth(dt);
   if((hudT+=dt)>.12){hudT=0;music();if(playing){hud();if(view==='map')drawMini()}}
 }
 async function checkUpdate(){

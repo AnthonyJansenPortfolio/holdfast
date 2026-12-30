@@ -16,7 +16,7 @@ for(let i=0;i<4;i++)await key('Enter');ok('Enter starts a new game',await shut()
 await key('Space');ok('Space pauses',await box()==='pause'&&!await shut());await key('Space');ok('Space resumes',await shut());
 const s0=await p.evaluate(()=>HF.opt.spd);await key('KeyF');ok('F changes the speed',await p.evaluate(()=>HF.opt.spd)!==s0);
 const cam=()=>p.evaluate(()=>[HF.cam.x,HF.cam.y,HF.cam.z]);
-let a=await cam();await p.keyboard.down('KeyD');await w(400);await p.keyboard.up('KeyD');let z=await cam();ok('D moves right',z[0]>a[0]+30&&z[1]===a[1]);await w(100);ok('and stops when let go',(await cam())[0]===z[0]);
+let a=await cam();await p.keyboard.down('KeyD');await w(400);await p.keyboard.up('KeyD');await w(500);let z=await cam();ok('D moves right',z[0]>a[0]+30&&z[1]===a[1]);await w(100);ok('and stops when let go',(await cam())[0]===z[0]);
 a=await cam();await p.keyboard.down('Equal');await w(300);await p.keyboard.up('Equal');ok('+ zooms in',(await cam())[2]>a[2]);
 await key('1');ok('1 opens the first leader',await p.isVisible('#sheet'));await key('Escape');ok('Esc closes the panel',!await p.isVisible('#sheet')&&await shut());
 await key('KeyE');ok('E picks everyone',await p.evaluate(()=>!!document.querySelector('.hc.all.on')));await key('Escape');
