@@ -65,7 +65,7 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 | Android | Capacitor | `android/`, `mobile/bridge.js` | page storage, copied to SharedPreferences |
 | Windows, for Steam | Electron | `desktop/` | files, see `steam/README.md` |
 
-- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)` (false if the file could not be written), `remove(key)`, and `full()`, `isFull()`, `onFull(call)` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
+- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)` (false if the file could not be written), `remove(key)`, and `full()`, `isFull()`, `onFull(call)` on desktop. `quit()` is there on desktop and Android; without it `quitGame` saves and shows how to close the game. The game sets `back` for Android's back button. It is missing in a browser.
 - The desktop window zooms the page to 1440 by 810 points, the size the computer layout is drawn for. Zoom never goes below 80%.
 - Node 24 is needed. `npm ci` once, then:
   - `npm run desktop` plays it on this computer, `npm run desktop:build` on Windows makes `dist/win-unpacked/`.

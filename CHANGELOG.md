@@ -4,6 +4,13 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.24.0
+
+- **Save and quit in the pause menu,** on the computer and on the phone. The Windows and Android apps save and close.
+- **On an iPhone** a game can't close itself, so it saves, stops the music and tells you to swipe up. A browser that won't close the page tells you too.
+- If your game can't be saved, it asks before it quits.
+- The button that saves and goes back to the title screen is now called Main menu.
+
 ## 0.23.0
 
 - **A Settings page on the phone,** on the title screen and in the pause menu, with sliders for music and sound volume. They take the place of the Music and Sounds buttons. All the way down is off.

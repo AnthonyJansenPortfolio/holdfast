@@ -174,7 +174,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.23.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.24.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -1040,7 +1040,7 @@ function playBar(c,out,t,mood){
 }
 const danger=()=>G.armies.some(a=>a.o===0?a.st!=='flee'&&G.t-a.ht<3:a.tg&&a.tg.k==='city'&&a.tg.id===0&&a.st==='go'&&dist(a,me())<420)||G.t-me().ht<6;
 function music(){
-  if(!AC||AC.state!=='running')return;const t=AC.currentTime,m=mus,on=opt.mus;
+  if(!AC||AC.state!=='running')return;const t=AC.currentTime,m=mus,on=opt.mus&&$('mbox').dataset.k!=='bye';
   if(!m.bus){m.bus=AC.createGain();m.bus.gain.value=0;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;m.bus.connect(f).connect(AC.destination)}
   m.bus.gain.setTargetAtTime(on?m.vol*opt.musV*(playing&&paused&&$('mbox').dataset.k!=='settings'?.45:1):0,t,$('mbox').dataset.k==='settings'?.08:.5);
   if(!on)return;if(m.next<t)m.next=t+.1;
@@ -1946,7 +1946,9 @@ function menu(k){
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
   if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${unread.includes(KEY)?'<p>Another program is using your save file, so it can’t be opened yet. Your game is safe.</p><button class="go" data-m="again">Try again</button>':contBtn()+(hasSave()||list().length?'<div class="r"><button data-m="new">New game</button><button data-m="saves">Load game</button></div>':'<button class="go" data-m="new">New game</button>')}<div class="r"><button data-m="help">How to play</button>${unread.includes(KEY)?'':'<button data-m="codes">Save codes</button>'}<button data-m="settings">Settings</button></div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">Your current game is kept. You find it under Load game.</p>':''}<button class="go" data-m="start">Start</button>`;
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> '+(lost==='file'?'the save file can’t be written. The game keeps trying.':'this device has no room. Delete a game under Load game.'):prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r"><button data-m="settings">Settings</button>${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Quit without saving':'Save and quit to menu'}</button></div>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> '+(lost==='file'?'the save file can’t be written. The game keeps trying.':'this device has no room. Delete a game under Load game.'):prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r"><button data-m="settings">Settings</button>${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Leave without saving':'Main menu'}</button><button data-m="quit">${prac()||failing?'Quit':'Save and quit'}</button></div>`;
+  if(k==='unsaved')box.innerHTML=`<h2>Quit without saving?</h2><p>${lost==='file'?'The save file can’t be written':'This device has no room'}, so what you did since the last save would be lost.</p><button class="go" data-m="pause">Keep playing</button><button data-m="quit" data-v="1">Quit without saving</button>`;
+  if(k==='bye')box.innerHTML=`<h2>${failing?'You can leave now':'Your game is saved'}</h2><p>${keys?'You can close this window now.':'Swipe up from the bottom of the screen to close Rival Isles.'}</p><button class="go" data-m="${playing?'pause':'main'}">Back to the game</button>`;
   if(k==='settings')box.innerHTML=settingsPage();
   if(k==='saves'){const was=box.dataset.k===k&&box.querySelector('.saves'),y=was?was.scrollTop:0;box.innerHTML=savesPage();box.querySelector('.saves').scrollTop=y}
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${replaced()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1971,7 +1973,7 @@ $('mbox').addEventListener('click',e=>{
   if(m==='again')location.reload();if(m==='tour')startTour(hasSave()||unread.includes(KEY));if(m==='how'){howAt=+b.dataset.v;menu('help')}
   if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:crewOf(me()).map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
   if(m==='codes')menu('codes');
-  if(m==='full')fullScreen();if(m==='quit'){save();native.quit()}
+  if(m==='full')fullScreen();if(m==='quit')quitGame(!!b.dataset.v);
   if(m==='copy')copyCode();
   if(m==='paste')pasteCode();
   if(m==='undo'){const e=replaced();if(e)loadGame(e.k,'codes')}
@@ -1986,6 +1988,12 @@ $('mbox').addEventListener('click',e=>{
   if(m==='help'||m==='pause')menu(m);
   if(m==='main'){save();const done=G.over;playing=false;if(done)newGame(1);menu('main');paintLand()}
 });
+// The Windows and Android apps close. A page may only close itself if the browser agrees, and an iPhone never does: the game is saved, and 'bye' says how to close it.
+function quitGame(sure){
+  save();if(playing&&!prac()&&failing&&!sure)return menu('unsaved');
+  if(native&&native.quit)return native.quit();
+  menu('bye');if(!keys)return;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});window.close();
+}
 // In a browser too. Esc belongs to the game there where the browser allows it; holding it still leaves full screen.
 async function fullScreen(){
   if(desk)return native.full();

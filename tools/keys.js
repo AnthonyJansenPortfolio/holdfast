@@ -65,7 +65,7 @@ await ev(()=>{HF.G.tour.at='plot';HF.G.lords[0].q=[];for(const r of 'fws')HF.G.l
 {const save=await(async()=>{const q=await b.newPage();await q.goto(url);const s=await q.evaluate(()=>JSON.stringify(HF.G));await q.close();return s})();
 const c=await b.newContext({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),q=await c.newPage();q.on('pageerror',e=>errs.push('phone: '+e.message));
 await q.exposeFunction('boxSet',(k,v)=>{box[k]=v});await q.exposeFunction('boxAll',()=>box);await q.exposeFunction('boxDel',k=>{delete box[k]});const box={'holdfast.save.v1':save,'holdfast.opt.v1':'{"tiers":6,"toured":1,"mus":false}'};
-await q.addInitScript(()=>{const P={set:async({key,value})=>boxSet(key,value),remove:async({key})=>boxDel(key),keys:async()=>({keys:Object.keys(await boxAll())}),get:async({key})=>({value:(await boxAll())[key]??null})},A={addListener:(n,f)=>{window.pressBack=f},minimizeApp:()=>{window.left=true}};window.capacitorExports={Capacitor:{isNativePlatform:()=>true},registerPlugin:n=>n==='App'?A:P}});
+await q.addInitScript(()=>{const P={set:async({key,value})=>boxSet(key,value),remove:async({key})=>boxDel(key),keys:async()=>({keys:Object.keys(await boxAll())}),get:async({key})=>({value:(await boxAll())[key]??null})},A={addListener:(n,f)=>{window.pressBack=f},minimizeApp:()=>{window.left=true},exitApp:()=>{window.exited=true}};window.capacitorExports={Capacitor:{isNativePlatform:()=>true,getPlatform:()=>'android'},registerPlugin:n=>n==='App'?A:P}});
 await q.addInitScript(fs.readFileSync(path.join(__dirname,'../mobile/bridge.js'),'utf8'));
 await q.goto(url);await q.waitForTimeout(900);ok('a save lost from the page comes back from the app',await q.isVisible('[data-m=cont]')&&await q.evaluate(()=>!HF.opt.mus));
 await q.evaluate(()=>pressBack());ok('back on the title screen leaves the app',await q.evaluate(()=>window.left===true));
@@ -77,6 +77,7 @@ const slots=()=>Object.keys(box).filter(k=>/slot/.test(k)).length,leave=async()=
 await leave();await q.tap('[data-m=keep]');await leave();ok('a saved game is copied to the app',slots()===1);
 await q.tap('[data-m=saves]');await q.waitForTimeout(400);await q.tap('[data-m=del]');await q.evaluate(()=>pressBack());ok('back answers no to Delete',await q.isVisible('[data-m=load]'));
 await q.waitForTimeout(400);await q.tap('[data-m=del]');await q.waitForTimeout(400);await q.tap('[data-m=delyes]');await q.waitForTimeout(200);ok('deleting takes it out of the app at once',slots()===0);
+await q.evaluate(()=>{HF.begin();HF.G.lords[0].res.w=654;HF.menu('pause')});await q.tap('[data-m=quit]');await q.waitForTimeout(400);ok('Save and quit closes the Android app, with the save stored first',await q.evaluate(()=>window.exited===true)&&Math.round(JSON.parse(box['holdfast.save.v1']).lords[0].res.w)===654);
 await q.evaluate(()=>localStorage.clear());await q.goto('about:blank');await q.goto(url);await q.waitForTimeout(900);ok('and it stays gone after the page loses its storage',await q.isVisible('[data-m=cont]')&&await q.evaluate(()=>!Object.keys(localStorage).some(k=>/slot/.test(k))));await c.close()}
 
 // A weak signal: the second visit gets no answer, and the stored copy opens anyway.

@@ -20,6 +20,8 @@ await p.evaluate(()=>{HF.G.lords[0].res.w=777});await p.keyboard.press('Escape')
 const file=path.join(dir,'holdfast.save.v1.json');ok('pausing writes the save file',fs.existsSync(file)&&Math.round(JSON.parse(fs.readFileSync(file,'utf8')).lords[0].res.w)===777);await a.close();
 const g=JSON.parse(fs.readFileSync(file,'utf8'));g.lords[0].res.w=555;fs.writeFileSync(file,JSON.stringify(g)); // as if Steam Cloud brought a newer one
 [a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);ok('a save from another computer is used',Math.abs(await p.evaluate(()=>HF.G.lords[0].res.w)-555)<20);await a.close();
+// Save and quit in the pause menu.
+[a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);await p.evaluate(()=>{HF.G.lords[0].res.w=432});await p.keyboard.press('Escape');{const gone=new Promise(r=>{a.on('close',()=>r(true));setTimeout(()=>r(false),8000)});await p.click('[data-m=quit]').catch(()=>{});const closed=await gone;ok('Save and quit in the pause menu closes the app',closed);if(!closed)await a.close();ok('and the game is in the file',Math.abs(JSON.parse(fs.readFileSync(file,'utf8')).lords[0].res.w-432)<5)}
 // Saved games are files of their own. Deleting one deletes its file, and it stays gone.
 const slot=n=>path.join(dir,`holdfast.slot.${n}.json`);
 [a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.click('[data-m=keep]');ok('Save game works, and the game says so',/Saved/.test(await p.innerText('#mbox'))&&!/not being saved/.test(await p.innerText('#mbox')));ok('Save game writes a file',fs.existsSync(slot(1))&&JSON.parse(fs.readFileSync(slot(1),'utf8')).game.lords.length===4);

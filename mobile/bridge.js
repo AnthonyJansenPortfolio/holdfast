@@ -8,8 +8,8 @@
   // null means deleted. What fails is tried again next time, unless something newer is waiting by then.
   const flush = () => {
     const all = [...waiting]; waiting.clear();
-    for (const [key, value] of all) (value === null ? Preferences.remove({ key }) : Preferences.set({ key, value }))
-      .catch(e => { console.error('Could not save: ' + e.message); if (!waiting.has(key)) waiting.set(key, value); });
+    return Promise.all(all.map(([key, value]) => (value === null ? Preferences.remove({ key }) : Preferences.set({ key, value }))
+      .catch(e => { console.error('Could not save: ' + e.message); if (!waiting.has(key)) waiting.set(key, value); })));
   };
   setInterval(flush, 30000);
   addEventListener('pagehide', () => setTimeout(flush));
@@ -18,6 +18,8 @@
   const native = window.holdfastNative = { kind: 'mobile', store: (k, v) => { waiting.set(k, v); }, back: null,
     // At once, so a deleted game can't come back from here. The rest goes along, in case it was moved out of the deleted one.
     remove: k => { waiting.delete(k); waiting.set(k, null); flush(); } };
+  // Android only: Apple does not let an app close itself. Leaves once the second copy is written, or after a second.
+  if (Capacitor.getPlatform() === 'android') native.quit = () => Promise.race([flush(), new Promise(r => setTimeout(r, 1000))]).then(() => App.exitApp());
   App.addListener('backButton', () => { if (!native.back || !native.back()) App.minimizeApp(); });
 
   // Only when the page's storage is empty: otherwise it is the newer one.

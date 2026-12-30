@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.22.1. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.24.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -45,16 +45,15 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - The spare save from before is in the list. `tools/saves.js`, `tools/keys.js` (phone apps) and `tools/desktop.js` check all of it.
 - Not checked: real phones, and Steam Cloud between two computers.
 
-## Next, in this order
+## Done in 0.24.0
 
-The owner asked for Quit on December 30, 2026. None of these has been started.
+- Save and quit in the pause menu, on every device. In a browser it closes the page if the browser allows it, and otherwise says to close it.
 
-### 1. Quit
+## Next
 
-- The Windows app has Quit on the title screen only. Add it to the pause menu.
-- In a browser, a page often may not close itself. Show Quit only in the Windows app and the installed web app, and say to press Alt+F4 if closing fails. Not tried yet.
+None of these has been started.
 
-### 2. Later
+### Later
 
 - The whole city beside the map.
 - Changing keys, on the Settings page. All keys are in one list, `KEYS` in `index.html`.
