@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.anthonyjansenportfolio.holdfast",
+  "appName": "Holdfast",
+  "webDir": "www",
+  "backgroundColor": "#14302c",
+  "ios": {"contentInset": "never", "scrollEnabled": false}
+}

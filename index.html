@@ -13,8 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="touch-icon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700&display=swap" rel="stylesheet">
 <style>
+/* Fonts come with the game, so it starts without a connection. Licenses are in fonts/. */
+@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:800;font-display:swap;src:url(fonts/alegreya-sans-800.woff2) format('woff2')}
+@font-face{font-family:'Grenze Gotisch';font-weight:700;font-display:swap;src:url(fonts/grenze-gotisch-700.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#14302c;--card:#1f443e;--line:#37665d;--ink:#f6f7ee;--mute:#aecabf;--acc:#ffc93c;--bad:#ff8674;--good:#9be070}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -23,6 +27,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 'Alegreya 
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-weight:700}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45}
+@media(hover:hover) and (pointer:fine){button:hover:not(:disabled){filter:brightness(1.12)}}
+.how kbd{font:800 15px/1.2 inherit;font-family:inherit;color:var(--acc);white-space:nowrap}#menu .how.keys div{grid-template-columns:104px 1fr;padding:6px 12px}
 .go{background:var(--acc);color:#2b2100;border-color:var(--acc);font-size:18px;font-weight:800;min-height:50px;width:100%}
 svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg.c{width:21px;height:21px;vertical-align:-5px}
 /* Always horizontal: held upright, the whole game is turned a quarter turn (XY in the script turns touches to match). */
@@ -133,7 +139,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.15.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.16.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -304,6 +310,10 @@ const GOALS=[
  ['end','Take every rival city, or hold the Crown Keep for 8 minutes','f',0,()=>false]];
 
 // ---------- State ----------
+// The iOS, Android and desktop apps set window.holdfastNative before this script; in a browser it is null. See "Apps" in README.md.
+const native=window.holdfastNative||null,desk=!!native&&native.kind==='desktop',keys=desk||matchMedia('(hover:hover) and (pointer:fine)').matches;
+// Everything worth keeping goes through here, so the apps can also write it to a file of their own.
+const keep=(k,v)=>{localStorage.setItem(k,v);if(native)native.store(k,v)};
 let G=null,playing=false,opt={snd:true,mus:true,diff:1,spd:1};
 try{opt={...opt,tiers:3,...JSON.parse(localStorage.getItem(OPT)||'{"tiers":6}')}}catch(e){}
 if(opt.tiers!==6){if(opt.diff===2)opt.diff=3;opt.tiers=6} // before 0.6.0 there were three tiers and Hard was number 2
@@ -1278,7 +1288,9 @@ $('heroes').addEventListener('pointerdown',e=>{const q=XY(e);
   drag={from:a||me(),army:a,hero:h.k,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a,k:h.k};
 });
 addEventListener('pointermove',e=>{if(!held||e.pointerId!==held.id||!drag)return;const was=drag.on;dragMove(XY(e));if(drag.on&&!was&&view!=='map')setView('map',true)});
-addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(k==='all'){allOn=!allOn;closeSheet();hud();if(allOn)toast('Now tap a target for everyone, or your city to call them home');return}allOn=false;if(a){setView('map');cam.x=a.x+150/cam.z;cam.y=a.y}openSheet('h',k)});
+addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(k==='all')pickAll();else pickHero(k,a)});
+function pickAll(){allOn=!allOn;closeSheet();hud();if(allOn)toast('Now tap a target for everyone, or your city to call them home')}
+function pickHero(k,a){allOn=false;if(a){setView('map');cam.x=a.x+150/cam.z;cam.y=a.y}openSheet('h',k)}
 addEventListener('pointercancel',e=>{if(held&&e.pointerId===held.id){held=null;drag=null}});
 $('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;cam.x=fx*(W+200)-100;cam.y=(.5+(fy-.5)*80/92)*(W+200)-100;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
 
@@ -1645,6 +1657,7 @@ const HOW=[
  ['Heroes',[['charm','Leaders learn by gathering and fighting, and your Governor with them. Every 3 levels, pick a perk.'],['armor','Bandit camps drop iron, hide and gems. An Armory makes gear of them.'],['k','A Governor runs your city and four leaders go out. Swap them before each island: newcomers take over level, skill and gear.']]],
  ['Lands',[['h','Villages pay you every second for as long as you hold them.'],['charm','The four special lands strengthen your whole kingdom and bring in materials.'],['x','Rivals want them too. Tap your own to post troops there, with or without the hero.']]],
  ['Winning',[['k','Take all three rival cities, or hold the Crown Keep for 8 minutes once its gates open at minute 30.'],['i','Every city is shielded for the first 15 minutes. If yours is breached you lose supplies. The 4th breach ends your rule, or the 3rd on Brutal and Legend.'],['m','After a win you choose the next island. Each kind has a rule of its own, and leaves you a lasting reward.']]]];
+if(keys)HOW.push(['Keys',[['Space','Pause and resume'],['1 2 3 4','Your leaders, from left to right'],['E','Everyone, like the All card'],['C','City and map'],['F','Game speed'],['W A S D','Move around. Arrows work too.'],['+ and −','Zoom, or use the wheel'],['Enter','The yellow button'],['Esc','Close, go back, pause'],...(desk?[['F11','Full screen on and off']]:[])]]);
 let howAt=0;
 // The two pages before an island: a Governor, then four leaders. to: what happens after, 'new', 'sail', 'retry' or 'now' (a save from before 0.14.0).
 let team=null,dest=null; // dest: where to sail, {tw, diff}
@@ -1681,12 +1694,12 @@ function teamGo(){
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div><p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div>${desk?'<div class="r"><button data-m="full">Full screen</button><button data-m="quit">Quit</button></div>':''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button></div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>${desk?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
-  if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how">${HOW[howAt][1].map(x=>`<div>${ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
+  if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg" style="grid-template-columns:repeat(${HOW.length},1fr)">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how${HOW[howAt][0]==='Keys'?' keys':''}">${HOW[howAt][1].map(x=>`<div>${HOW[howAt][0]==='Keys'?`<kbd>${x[0]}</kbd>`:ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
   if(k==='dest')box.innerHTML=destPage();
   if(k==='gov'||k==='lead')box.innerHTML=teamPage(k);
   if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}. Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}.</p>${G.over.win||G.free?`<p>${G.tw.length>1?'Your armies now hit 3% harder.':(G.troph||[]).includes(G.tw[0])?'':`<b style="color:var(--acc)">You won the ${TW[G.tw[0]].gift}:</b> ${TW[G.tw[0]].what}, for good.`} Heroes keep everything, ships hold ${CARRY} of each material. Next, stronger rivals${lvCap(G.isl+1)>lvCap()?`, level ${lvCap(G.isl+1)} heroes`:''}${tierCap(G.isl+1)>tierCap()?` and ${TIER[tierCap(G.isl+1)][0]} gear`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
@@ -1706,6 +1719,7 @@ $('mbox').addEventListener('click',e=>{
   if(m==='tour')startTour(hasSave());if(m==='how'){howAt=+b.dataset.v;menu('help')}
   if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:crewOf(me()).map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
   if(m==='codes')menu('codes');
+  if(m==='full')native.full();if(m==='quit'){save();native.quit()}
   if(m==='copy')copyCode();
   if(m==='paste')pasteCode();
   if(m==='undo'){const o=prevSave();setPrev(rawSave());putSave(o);if(load()){begin();if(G.over)menu('over')}}
@@ -1716,14 +1730,52 @@ $('mbox').addEventListener('click',e=>{
   if(m==='help'||m==='pause')menu(m);
   if(m==='main'){save();const done=G.over;playing=false;if(done)newGame(1);menu('main');paintLand()}
 });
+// ---------- Keyboard, and the back button on Android ----------
+// One step back: close what is open, or pause. False on the title screen and at the end of a match, where there is nothing to go back to.
+function goBack(){
+  if(!$('menu').hidden){
+    const k=$('mbox').dataset.k;if(k==='main'||k==='over')return false;
+    const b=$('mbox').querySelector(k==='pause'?'[data-m=resume]':'[data-m=teamback],[data-m=over],[data-m=pause],[data-m=main]');if(b)b.click();return true;
+  }
+  if(drag||allOn){letGo();allOn=false;hud();return true}
+  if(sheet){closeSheet();return true}
+  if(view!=='map'){setView('map');return true}
+  if(!G.over)menu('pause');return true;
+}
+if(native)native.back=goBack;
+// A click leaves no focus behind, so Space and Enter belong to the game unless someone moves around with Tab.
+addEventListener('click',e=>{const b=document.activeElement;if(e.detail&&b&&b.tagName==='BUTTON')b.blur()});
+const down=new Set(),PAN={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],Equal:0,NumpadAdd:0,Minus:0,NumpadSubtract:0};
+addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>down.clear());
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;audio();
+  const f=document.activeElement,c=e.code;if(c==='Escape'){e.preventDefault();if(!e.repeat)goBack();return}
+  if(f&&f.tagName==='TEXTAREA'||f&&f.tagName==='INPUT'&&c.startsWith('Arrow'))return;
+  if((c==='Enter'||c==='Space')&&f&&f.tagName==='BUTTON')return;
+  if(c in PAN){down.add(c);return}
+  if(e.repeat)return;
+  const open=!$('menu').hidden;
+  if(c==='Enter'||c==='NumpadEnter'){const b=(open?$('mbox'):$('sheet')).querySelector('.go:not(:disabled)');if(b&&(open||sheet)){e.preventDefault();b.click()}return}
+  if(c==='Space'){e.preventDefault();if(!open)$('bPause').click();else if($('mbox').dataset.k==='pause')goBack();return}
+  if(open||!playing||G.over||drag)return;
+  if(c==='KeyF')$('bSpeed').click();
+  if(c==='KeyC')$('bView').click();
+  if(c==='KeyE'){sfx('tap');pickAll()}
+  const h=/^(Digit|Numpad)[1-4]$/.test(c)&&me().heroes[c.slice(-1)-1];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null)}
+});
+function keyPan(dt){
+  if(!down.size||!playing||!$('menu').hidden)return;let x=0,y=0,z=(down.has('Equal')||down.has('NumpadAdd')?1:0)-(down.has('Minus')||down.has('NumpadSubtract')?1:0);
+  for(const c of down)if(PAN[c]){x+=PAN[c][0];y+=PAN[c][1]}
+  const c=view==='map'?cam:tc;c.z*=Math.exp(z*1.4*dt);c.x+=Math.sign(x)*560*dt/c.z;c.y+=Math.sign(y)*560*dt/c.z;if(view==='map')camFix();else tcFix();
+}
 // Forget every finger, for when the phone never reports one lifting.
 function letGo(){pt.clear();drag=null;pan=null;held=null}
 function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
 
 // ---------- Save ----------
-const saveOpt=()=>{try{localStorage.setItem(OPT,JSON.stringify(opt))}catch(e){}};
-const rawSave=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},putSave=j=>{try{localStorage.setItem(KEY,j);return true}catch(e){return false}};
-const PREV='holdfast.save.prev',prevSave=()=>{try{return localStorage.getItem(PREV)}catch(e){return null}},setPrev=j=>{try{if(j)localStorage.setItem(PREV,j)}catch(e){}};
+const saveOpt=()=>{try{keep(OPT,JSON.stringify(opt))}catch(e){}};
+const rawSave=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},putSave=j=>{try{keep(KEY,j);return true}catch(e){return false}};
+const PREV='holdfast.save.prev',prevSave=()=>{try{return localStorage.getItem(PREV)}catch(e){return null}},setPrev=j=>{try{if(j)keep(PREV,j)}catch(e){}};
 function save(){if(!playing||!G||prac())return;putSave(JSON.stringify(G))}
 const saveOver=()=>putSave(JSON.stringify(G)); // keeps the heroes for the next island
 const hasSave=()=>!!rawSave();
@@ -1774,7 +1826,7 @@ function migrate(g){
 }
 function load(){
   const raw=rawSave();if(!raw)return false;
-  try{const g=JSON.parse(raw);if(g.v<SCHEMA)try{localStorage.setItem('holdfast.save.before-v'+SCHEMA,raw)}catch(e){}G=migrate(g);nameRivals(G.isl);return true}catch(e){return false}
+  try{const g=JSON.parse(raw);if(g.v<SCHEMA)try{keep('holdfast.save.before-v'+SCHEMA,raw)}catch(e){}G=migrate(g);nameRivals(G.isl);return true}catch(e){return false}
 }
 // Save codes: HOLD1, z (compressed) or p (plain), the game version, a checksum and the data, split by dots... see tools/decode.js.
 const hash=b=>{let h=2166136261;for(const x of b)h=Math.imul(h^x,16777619)>>>0;return h.toString(36)};
@@ -1794,7 +1846,7 @@ async function decode(code){
 let myCode='';const say=t=>{if($('xMsg'))$('xMsg').textContent=t};
 async function copyCode(){
   if(!myCode)return say('Still preparing the code. Try again in a second.');
-  try{await navigator.clipboard.writeText(myCode);say(`Copied, ${fmt(myCode.length)} characters. Paste it somewhere safe, or to Claude.`)}
+  try{await navigator.clipboard.writeText(myCode);say(`Copied, ${fmt(myCode.length)} characters. Paste it somewhere safe${native?'':', or to Claude'}.`)}
   catch(e){$('xCode').value=myCode;$('xCode').focus();$('xCode').select();say('Select all of the text and copy it.')}
 }
 async function pasteCode(){
@@ -1818,13 +1870,14 @@ function frame(now){
     if((saveT+=dt)>5){saveT=0;save()}
   }
   if(drag&&drag.on){const e=46;let mx=0,my=0;if(drag.px<e)mx=-1;if(drag.px>VW-e)mx=1;if(drag.py<e+12)my=-1;if(drag.py>VH-e)my=1;if(mx||my){cam.x+=mx*340*dt/cam.z;cam.y+=my*340*dt/cam.z;camFix();dragAim()}}
+  keyPan(dt);
   if(!playing){mt+=dt;cam.z=.72;cam.x=LORDS[0].x+Math.sin(mt*.1)*40+290;cam.y=LORDS[0].y-20}
   tourTick(dt);
   if(view==='town'&&playing)drawTown(paused?0:dt,dt);else drawMap(dt);
   if((hudT+=dt)>.12){hudT=0;music();if(playing){hud();if(view==='map')drawMini()}}
 }
 async function checkUpdate(){
-  if(location.protocol==='file:')return;
+  if(native||location.protocol==='file:')return; // the stores update the apps
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).version||'');if(v&&v!==VERSION){$('upd').textContent=`Tap to update to ${v}`;$('upd').hidden=false}}catch(e){}
 }
 $('upd').onclick=()=>{save();location.reload()};

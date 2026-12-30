@@ -1,0 +1,24 @@
+{
+  "name": "holdfast",
+  "version": "0.16.0",
+  "description": "An ad-free single-player kingdom strategy game.",
+  "author": "Anthony Jansen",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "web": "node tools/web.js",
+    "desktop": "npm run web && electron .",
+    "desktop:build": "npm run web && electron-builder --publish never",
+    "mobile": "npm run web && cap sync"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

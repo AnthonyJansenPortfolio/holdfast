@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<g id="ground"><path fill="#ffc93c" d="M0 0h512v512H0z"/><ellipse cx="256" cy="512" rx="430" ry="160" fill="#87b957"/></g>
+<g id="castle">
+<path fill="#caccca" d="M102 214h52v185h-52zM327 214h52v185h-52z"/><path fill="#a2a7a3" d="M153 214h32v185h-32zM379 214h31v185h-31z"/>
+<path fill="#2f7de1" d="M87 215l56-87 57 87zM312 215l57-87 56 87z"/>
+<path fill="#e6e8df" d="M184 153h93v155h-93zM179 123h41v41h-41zM235 123h42v41h-42zM292 123h41v41h-41z"/><path fill="#c4c6be" d="M276 153h52v155h-52z"/><path fill="#e6e8df" d="M292 123h41v41h-41z"/>
+<path fill="#3c3f49" d="M240 205h31v51h-31z"/><path fill="#d3d5cb" d="M113 307h286v102H113z"/><path fill="#4b2e1b" d="M215 409v-61a41 41 0 0 1 82 0v61z"/>
+<path fill="#5c3b22" d="M251 41h10v92h-10z"/><path fill="#d63c31" d="M261 41l76 26-76 25z"/>
+</g></svg>

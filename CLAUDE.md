@@ -1,12 +1,16 @@
 # Notes for Claude
 
-Holdfast is an original, ad-free solo kingdom strategy game for phones.
+Holdfast is an original, ad-free solo kingdom strategy game for phones, and since 0.16.0 for computers too.
 Read `README.md` first, then the top of `CHANGELOG.md`.
 
 - The owner plays on an iPhone 16 Pro (402×874 points) from the home screen, horizontal only,
   including when the phone is held upright.
-  Design and test for that screen only, and mind the safe areas (Dynamic Island).
-- Everything is in `index.html`. No build step, no dependencies.
+  Design for that screen first, and mind the safe areas (Dynamic Island). The same page also runs as an
+  iOS, Android and Steam app, so check that new screens work with a mouse and keyboard at 960 by 540 points.
+- Everything in the game is in `index.html`. The website has no build step and no dependencies. Only the apps
+  have them: see "Apps" in `README.md`. Never fork the game for one platform.
+- Save through `keep(key, text)`, never `localStorage.setItem`, or the apps lose the save.
+- Never load anything from another site.
 - Every release bumps `VERSION` in `index.html` and `version.json` to the same
   number and adds a player-facing `CHANGELOG.md` entry.
 - GitHub Pages serves `main` at https://anthonyjansenportfolio.github.io/holdfast/
@@ -16,6 +20,7 @@ Read `README.md` first, then the top of `CHANGELOG.md`.
 - Never commit screenshots or scratch files.
 - Until December 2026 this game lived in the `Portfolio` repo, under `holdfast/`.
 - Test with `node tools/smoke.js`, `tools/orders.js`, `tools/saves.js`,
-  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js` and `tools/rivals.js`. They can run at the same time.
+  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js`, `tools/rivals.js` and `tools/keys.js`. They can run at the same time.
+  After a change to `desktop/`, `mobile/` or `sw.js`, also `npm run web` and `node tools/desktop.js`. GitHub's Apps workflow builds and starts every app.
 - The owner wants finished, tested updates released to `main` without being asked
   each time.

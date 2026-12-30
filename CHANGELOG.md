@@ -2,6 +2,12 @@
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.16.0
+
+- **Holdfast can now be built as an app for iPhone, iPad and Android, and as a computer game for Steam.** It is one game everywhere, and save codes move your kingdom between them.
+- **Play with a keyboard on a computer.** Space pauses, 1 to 4 pick a leader, W A S D moves the map, and Esc goes back. The full list is under How to play, Keys.
+- **The game opens on a weak signal.** If the connection doesn't answer within 4 seconds, the copy on your phone opens instead of a blank screen. It also no longer waits for fonts from another site.
+
 ## 0.15.1
 
 - **Rivals no longer march on you, turn around and march again, over and over.** They used one rule to set out and a stricter one to keep going. Both now use the same battle forecast.

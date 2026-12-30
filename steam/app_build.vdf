@@ -1,0 +1,13 @@
+"AppBuild"
+{
+	"AppID" "APP_ID"
+	"Desc" "Holdfast"
+	"ContentRoot" "../dist/"
+	"BuildOutput" "../dist/steam/"
+	"Depots"
+	{
+		"DEPOT_WINDOWS" { "FileMapping" { "LocalPath" "win-unpacked/*" "DepotPath" "." "recursive" "1" } }
+		"DEPOT_LINUX" { "FileMapping" { "LocalPath" "linux-unpacked/*" "DepotPath" "." "recursive" "1" } }
+		"DEPOT_MAC" { "FileMapping" { "LocalPath" "mac-universal/*" "DepotPath" "." "recursive" "1" } }
+	}
+}

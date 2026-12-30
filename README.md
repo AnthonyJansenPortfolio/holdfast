@@ -1,6 +1,6 @@
 # Holdfast
 
-A single-player kingdom strategy game for phones: build a city, drag heroes and
+A single-player kingdom strategy game for phones and computers: build a city, drag heroes and
 armies over an island, and outlast three computer lords who play by the same
 rules. Target device: iPhone 16 Pro, horizontal only. Working title.
 
@@ -8,7 +8,8 @@ rules. Target device: iPhone 16 Pro, horizontal only. Working title.
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
   Share → Add to Home Screen.
 
-Same setup as Spire: everything is in `index.html`, no build step.
+Same setup as Spire: everything is in `index.html`, no build step for the website.
+The same page is also the iOS, Android and Steam app: see Apps.
 
 - **Test:** `node tools/smoke.js [screenshot folder]`
 - **Armies and the All card:** `node tools/orders.js [screenshot folder]`
@@ -16,6 +17,7 @@ Same setup as Spire: everything is in `index.html`, no build step.
 - **Menus fit the screen:** `node tools/menus.js [screenshot folder]`
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
+- **Keyboard, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
@@ -37,6 +39,33 @@ Design rules from the owner:
 - No long build timers (3 minutes at most). Gathered loads speed up the builders,
   so there is always a reason to be out on the map.
 - It should be a game to get lost in for a long time.
+
+## Apps
+
+One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (never committed) and gives every app the version in `version.json`.
+
+| | Made with | Folder | Saves |
+| --- | --- | --- | --- |
+| iPhone, iPad | Capacitor | `ios/`, `mobile/bridge.js` | page storage, copied to UserDefaults |
+| Android | Capacitor | `android/`, `mobile/bridge.js` | page storage, copied to SharedPreferences |
+| Windows, macOS, Linux, Steam Deck | Electron | `desktop/` | files, see `steam/README.md` |
+
+- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
+- The desktop window zooms the page so at least 900 by 540 points fit.
+- Node 24 is needed. `npm ci` once, then:
+  - `npm run desktop` plays it on this computer, `npm run desktop:build` makes `dist/`.
+  - `npm run mobile` updates both phone projects. Then `npx cap open ios` (a Mac with Xcode) or `npx cap open android` (Android Studio).
+- `.github/workflows/apps.yml` builds and starts all of them on every push. The builds are under Artifacts: the `.apk` can be installed on an Android phone as it is.
+- `node tools/icons.js` redraws the app icons from `tools/icon.svg`.
+- An app only changes when a new version goes to its store. The website still updates on every push to `main`.
+
+### Before the first release
+
+1. **Choose the final name.** Holdfast is a working title, and Steam already has a game called Holdfast: Nations At War.
+2. **Then the app ID**, `io.github.anthonyjansenportfolio.holdfast`, in `capacitor.config.json`, `electron-builder.json`, `android/` and `ios/`. It can never change after the first upload.
+3. **Accounts:** Apple Developer Program, Google Play Console, and Steamworks with its fee per game.
+4. **Signing:** Xcode does it for iOS once you pick your team. For Android, make a keystore and `android/keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Neither is ever committed. Keep a backup.
+5. **Store pages:** screenshots, a description, an age rating, and the privacy policy at `/holdfast/privacy.html`.
 
 ## The tour
 
