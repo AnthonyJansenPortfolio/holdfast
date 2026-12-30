@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the debug app on a running emulator, starts it and looks for the title screen. Used by .github/workflows/apps.yml.
-ID=io.github.anthonyjansenportfolio.holdfast
+ID=io.github.anthonyjansenportfolio.rivalisles
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb logcat -c
 adb shell am start -W -n $ID/.MainActivity || exit 1

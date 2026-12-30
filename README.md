@@ -1,8 +1,8 @@
-# Holdfast
+# Rival Isles
 
 A single-player kingdom strategy game for phones and computers: build a city, drag heroes and
 armies over an island, and outlast three computer lords who play by the same
-rules. Target device: iPhone 16 Pro, horizontal only. Working title.
+rules. Target device: iPhone 16 Pro, horizontal only.
 
 - **Play:** https://anthonyjansenportfolio.github.io/holdfast/
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
@@ -61,11 +61,16 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 
 ### Before the first release
 
-1. **Choose the final name.** Holdfast is a working title, and Steam already has a game called Holdfast: Nations At War.
-2. **Then the app ID**, `io.github.anthonyjansenportfolio.holdfast`, in `capacitor.config.json`, `electron-builder.json`, `android/` and `ios/`. It can never change after the first upload.
+1. **Check the name** in every store and in the trademark search at uspto.gov. A web search in December 2026 found no other game called Rival Isles.
+2. **Settle the app ID**, `io.github.anthonyjansenportfolio.rivalisles`, in `capacitor.config.json`, `electron-builder.json`, `android/` and `ios/`. It can never change after the first upload.
 3. **Accounts:** Apple Developer Program, Google Play Console, and Steamworks with its fee per game.
 4. **Signing:** Xcode does it for iOS once you pick your team. For Android, make a keystore and `android/keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Neither is ever committed. Keep a backup.
 5. **Store pages:** screenshots, a description, an age rating, and the privacy policy at `/holdfast/privacy.html`.
+
+## The old name
+
+The game was called Holdfast until 0.17.0. The old name stays, on purpose, where changing it would lose saves or break links:
+the web address and this repo, the `holdfast.*` storage keys, `HOLD1` save codes, and `window.holdfastNative`.
 
 ## The tour
 

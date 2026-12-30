@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.anthonyjansenportfolio.holdfast",
-  "productName": "Holdfast",
+  "appId": "io.github.anthonyjansenportfolio.rivalisles",
+  "productName": "Rival Isles",
   "directories": {
     "output": "dist"
   },
@@ -20,6 +20,6 @@
     "target": [
       "dir"
     ],
-    "executableName": "Holdfast"
+    "executableName": "RivalIsles"
   }
 }

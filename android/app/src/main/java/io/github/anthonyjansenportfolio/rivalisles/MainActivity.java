@@ -1,4 +1,4 @@
-package io.github.anthonyjansenportfolio.holdfast;
+package io.github.anthonyjansenportfolio.rivalisles;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

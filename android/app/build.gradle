@@ -13,13 +13,13 @@ def keysFile = rootProject.file('keystore.properties')
 if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
 
 android {
-    namespace = "io.github.anthonyjansenportfolio.holdfast"
+    namespace = "io.github.anthonyjansenportfolio.rivalisles"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.anthonyjansenportfolio.holdfast"
+        applicationId "io.github.anthonyjansenportfolio.rivalisles"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1600
-        versionName "0.16.0"
+        versionCode 1700
+        versionName "0.17.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

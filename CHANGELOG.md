@@ -1,6 +1,12 @@
-# Holdfast changelog
+# Rival Isles changelog
+
+The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
+
+## 0.17.0
+
+- **The game has its name: Rival Isles.** Holdfast was only a working title. Your saved game, your save codes and the web address all stay the same.
 
 ## 0.16.0
 

@@ -6,7 +6,7 @@ const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
 const start=async()=>{const a=await _electron.launch({executablePath:built&&path.resolve(built)||require(path.join(root,'node_modules/electron')),args:[...(built?[]:[root]),...(process.platform==='linux'?['--no-sandbox']:[])],env,timeout:40000}),p=await a.firstWindow();p.setDefaultTimeout(5000);p.on('pageerror',e=>ok('page error: '+e.message,false));await p.waitForTimeout(1500);return[a,p]};
 let[a,p]=await start();const dir=path.join(await a.evaluate(({app})=>app.getPath('userData')),'saves');
 // GitHub's machines are thrown away, so there the real folder is used and checked against the ones in steam/README.md.
-const want=real?path.join({win32:process.env.APPDATA,darwin:path.join(os.homedir(),'Library/Application Support')}[process.platform]||process.env.XDG_CONFIG_HOME||path.join(os.homedir(),'.config'),'Holdfast','saves'):path.join(home,'saves');
+const want=real?path.join({win32:process.env.APPDATA,darwin:path.join(os.homedir(),'Library/Application Support')}[process.platform]||process.env.XDG_CONFIG_HOME||path.join(os.homedir(),'.config'),'Rival Isles','saves'):path.join(home,'saves');
 ok(`saves go to ${dir}`,dir===want);if(dir!==want){await a.close();return}
 ok('the title screen has Quit',await p.isVisible('[data-m=quit]'));ok('the game finds the desktop app',await p.evaluate(()=>holdfastNative.kind==='desktop'&&typeof require==='undefined'));
 await p.evaluate(()=>{HF.opt.toured=1});for(const m of ['new','start','teamlead','teamgo'])await p.click(`[data-m=${m}]`);await p.waitForTimeout(400);

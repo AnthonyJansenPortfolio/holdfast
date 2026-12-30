@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Holdfast</title>
-<meta name="claude:search" content="Holdfast is an ad-free single-player kingdom strategy game for phones. Build up a walled town, drag heroes and their armies across an island map to gather food, wood and stone, and fight three computer lords who gather, expand and attack under the same rules. Win by taking every rival city or holding the Crown Keep. Medieval base building, real-time strategy, 4X, solo alternative to online kingdom games.">
+<title>Rival Isles</title>
+<meta name="claude:search" content="Rival Isles is an ad-free single-player kingdom strategy game for phones. Build up a walled town, drag heroes and their armies across an island map to gather food, wood and stone, and fight three computer lords who gather, expand and attack under the same rules. Win by taking every rival city or holding the Crown Keep. Medieval base building, real-time strategy, 4X, solo alternative to online kingdom games.">
 <meta name="theme-color" content="#14302c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Holdfast">
+<meta name="apple-mobile-web-app-title" content="Rival Isles">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="touch-icon-180.png">
@@ -139,7 +139,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.16.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.17.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -1694,7 +1694,7 @@ function teamGo(){
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Holdfast</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div>${desk?'<div class="r"><button data-m="full">Full screen</button><button data-m="quit">Quit</button></div>':''}<p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>One island, four lords, one crown.</p>${hasSave()?'<button class="go" data-m="cont">Continue</button>':''}<button class="${hasSave()?'':'go'}" data-m="new">New game</button><div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button><button data-m="mus">Music: ${opt.mus?'on':'off'}</button></div>${desk?'<div class="r"><button data-m="full">Full screen</button><button data-m="quit">Quit</button></div>':''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">This replaces your current game. You can bring it back from Save codes.</p>':''}<button class="go" data-m="start">Start</button>`;
   if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>${desk?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1782,7 +1782,7 @@ const hasSave=()=>!!rawSave();
 // Old saves are brought up to date here. SCHEMA goes up whenever the shape of G changes; add a step and never remove one.
 const SCHEMA=7;
 function migrate(g){
-  if(!g||typeof g!=='object'||!(g.v>=1)||!Array.isArray(g.lords)||g.lords.length!==4||!Array.isArray(g.sites)||!Array.isArray(g.armies)||!Array.isArray(g.nodes))throw Error('This is not a Holdfast save.');
+  if(!g||typeof g!=='object'||!(g.v>=1)||!Array.isArray(g.lords)||g.lords.length!==4||!Array.isArray(g.sites)||!Array.isArray(g.armies)||!Array.isArray(g.nodes))throw Error('This is not a Rival Isles save.');
   if(g.v>SCHEMA)throw Error('This save is from a newer version. Update the game first.');
   if(g.v===1){ // 0.1 to 0.3: one of each building, no gear
     const OLD=['wood','load','up','train','camp','keep3','vil','win','keep5','end'],spots=['farm','mill','barracks','quarry','store','smithy'];
@@ -1837,7 +1837,7 @@ async function encode(json){
   return`HOLD1-${k}-${VERSION}-${hash(b)}-${btoa(t).replace(/\+/g,'~').replace(/\//g,'_').replace(/=+$/,'')}-end`;
 }
 async function decode(code){
-  const m=/[Hh][Oo][Ll][Dd]1-([zp])-([\d.]+)-([0-9a-z]+)-([A-Za-z0-9~_]+)/.exec(code.replace(/\s+/g,''));if(!m)throw Error('That is not a Holdfast save code.');
+  const m=/[Hh][Oo][Ll][Dd]1-([zp])-([\d.]+)-([0-9a-z]+)-([A-Za-z0-9~_]+)/.exec(code.replace(/\s+/g,''));if(!m)throw Error('That is not a Rival Isles save code.');
   let b;try{b=Uint8Array.from(atob(m[4].replace(/~/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}catch(e){throw Error('Part of the code is missing. Copy all of it.')}
   if(hash(b)!==m[3])throw Error('Part of the code is missing. Copy all of it.');
   if(m[1]==='z'){if(!window.DecompressionStream)throw Error('This browser is too old to read the code.');b=await squash(b,DecompressionStream)}

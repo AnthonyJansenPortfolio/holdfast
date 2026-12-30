@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), { pathToFileURL } = require('u
 const WWW = path.join(__dirname, '..', 'www');
 // Steam Cloud watches this folder, so its place must never change: see steam/README.md.
 // HOLDFAST_DATA is for tests, so they never touch a real save.
-app.setPath('userData', process.env.HOLDFAST_DATA || path.join(app.getPath('appData'), 'Holdfast'));
+app.setPath('userData', process.env.HOLDFAST_DATA || path.join(app.getPath('appData'), 'Rival Isles'));
 const DATA = app.getPath('userData'), SAVES = path.join(DATA, 'saves'), WINDOW = path.join(DATA, 'window.json');
 const KEY = /^holdfast\.[\w.-]+$/;
 
@@ -35,7 +35,7 @@ function open() {
   const was = windowed();
   win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 800, minHeight: 450, ...was.size, useContentSize: true,
-    fullscreen: was.full !== false, backgroundColor: '#14302c', title: 'Holdfast', show: false,
+    fullscreen: was.full !== false, backgroundColor: '#14302c', title: 'Rival Isles', show: false,
     icon: path.join(WWW, 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the app on an iPhone simulator, starts it and reads the title screen from a picture. Used by .github/workflows/apps.yml.
-ID=io.github.anthonyjansenportfolio.holdfast
+ID=io.github.anthonyjansenportfolio.rivalisles
 SIM=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
 xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b || exit 1
 xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/App.app || exit 1

@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.anthonyjansenportfolio.holdfast",
-  "appName": "Holdfast",
+  "appId": "io.github.anthonyjansenportfolio.rivalisles",
+  "appName": "Rival Isles",
   "webDir": "www",
   "backgroundColor": "#14302c",
   "ios": {"contentInset": "never", "scrollEnabled": false}

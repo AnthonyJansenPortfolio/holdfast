@@ -17,4 +17,4 @@ const put=(f,...subs)=>{const p=at(f),was=fs.readFileSync(p,'utf8');let s=was;fo
 put('package.json',[/"version": "[^"]*"/,`"version": "${V}"`]);
 put('android/app/build.gradle',[/versionCode \d+/,`versionCode ${code}`],[/versionName "[^"]*"/,`versionName "${V}"`]);
 put('ios/App/App.xcodeproj/project.pbxproj',[/CURRENT_PROJECT_VERSION = [^;]+;/g,`CURRENT_PROJECT_VERSION = ${code};`],[/MARKETING_VERSION = [^;]+;/g,`MARKETING_VERSION = ${V};`]);
-console.log(`www/ holds Holdfast ${V}, build ${code}`);
+console.log(`www/ holds Rival Isles ${V}, build ${code}`);

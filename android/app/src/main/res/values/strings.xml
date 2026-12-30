@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Holdfast</string>
-    <string name="title_activity_main">Holdfast</string>
-    <string name="package_name">io.github.anthonyjansenportfolio.holdfast</string>
-    <string name="custom_url_scheme">io.github.anthonyjansenportfolio.holdfast</string>
+    <string name="app_name">Rival Isles</string>
+    <string name="title_activity_main">Rival Isles</string>
+    <string name="package_name">io.github.anthonyjansenportfolio.rivalisles</string>
+    <string name="custom_url_scheme">io.github.anthonyjansenportfolio.rivalisles</string>
 </resources>

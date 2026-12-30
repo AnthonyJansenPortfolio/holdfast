@@ -1,6 +1,6 @@
 # Notes for Claude
 
-Holdfast is an original, ad-free solo kingdom strategy game for phones, and since 0.16.0 for computers too.
+Rival Isles is an original, ad-free solo kingdom strategy game for phones, and since 0.16.0 for computers too.
 Read `README.md` first, then the top of `CHANGELOG.md`.
 
 - The owner plays on an iPhone 16 Pro (402×874 points) from the home screen, horizontal only,
@@ -17,6 +17,8 @@ Read `README.md` first, then the top of `CHANGELOG.md`.
   A change reaches the owner's phone only once it is on `main`.
 - The address must not change: installed home-screen apps point at it, and each
   install keeps its own save.
+- The game was called Holdfast until 0.17.0. Never rename the `holdfast.*` storage keys, `HOLD1` codes or the address:
+  that would lose the owner's save. Players only ever see Rival Isles.
 - Never commit screenshots or scratch files.
 - Until December 2026 this game lived in the `Portfolio` repo, under `holdfast/`.
 - Test with `node tools/smoke.js`, `tools/orders.js`, `tools/saves.js`,
