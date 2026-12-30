@@ -1,4 +1,4 @@
-// The desktop app for Steam: Windows, macOS and Linux (Steam Deck). It shows the same page as the web version.
+// The desktop app for Steam, on Windows. A Steam Deck runs the same build through Proton. It shows the same page as the web version.
 const { app, BrowserWindow, Menu, ipcMain, net, protocol } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 
@@ -83,8 +83,7 @@ else {
       if (!file.startsWith(WWW + path.sep)) return new Response('', { status: 404 });
       return net.fetch(pathToFileURL(file).toString());
     });
-    // macOS needs a menu for Quit and for copy and paste. Elsewhere there is none.
-    Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null);
+    Menu.setApplicationMenu(null);
     open();
   });
 }

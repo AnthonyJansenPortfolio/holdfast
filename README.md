@@ -48,12 +48,12 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 | --- | --- | --- | --- |
 | iPhone, iPad | Capacitor | `ios/`, `mobile/bridge.js` | page storage, copied to UserDefaults |
 | Android | Capacitor | `android/`, `mobile/bridge.js` | page storage, copied to SharedPreferences |
-| Windows, macOS, Linux, Steam Deck | Electron | `desktop/` | files, see `steam/README.md` |
+| Windows, for Steam | Electron | `desktop/` | files, see `steam/README.md` |
 
 - `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
 - The desktop window zooms the page so at least 900 by 540 points fit.
 - Node 24 is needed. `npm ci` once, then:
-  - `npm run desktop` plays it on this computer, `npm run desktop:build` makes `dist/`.
+  - `npm run desktop` plays it on this computer, `npm run desktop:build` on Windows makes `dist/win-unpacked/`.
   - `npm run mobile` updates both phone projects. Then `npx cap open ios` (a Mac with Xcode) or `npx cap open android` (Android Studio).
 - `.github/workflows/apps.yml` builds and starts all of them on every push. The builds are under Artifacts: the `.apk` can be installed on an Android phone as it is.
 - `node tools/icons.js` redraws the app icons from `tools/icon.svg`.

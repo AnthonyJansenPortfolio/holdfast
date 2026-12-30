@@ -8,7 +8,7 @@
   "scripts": {
     "web": "node tools/web.js",
     "desktop": "npm run web && electron .",
-    "desktop:build": "npm run web && electron-builder --publish never",
+    "desktop:build": "npm run web && electron-builder --win --publish never",
     "mobile": "npm run web && cap sync"
   },
   "devDependencies": {

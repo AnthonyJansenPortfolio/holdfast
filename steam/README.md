@@ -1,26 +1,16 @@
 # Putting the game on Steam
 
-You need a Steamworks account and an App ID. Replace `APP_ID` and the depot numbers in `app_build.vdf`.
+You need a Steamworks account and an App ID. Replace `APP_ID` and `DEPOT_WINDOWS` in `app_build.vdf`.
 
-1. Get the Windows, Linux and Mac builds from the Apps workflow (Artifacts) or `npm run desktop:build`, and unpack them into `dist/`.
+1. Get `holdfast-windows` from the Apps workflow (Artifacts) and unpack it into `dist/win-unpacked/`, or run `npm run desktop:build` on Windows.
 2. Upload: `steamcmd +login <account> +run_app_build <full path>/steam/app_build.vdf +quit`
-3. Launch options in Steamworks: `Holdfast.exe` (Windows), `holdfast` (Linux), `Holdfast.app` (macOS).
-
-macOS builds must also be signed and notarized with an Apple Developer account. Windows and Linux alone are fine to start with.
+3. Launch option in Steamworks: `Holdfast.exe`. Windows only: a Steam Deck runs it through Proton, which has not been tried yet.
 
 ## Steam Cloud
 
-Use Auto-Cloud, which needs no code. Root paths, each with subdirectory `Holdfast/saves` and pattern `*.json`:
-
-| System | Root |
-| --- | --- |
-| Windows | `WinAppDataRoaming` |
-| macOS | `MacAppSupport` |
-| Linux | `LinuxXdgConfigHome` |
-
-Set Windows as the main one and the others as root overrides, so all three share one save. The game reads these files when it starts and they win over anything older.
+Use Auto-Cloud, which needs no code. Root `WinAppDataRoaming`, subdirectory `Holdfast/saves`, pattern `*.json`. The game reads these files when it starts and they win over anything older.
 
 ## Not there yet
 
 - Achievements and the Steam overlay need the Steamworks SDK.
-- Controllers: the game has no controller support of its own. On a Steam Deck the touch screen and trackpad work.
+- Controllers: the game has no controller support of its own. On a Steam Deck, use the touch screen or trackpad.
