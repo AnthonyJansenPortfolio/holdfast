@@ -10,6 +10,10 @@ You need a Steamworks account and an App ID. Replace `APP_ID` and `DEPOT_WINDOWS
 
 Use Auto-Cloud, which needs no code. Root `WinAppDataRoaming`, subdirectory `Rival Isles/saves`, pattern `*.json`. The game reads these files when it starts and they win over anything older.
 
+- `holdfast.save.v1.json` is the game being played, `holdfast.slot.1.json` and up are the saved games (at most 20), and `holdfast.opt.v1.json` the settings.
+- Deleting a saved game deletes its file, and a file that is gone at the start is gone from the list, so a delete travels to other computers too.
+- A save is about 25 KB. A quota of 50 files and 10 MB is plenty.
+
 ## Not there yet
 
 - Achievements and the Steam overlay need the Steamworks SDK.

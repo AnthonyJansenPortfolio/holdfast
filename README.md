@@ -65,7 +65,7 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 | Android | Capacitor | `android/`, `mobile/bridge.js` | page storage, copied to SharedPreferences |
 | Windows, for Steam | Electron | `desktop/` | files, see `steam/README.md` |
 
-- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()`, `isFull()`, `onFull(call)` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
+- `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)` (false if the file could not be written), `remove(key)`, and `full()`, `isFull()`, `onFull(call)` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
 - The desktop window zooms the page to 1440 by 810 points, the size the computer layout is drawn for. Zoom never goes below 80%.
 - Node 24 is needed. `npm ci` once, then:
   - `npm run desktop` plays it on this computer, `npm run desktop:build` on Windows makes `dist/win-unpacked/`.
@@ -121,11 +121,24 @@ Resource icons are `ART`, layers of color and path used by both the page (`ico`)
 
 - `G` is the whole game, plain JSON. `G.v` is its shape (`SCHEMA`), separate from `VERSION`.
 - When the shape changes: raise `SCHEMA`, add a step to `migrate`, never remove old steps.
-  The raw save is kept once under `holdfast.save.before-v<SCHEMA>`. Loading a code keeps
-  the replaced game under `holdfast.save.prev`.
+  The raw save is kept once under `holdfast.save.before-v<SCHEMA>`.
 - `G.log` samples the match every few minutes and `G.ev` keeps key events, so a save code
   tells the story of a match. Read one with `node tools/decode.js <file>`.
-- `node tools/saves.js [old saves...]` checks codes and conversion.
+- `node tools/saves.js [old saves...]` checks codes, conversion and saved games.
+
+### Saved games, since 0.22.0
+
+- `holdfast.save.v1` is always the game being played. The others are `holdfast.slot.1` and up, each `{"at": when, "by": "you" or "game", "game": the save}`. At most `SLOTS`, 20.
+- "you" is a save point from Save game. It stays until it is deleted, also after loading it.
+- "game" was set aside because a new game, another save or a code took its place (`setAside`). Loading it takes it out of the list, so going back and forth never adds entries.
+- `holdfast.save.prev` is where versions before 0.22.0 kept the game a new one replaced. It is shown, loaded and deleted like a game set aside, and never written again.
+- `G.meta.from` says which save point a game was last saved to or loaded from. Within 10 game seconds of it, saving updates that entry and setting aside adds nothing.
+- Nothing is ever dropped to make room. With a full list or full storage `noRoom` opens the list, and what the player was doing goes on after a delete.
+- `takeOver` is the one way another save becomes the game being played. The old one is in the list before that, and a failed write puts everything back.
+- Use `putSafe` for anything that must not be lost and `drop` to delete. `addSlot` also checks that the game being played still has room to grow.
+- If saving itself fails, the game says so once, and the pause menu says so for as long as it lasts.
+- In the Windows app the files decide: a `holdfast.slot` without a file is taken out of the page's storage at the start. No other key is.
+  A file that something else holds is tried for 2 seconds. If it still can't be read it is never written over (`locked` in `desktop/main.js`).
 
 ## Cities
 

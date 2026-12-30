@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.21.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.22.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -39,25 +39,22 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 
 - Keys for building, upgrading and training: B, T, U, and 1 to 9 inside those panels. `tools/keys.js` checks them.
 
+## Done in 0.22.0
+
+- Continue says which game it is. Load game on the title screen and in the pause menu, Save game in the pause menu. How it works: "Saved games" in `README.md`.
+- The spare save from before is in the list. `tools/saves.js`, `tools/keys.js` (phone apps) and `tools/desktop.js` check all of it.
+- Not checked: real phones, and Steam Cloud between two computers.
+
 ## Next, in this order
 
-The owner asked for the first two on December 30, 2026. None of them has been started.
+The owner asked for Quit on December 30, 2026. None of these has been started.
 
-### 1. Continue, and loading earlier saves
-
-- Continue exists and appears once there is a save. It should say which game it is: island, difficulty, time played.
-- Add Load game: a list with island, difficulty, time played and date, with Load and Delete (ask first), and Save game in the pause menu.
-- Now there is one save, `holdfast.save.v1`, and one spare, `holdfast.save.prev`, which holds the game that a new one replaced. Never lose either, and never rename the keys.
-- Starting or loading another game should put the current one in the list first.
-- Write with `keep(key, text)`, under names like `holdfast.slot.1`. The Windows app accepts any `holdfast.` name and Steam Cloud takes every `*.json`. There is no way to delete a key through `keep` yet.
-- Saves from the list go through `migrate`, like any other.
-
-### 2. Quit
+### 1. Quit
 
 - The Windows app has Quit on the title screen only. Add it to the pause menu.
 - In a browser, a page often may not close itself. Show Quit only in the Windows app and the installed web app, and say to press Alt+F4 if closing fails. Not tried yet.
 
-### 3. Later
+### 2. Later
 
 - The whole city beside the map.
 - Changing keys, on the Settings page. All keys are in one list, `KEYS` in `index.html`.

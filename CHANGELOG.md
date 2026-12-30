@@ -4,6 +4,16 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.22.0
+
+- **Keep as many as 20 games.** Load game, on the title screen and in the pause menu, lists them with island, difficulty, time played and date. Load one or delete it. Delete asks first.
+- **Save game in the pause menu** keeps this moment, so you can come back to it. Saving again later adds another one.
+- **Nothing is lost when you switch.** Starting a new game, loading another one or using a save code puts the game you were playing in the list first.
+- **Continue tells you which game it is:** the island, the difficulty and how long you have played.
+- The game your last new one replaced is in the list too.
+- If the list or your device is full, the game asks you to make room. It never deletes a game by itself.
+- If your game can't be saved, it now says so.
+
 ## 0.21.0
 
 - **Every building fits in your city.** There are four new plots inside the walls, 22 in all, so you can own every kind of building, as many as allowed, without tearing anything down.

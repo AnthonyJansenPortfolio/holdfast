@@ -5,12 +5,19 @@
   if (!Capacitor || !Capacitor.isNativePlatform()) return;
   const Preferences = registerPlugin('Preferences'), App = registerPlugin('App'), waiting = new Map();
   // The game saves every 5 seconds. The second copy is written every 30, and at once when the app is left.
-  const flush = () => { for (const [key, value] of waiting) Preferences.set({ key, value }).catch(e => console.error('Could not save: ' + e.message)); waiting.clear(); };
+  // null means deleted. What fails is tried again next time, unless something newer is waiting by then.
+  const flush = () => {
+    const all = [...waiting]; waiting.clear();
+    for (const [key, value] of all) (value === null ? Preferences.remove({ key }) : Preferences.set({ key, value }))
+      .catch(e => { console.error('Could not save: ' + e.message); if (!waiting.has(key)) waiting.set(key, value); });
+  };
   setInterval(flush, 30000);
   addEventListener('pagehide', () => setTimeout(flush));
   document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(flush); }); // after the game's own save
 
-  const native = window.holdfastNative = { kind: 'mobile', store: (k, v) => { waiting.set(k, v); }, back: null };
+  const native = window.holdfastNative = { kind: 'mobile', store: (k, v) => { waiting.set(k, v); }, back: null,
+    // At once, so a deleted game can't come back from here. The rest goes along, in case it was moved out of the deleted one.
+    remove: k => { waiting.delete(k); waiting.set(k, null); flush(); } };
   App.addListener('backButton', () => { if (!native.back || !native.back()) App.minimizeApp(); });
 
   // Only when the page's storage is empty: otherwise it is the newer one.

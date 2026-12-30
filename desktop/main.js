@@ -15,15 +15,25 @@ function write(file, text) {
   fs.writeFileSync(file + '.tmp', text);
   fs.renameSync(file + '.tmp', file);
 }
-function readSaves() {
-  const out = {};
-  try {
-    for (const f of fs.readdirSync(SAVES)) {
-      const k = f.replace(/\.json$/, '');
-      if (f.endsWith('.json') && KEY.test(k)) out[k] = fs.readFileSync(path.join(SAVES, f), 'utf8');
+// A virus scanner or Steam can hold a file for a moment, so a read is tried for up to 2 seconds. A file that still can't be read
+// is never written over (locked): the game then says it is not being saved, and the save is still there next time.
+const locked = new Set(), nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function read(k) {
+  for (let i = 0; ; i++) {
+    try { const s = fs.readFileSync(path.join(SAVES, k + '.json'), 'utf8'); locked.delete(k); return s; } catch (e) {
+      if (e.code === 'ENOENT') return null;
+      if (i === 20) { locked.add(k); console.error('Could not read:', e.message); return null; }
+      nap(100);
     }
-  } catch (e) { /* first start */ }
-  return out;
+  }
+}
+// text: what the files hold. names: every file there is, also one that could not be read, or null if the folder could not be.
+function readSaves() {
+  const text = {};
+  let names = null;
+  try { names = fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).filter(k => KEY.test(k)); } catch (e) { /* first start */ }
+  for (const k of names || []) { const s = read(k); if (s !== null) text[k] = s; }
+  return { text, names };
 }
 const windowed = () => { try { return JSON.parse(fs.readFileSync(WINDOW, 'utf8')); } catch (e) { return {}; } };
 
@@ -66,11 +76,16 @@ function open() {
 
 // Only the game's own page may use these.
 const ours = e => !!e.senderFrame && e.senderFrame.url.startsWith('holdfast://game/');
-ipcMain.on('saves', e => { e.returnValue = ours(e) ? readSaves() : {}; });
+ipcMain.on('saves', e => { e.returnValue = ours(e) ? readSaves() : { text: {}, names: null }; });
 ipcMain.on('store', (e, k, v) => {
   e.returnValue = false;
-  if (!ours(e) || !KEY.test(k) || typeof v !== 'string') return;
+  if (!ours(e) || !KEY.test(k) || typeof v !== 'string' || locked.has(k)) return;
   try { write(path.join(SAVES, k + '.json'), v); e.returnValue = true; } catch (err) { console.error('Could not save:', err.message); }
+});
+ipcMain.on('remove', (e, k) => {
+  e.returnValue = false;
+  if (!ours(e) || !KEY.test(k)) return;
+  try { fs.rmSync(path.join(SAVES, k + '.json'), { force: true }); e.returnValue = true; } catch (err) { console.error('Could not delete:', err.message); }
 });
 ipcMain.on('full', e => { if (ours(e) && win) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.on('isFull', e => { e.returnValue = ours(e) && !!win && win.isFullScreen(); });

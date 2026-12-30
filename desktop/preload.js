@@ -1,9 +1,12 @@
 // Runs before the game. The files are the real saves (Steam Cloud may have brought newer ones), so they go into the page's storage first.
 const { contextBridge, ipcRenderer } = require('electron');
-const saves = ipcRenderer.sendSync('saves');
-for (const k in saves) try { localStorage.setItem(k, saves[k]); } catch (e) { /* storage full: the file is still safe */ }
+const { text, names } = ipcRenderer.sendSync('saves');
+// A saved game without a file was deleted, here or on another computer. Only those: anything else in the page's storage is left alone.
+if (names) for (const k of Object.keys(localStorage)) if (/^holdfast\.slot\.\d+$/.test(k) && !names.includes(k)) localStorage.removeItem(k);
+for (const k in text) try { localStorage.setItem(k, text[k]); } catch (e) { /* storage full: the file is still safe */ }
 contextBridge.exposeInMainWorld('holdfastNativeApi', {
   store: (k, v) => ipcRenderer.sendSync('store', k, v),
+  remove: k => ipcRenderer.sendSync('remove', k),
   full: () => ipcRenderer.send('full'),
   isFull: () => ipcRenderer.sendSync('isFull'),
   onFull: f => { ipcRenderer.on('full', () => f()); },
