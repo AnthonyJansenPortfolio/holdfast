@@ -4,6 +4,15 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.18.0
+
+- **A real computer layout.** With a mouse and a big enough window, you see far more of the island. Your leaders, Governor, builders and Barracks are always on the left, panels open on the right, and the small map is bigger. It works in the Windows app and in a browser on a computer. The phone layout has not changed.
+- **Right-click to give orders.** Click a leader, or hold Shift for several, then right-click a resource, camp, village or rival, and they go at once. If the fight looks lost, the march panel opens first so you can decide. Right-click the ground to move an army, or your city to call it home.
+- **Point at anything to see what it is:** who would go and how the fight should turn out, what a building gives at its next level, or what a leader is doing.
+- **Build and train without leaving the map,** from the builders and the Barracks on the left.
+- New keys: H goes back to your city on the map, and pressing a leader's number twice goes to that leader.
+- The tour and How to play explain the mouse when you play on a computer.
+
 ## 0.17.0
 
 - **The game has its name: Rival Isles.** Holdfast was only a working title. Your saved game, your save codes and the web address all stay the same.

@@ -18,6 +18,7 @@ The same page is also the iOS, Android and Steam app: see Apps.
 - **Balance:** `node tools/sim.js [matches] [difficulty] [seconds between your decisions]`
   plays whole matches with the computer in every seat. Islands took about 130 game minutes in 0.4.0.
 - **Keyboard, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
+- **Computer layout and mouse:** `node tools/pc.js [screenshot folder]`
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
@@ -51,7 +52,7 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 | Windows, for Steam | Electron | `desktop/` | files, see `steam/README.md` |
 
 - `window.holdfastNative` is how the game talks to its app: `kind`, `store(key, text)`, and `full()` and `quit()` on desktop. The game sets `back` for Android's back button. It is missing in a browser.
-- The desktop window zooms the page so at least 900 by 540 points fit.
+- The desktop window zooms the page to 1440 by 810 points, the size the computer layout is drawn for. Zoom never goes below 80%.
 - Node 24 is needed. `npm ci` once, then:
   - `npm run desktop` plays it on this computer, `npm run desktop:build` on Windows makes `dist/win-unpacked/`.
   - `npm run mobile` updates both phone projects. Then `npx cap open ios` (a Mac with Xcode) or `npx cap open android` (Android Studio).
@@ -66,6 +67,18 @@ One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (n
 3. **Accounts:** Apple Developer Program, Google Play Console, and Steamworks with its fee per game.
 4. **Signing:** Xcode does it for iOS once you pick your team. For Android, make a keystore and `android/keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Neither is ever committed. Keep a backup.
 5. **Store pages:** screenshots, a description, an age rating, and the privacy policy at `/holdfast/privacy.html`.
+
+## The computer layout, since 0.18.0
+
+One game, two layouts. `resize` sets `PCM` and the class `pc` on `#app` when `roomy()`: a mouse, and at least 1180 by 620 points.
+It can change while playing, when the window changes size. Phones and tablets never get it, so keep phone behavior in the other branch.
+
+- Styles start with `.pc`. `DOCK` and `PANEL` are the widths the left side and an open panel cover; the camera (`bound`, `look`, `lookHome`, `drawTown`) keeps things between them.
+- `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
+- `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
+- `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
+- Write texts with "tap". `words` turns that into "click" on a computer.
+- Still to come: the whole city beside the map, a title screen and settings made for a computer (interface size, volume, keys), and controller support.
 
 ## The old name
 

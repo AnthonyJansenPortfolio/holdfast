@@ -39,11 +39,12 @@ function open() {
     icon: path.join(WWW, 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
-  // The game is drawn for a phone, about 900 by 540 points. Make it as large as the window allows.
+  // The computer layout is drawn for 1440 by 810 points and grows with the screen. It needs 1180 by 620 (roomy in index.html);
+  // a smaller window gets the phone's layout.
   const fit = () => {
     if (!win) return;
     const [w, h] = win.getContentSize();
-    win.webContents.setZoomFactor(Math.min(4, Math.max(.8, Math.min(w / 900, h / 540))));
+    win.webContents.setZoomFactor(Math.min(4, Math.max(.8, Math.min(w / 1440, h / 810))));
   };
   const remember = () => { try { write(WINDOW, JSON.stringify({ full: win.isFullScreen(), size: win.isFullScreen() ? windowed().size : { width: win.getContentSize()[0], height: win.getContentSize()[1] } })); } catch (e) { /* not worth stopping for */ } };
   win.on('resize', fit);

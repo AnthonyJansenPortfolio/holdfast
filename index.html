@@ -113,6 +113,27 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 #tBox footer{grid-column:1/-1;display:flex;gap:6px;align-items:center}#tBox footer span{flex:1;font-size:14px;color:#47635b;font-variant-numeric:tabular-nums}
 #tBox button{border:0;background:none;color:#2f544c;padding:0 12px;font-size:15px}#tBox button.yes{background:#14302c;color:#f6f7ee;padding:0 20px;font-size:17px}
 #app.touring.open #toast{top:auto;bottom:calc(max(12px,var(--sb)) + 90px)}
+/* The computer layout (class pc, see fitPC in the script): leaders and city on the left, the panel and the small map on the right. */
+.pc #top{left:10px;top:10px;height:48px;padding:0 6px}.pc #top button{min-width:78px;height:48px}.pc #top .mt button{min-width:48px}
+.pc #goal{top:10px;min-height:48px;max-width:min(400px,calc(100% - 850px));background:rgba(20,48,44,.93);font-size:15px;border-radius:14px}
+.pc #side{right:10px;top:10px}.pc #side button{width:48px;height:48px}
+.pc #crownbar{right:116px;top:16px;overflow:hidden;text-overflow:ellipsis}
+#app.pc #toast,#app.pc.open #toast,#app.pc.touring.open #toast,#app.pc #crownbar~#toast{left:270px;right:396px;width:auto;top:68px;bottom:auto;justify-items:center}
+.pc #bot{left:10px;right:10px;top:68px;bottom:10px;align-items:stretch;justify-content:space-between}
+.pc #heroes{flex:none;width:250px;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;visibility:visible!important}
+.pc #heroes .hc{width:100%;height:62px;padding:5px 26px 5px 7px;display:grid;grid-template-columns:48px 1fr auto;gap:0 9px;align-content:center;align-items:center;justify-items:start;text-align:left;position:relative;font-size:16px;border-width:2px}
+.pc #heroes .hc>svg{width:46px;height:46px;grid-row:span 2}.pc #heroes .hc span svg{width:16px;height:16px;display:inline}.pc #heroes .hc span{font-size:14px;line-height:18px;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pc #heroes .hc .nm{font-size:17px;line-height:20px}.pc #heroes .hc .st2{grid-column:2/-1;color:var(--mute);font-weight:500}.pc #heroes .hc .ok{color:var(--good)}
+.pc #heroes .hc kbd{position:absolute;right:8px;top:7px;font:700 13px/1 inherit;font-family:inherit;color:var(--mute)}
+.pc #heroes .hc.sel{border-color:#fff;background:#2b5d54}.pc #heroes .hc.sel.war{background:#93301f}
+.pc #heroes .hc.all{height:42px;grid-template-columns:1fr;justify-items:center;padding:0 26px}.pc #heroes .hc.all kbd{top:12px}.pc #heroes .hc.all.on{background:var(--acc)}.pc #heroes .hc.all.on kbd{color:inherit}
+.pc .st{margin-top:8px;flex:none}.pc .st button{width:100%;min-height:50px;font-size:15px;padding:5px 10px}.pc .st button>span:last-child{flex:1}.pc .st .bar{height:6px;margin-top:4px}.pc .st .fc{width:36px;height:36px;flex:none}
+.pc #right{align-content:end}.pc #mini{width:200px;height:200px;border-radius:14px}.pc #bView{width:200px;height:50px}
+.pc #sheet{right:10px;top:68px;width:376px;max-height:calc(100% - 342px)}.pc.town #sheet{max-height:calc(100% - 138px)}
+@media(max-height:779px){.pc #mini{width:130px;height:130px}.pc #bView{width:130px}.pc #sheet{max-height:calc(100% - 272px)}}
+.pc #tHole{box-shadow:0 0 0 5000px rgba(6,18,16,.5)}.pc #tHole.clear{box-shadow:none}
+.pc #menu.wide>div{max-width:1240px}.pc h1{font-size:92px}
+#tip{position:absolute;z-index:6;left:0;top:0;max-width:320px;pointer-events:none;background:rgba(12,31,28,.97);border:1px solid var(--line);border-radius:12px;padding:8px 12px;line-height:1.25;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);display:grid;gap:4px}
+#tip b.t{font-size:17px}#tip p.k{color:var(--acc);font-weight:700}
 @media(prefers-reduced-motion:reduce){#toast button,#tHole::after,#tDrop{animation:none}}
 </style>
 </head>
@@ -132,6 +153,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
     <div id="right"><canvas id="mini" width="184" height="184" aria-label="Small map"></canvas><button id="bView"></button></div>
   </div>
   <section id="sheet" hidden></section>
+  <div id="tip" hidden></div>
   <div id="tour" hidden><div id="tHole"></div><div id="tDrop"></div><svg id="tHand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V4a2 2 0 0 1 4 0v6l5 1.2a2.5 2.5 0 0 1 2 2.8l-1 5a4 4 0 0 1-4 3h-4a4 4 0 0 1-3-1.4L3 15a1.7 1.7 0 0 1 2.4-2.4z"/></svg><div id="tBox" role="status"></div></div>
   <div id="menu"><div id="mbox"></div></div>
   <button id="upd" hidden></button>
@@ -139,7 +161,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.17.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.18.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -314,6 +336,11 @@ const GOALS=[
 const native=window.holdfastNative||null,desk=!!native&&native.kind==='desktop',keys=desk||matchMedia('(hover:hover) and (pointer:fine)').matches;
 // Everything worth keeping goes through here, so the apps can also write it to a file of their own.
 const keep=(k,v)=>{localStorage.setItem(k,v);if(native)native.store(k,v)};
+// The computer layout: a mouse and room for it. Everything it changes hangs on PCM or the class pc; phones never get it.
+let PCM=false;
+const roomy=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=1180&&innerHeight>=620;
+const words=h=>PCM?h.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click'):h;
+const DOCK=270,PANEL=396; // what the left side and an open panel cover
 let G=null,playing=false,opt={snd:true,mus:true,diff:1,spd:1};
 try{opt={...opt,tiers:3,...JSON.parse(localStorage.getItem(OPT)||'{"tiers":6}')}}catch(e){}
 if(opt.tiers!==6){if(opt.diff===2)opt.diff=3;opt.tiers=6} // before 0.6.0 there were three tiers and Hard was number 2
@@ -938,13 +965,13 @@ function nearestNode(r){const l=me();return G.nodes.filter(n=>n.r===r&&!n.back&&
 function fetchRes(r){
   const n=nearestNode(r);if(!n&&r==='f'&&cold())return toast('The wheat is frozen until winter ends');if(!n)return toast(`No free ${RES[r].n.toLowerCase()} on the map right now`);
   if(!usable({k:'node',id:n.id}).length)return toast('None of your heroes can go right now');
-  setView('map');cam.x=n.x+150/cam.z;cam.y=n.y;openSend({k:'node',id:n.id});
+  setView('map');look(n);openSend({k:'node',id:n.id});
 }
 // Iron, hide and gems come from bandit camps, so suggest the nearest one that is free.
 function fetchMat(m){
   const l=me(),s=G.sites.filter(s=>s.k==='camp'&&!s.back&&!armyOf(l).some(a=>a.st==='go'&&a.tg.k==='site'&&a.tg.id===s.id)).sort((a,b)=>dist(a,l)-dist(b,l))[0];
   if(!s)return toast(`${MAT[m].n} comes from bandit camps, and there are none right now`);
-  toast(`Bandit camps drop ${MAT[m].n.toLowerCase()}`);setView('map');cam.x=s.x+150/cam.z;cam.y=s.y;openSend({k:'site',id:s.id});
+  toast(`Bandit camps drop ${MAT[m].n.toLowerCase()}`);setView('map');look(s);openSend({k:'site',id:s.id});
 }
 function eta(a){ // seconds until this army finishes what it is doing
   const h=heroOf(a),l=me(),e=find(a.tg);
@@ -1130,7 +1157,16 @@ let FX=[];const fx=o=>{if(playing&&FX.length<80)FX.push({...o,m:o.t})};
 const cam={x:420,y:1370,z:.8};
 const Z0=()=>Math.max(.32,Math.min(VW,VH)/1900);
 const toW=(x,y)=>({x:(x-VW/2)/cam.z+cam.x,y:(y-VH/2)/cam.z+cam.y});
-function camFix(){cam.z=clamp(cam.z,Z0(),1.8);const m=60;cam.x=clamp(cam.x,-m,W+m);cam.y=clamp(cam.y,-m,W+m)}
+// Where the camera may look. On a computer the island fills the screen, so it stops a little past the shore.
+function bound(c){
+  if(!PCM){const m=60;c.x=clamp(c.x,-m,W+m);c.y=clamp(c.y,-m,W+m);return c}
+  const s=90,z=c.z,lim=(v,a,b)=>a>b?(a+b)/2:clamp(v,a,b);
+  c.x=lim(c.x,-s+(VW/2-DOCK)/z,W+s-(VW/2-PANEL)/z);c.y=lim(c.y,-s+(VH/2-60)/z,W+s-(VH/2-20)/z);return c;
+}
+function camFix(){cam.z=clamp(cam.z,PCM?Math.max(.32,Math.min((VW-DOCK)/(W+180),(VH-80)/(W+180))):Z0(),1.8);bound(cam)}
+// Brings a place into view, left of an open panel.
+function look(e){if(PCM){cam.x=e.x+(PANEL-DOCK)/2/cam.z;cam.y=e.y-20/cam.z;camFix()}else{cam.x=e.x+150/cam.z;cam.y=e.y}}
+function lookHome(t=me()){if(PCM){cam.x=t.x+(VW/2-DOCK-260)/cam.z;cam.y=t.y-120/cam.z;camFix()}else{cam.x=t.x+130;cam.y=t.y-120}}
 function drawMap(dt){
   camFix();const g=cx,z=cam.z;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#2f7f8f';g.fillRect(0,0,VW,VH);
   g.translate(VW/2,VH/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
@@ -1147,6 +1183,9 @@ function drawMap(dt){
   for(const l of G.lords)if(l.alive&&see(l))L.push([l.y+20,()=>{put(g,citySprite(l.b.keep,LORDS[l.id].c),l.x,l.y+34,.95+l.b.keep*.02);if(shielded()){g.fillStyle='rgba(150,215,255,.16)';g.strokeStyle='rgba(200,238,255,.85)';g.lineWidth=2.5;g.beginPath();g.ellipse(l.x,l.y+8,88,74,0,0,TAU);g.fill();g.stroke()}}]);
   for(const m of G.armies)if(see(m))L.push([m.y+4,()=>drawArmy(g,m,z)]);
   L.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
+  if(PCM){const ring=(e,c,w,h)=>{g.strokeStyle=c;g.lineWidth=3/Math.max(z,.6);g.beginPath();g.ellipse(e.x,e.y+(w>60?8:4),w,h,0,0,TAU);g.stroke()};
+    for(const k of sel){const h=heroBy(me(),k),a=h&&outOf(h);if(a)ring(a,'#fff',36,19);else if(h)ring(me(),'#fff',96,80)}
+    if(hov&&hov.h&&!drag)ring(hov.h.e,hostile(hov.h)?'#ff6a55':'#ffc93c',hov.h.k==='city'?96:hov.h.e.k==='crown'?84:48,hov.h.k==='city'?80:hov.h.e.k==='crown'?50:26)}
   // Labels go over everything
   for(const n of G.nodes)if(!n.back&&see(n)&&z>.42)tag(g,n.x,n.y-42,frozen(n)?'Frozen':fmt(n.amt),frozen(n)?'#5d8fae':'#14302c',z,n.r);
   for(const s of G.sites)if(!s.back&&see(s)){const c=s.o<0?(s.k==='camp'?'#5a3d33':'#6d736a'):LORDS[s.o].c;tag(g,s.x,s.y-(s.k==='crown'?122:s.k==='vil'?(s.b?72:56):44),(s.k==='camp'?'Lv '+s.lv+' · ':s.k==='vil'&&(z>.6||s.b)?s.n+' · ':'')+(sealed(s)?clock(G.crownAt-G.t):fmt(sum(s.u))),c,z,s.k==='crown'?'k':'x')}
@@ -1163,7 +1202,7 @@ function drawMap(dt){
 const hostile=h=>h.k==='army'||h.k==='site'?h.e.o!==0:h.k==='city'?h.e.id!==0:false;
 function nameOf(h){const e=h.e;return h.k==='node'?{f:'Wheat field',w:'Timber',s:'Rock face'}[e.r]:h.k==='site'?e.n:h.k==='city'?(e.id?LORDS[e.id].n+'’s city':'Home'):e.o===BAND?'Bandit raiders':e.o?LORDS[e.o].n+'’s army':HR[e.h].n+'’s army'}
 function drawMini(){
-  const c=$('mini'),g=c.getContext('2d'),s=184/(W+200);g.setTransform(1,0,0,1,0,0);g.drawImage(land,(LM-100)*LS,(LM-100)*LS,(W+200)*LS,(W+200)*LS,0,0,184,184);
+  const c=$('mini'),n=PCM?400:184;if(c.width!==n)c.width=c.height=n;const g=c.getContext('2d'),s=n/(W+200);g.setTransform(1,0,0,1,0,0);g.drawImage(land,(LM-100)*LS,(LM-100)*LS,(W+200)*LS,(W+200)*LS,0,0,n,n);
   g.setTransform(s,0,0,s,100*s,100*s);const dot=(e,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(e.x,e.y,r,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=10;g.stroke()};
   for(const n of G.nodes)if(!n.back){g.fillStyle=RES[n.r].c;g.fillRect(n.x-20,n.y-20,40,40)}
   for(const e of G.sites)if(e.k!=='camp')dot(e,e.k==='crown'?58:38,e.o<0?'#8b8f86':LORDS[e.o].c);
@@ -1182,11 +1221,11 @@ function drawFX(g,dt,z){
 // ---------- Drawing the town ----------
 // tc is the town camera: the point looked at and the zoom. A panel narrows the view and slides to its building.
 const tc={x:0,y:20,z:.84};let town={s:0,x:0,y:0},folk=[];
-const TZ=()=>Math.max(.5,Math.min(VW/960,(VH-46)/560));
+const TZ=()=>Math.max(.5,Math.min((PCM?VW-DOCK:VW)/960,(VH-(PCM?70:46))/560));
 function tcFix(){tc.z=clamp(tc.z,TZ(),1.7);tc.x=clamp(tc.x,-400,400);tc.y=clamp(tc.y,-230,240)}
 function drawTown(dt,real){
   const g=cx,l=me(),col=LORDS[0].c;tcFix();g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#79ad50';g.fillRect(0,0,VW,VH);
-  const side=sheet&&!$('sheet').hidden,room=VW-(side?365:0),sel=side&&(sheet.k==='b'||sheet.k==='n')?spot(sheet.v):null,k=town.s?Math.min(1,real*10):1,z=tc.z;
+  const side=sheet&&!$('sheet').hidden,left=PCM?DOCK:0,room=VW+left-(side?PCM?PANEL:365:0),sel=side&&(sheet.k==='b'||sheet.k==='n')?spot(sheet.v):null,k=town.s?Math.min(1,real*10):1,z=tc.z;
   const X=room/2-(sel?sel[0]:tc.x)*z,Y=46+(VH-46)/2-(sel?clamp(sel[1],-140,170):tc.y)*z;town.s+=(z-town.s)*(pt.size?1:k);town.x+=(X-town.x)*(pt.size?1:k);town.y+=(Y-town.y)*(pt.size?1:k);
   g.translate(town.x,town.y);g.scale(town.s,town.s);
   const q=rng(77);for(let i=0;i<80;i++){const a=q()*TAU,d=480+q()*430;oval(g,i%2?'#86b858':'#6fa349',Math.cos(a)*d,Math.sin(a)*d*.66,50+q()*60,24+q()*30)}
@@ -1228,7 +1267,7 @@ function hitAt(w,skip){ // what is under a map point
   return best;
 }
 const tgOf=h=>({k:h.k,id:h.e.id});
-cv.addEventListener('pointerdown',e=>{e=XY(e);
+cv.addEventListener('pointerdown',e=>{if(PCM&&e.button===2){if(playing&&!paused&&!drag)command(e.clientX,e.clientY);return}e=XY(e);
   if(!playing)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}
   pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pt.size===2){const [a,b]=[...pt.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);drag=null;pan=null;return}
@@ -1266,33 +1305,109 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(view!=='map'){tc.z*=Math.exp(-e.deltaY*.0015);return tcFix()}const q=XY(e),w=toW(q.clientX,q.clientY);cam.z*=Math.exp(-e.deltaY*.0015);camFix();const n=toW(q.clientX,q.clientY);cam.x+=w.x-n.x;cam.y+=w.y-n.y},{passive:true});
 function tapAt(x,y){
   if(view==='town')return tapTown((x-town.x)/town.s,(y-town.y)/town.s);
-  const h=hitAt(toW(x,y)),all=allOn;allOn=false;if(!h)return closeSheet();sfx('tap');
+  const h=hitAt(toW(x,y)),all=allOn;allOn=false;if(!h){sel.clear();return closeSheet()}sfx('tap');
   if(all&&!(h.k==='army'&&h.e.o===0))return allTo(h);
   if(h.k==='city'&&h.e.id===0)return setView('town');
-  if(h.k==='army'&&h.e.o===0)return openSheet('h',h.e.h);
-  openSend(tgOf(h));
+  if(h.k==='army'&&h.e.o===0){if(PCM)return pickHero(h.e.h,null);return openSheet('h',h.e.h)}
+  openSend(tgOf(h),PCM&&sel.size?[...sel]:undefined);
 }
-function tapTown(wx,wy){
+function plotAt(wx,wy){
   const l=me();let b=null,bd=60;
   const n=plots(l),try1=(p,o)=>{const d=Math.hypot(o[0]-wx,o[1]-18-wy);if(d<bd){bd=d;b=p}};
   for(const x of l.bl)try1(x.p,spot(x.p));for(let i=0;i<Math.min(PLOT.length,n+1);i++)if(!at(l,i))try1(i,PLOT[i]);
+  return b;
+}
+function tapTown(wx,wy){
+  const l=me(),n=plots(l),b=plotAt(wx,wy);
   if(b===null)return closeSheet();sfx('tap');
   if(at(l,b))openSheet('b',b);else if(b<n)openSheet('n',b);else toast(`This plot opens at Keep level ${l.b.keep+1}`);
 }
 // Hero cards can be dragged straight onto the map.
 $('heroes').addEventListener('pointerdown',e=>{const q=XY(e);
-  const b=e.target.closest('.hc');if(!b||!playing)return;
+  const b=e.target.closest('.hc');if(!b||!playing||e.button>0)return;
   if(b.dataset.h==='all'){try{b.setPointerCapture(e.pointerId)}catch(x){}drag={from:me(),army:null,all:true,hero:null,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a:null,k:'all'};return}
   const h=me().heroes.find(x=>x.k===b.dataset.h);
   const a=h.out?byId(G.armies,h.out):null;try{b.setPointerCapture(e.pointerId)}catch(x){}
   drag={from:a||me(),army:a,hero:h.k,on:false,sx:q.clientX,sy:q.clientY,w:{x:0,y:0}};held={id:e.pointerId,a,k:h.k};
 });
 addEventListener('pointermove',e=>{if(!held||e.pointerId!==held.id||!drag)return;const was=drag.on;dragMove(XY(e));if(drag.on&&!was&&view!=='map')setView('map',true)});
-addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(k==='all')pickAll();else pickHero(k,a)});
-function pickAll(){allOn=!allOn;closeSheet();hud();if(allOn)toast('Now tap a target for everyone, or your city to call them home')}
-function pickHero(k,a){allOn=false;if(a){setView('map');cam.x=a.x+150/cam.z;cam.y=a.y}openSheet('h',k)}
+addEventListener('pointerup',e=>{if(!held||e.pointerId!==held.id)return;const {a,k}=held;held=null;if(!drag||dragDrop())return;drag=null;sfx('tap');if(k==='all')pickAll();else pickHero(k,a,e.shiftKey||e.ctrlKey||e.metaKey)});
+function pickAll(){allOn=!allOn;closeSheet();sel.clear();if(PCM&&allOn)for(const h of me().heroes)sel.add(h.k);hud();if(allOn)toast(PCM?'Now right-click a target for everyone, or your city to call them home':'Now tap a target for everyone, or your city to call them home')}
+let lastPick={k:'',t:0};
+function pickHero(k,a,more){
+  if(PCM){ // choose who the next right-click is for; twice in a row goes to them
+    const now=performance.now(),twice=!more&&lastPick.k===k&&now-lastPick.t<450;lastPick={k,t:now};allOn=false;
+    if(more){if(!sel.delete(k))sel.add(k);closeSheet();return hud()}
+    sel.clear();sel.add(k);if(twice){const h=heroBy(me(),k);setView('map');look(outOf(h)||me())}openSheet('h',k);return hud();
+  }
+  allOn=false;if(a){setView('map');look(a)}openSheet('h',k)}
 addEventListener('pointercancel',e=>{if(held&&e.pointerId===held.id){held=null;drag=null}});
-$('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;cam.x=fx*(W+200)-100;cam.y=(.5+(fy-.5)*80/92)*(W+200)-100;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
+$('mini').addEventListener('pointerdown',e=>{const r=$('mini').getBoundingClientRect(),go=ev=>{const t=turned(),fx=t?(ev.clientY-r.top)/r.height:(ev.clientX-r.left)/r.width,fy=t?(r.right-ev.clientX)/r.width:(ev.clientY-r.top)/r.height;cam.x=fx*(W+200)-100;cam.y=(.5+(fy-.5)*Math.min(r.width,r.height)/Math.max(r.width,r.height))*(W+200)-100;camFix()};go(e);$('mini').setPointerCapture(e.pointerId);$('mini').onpointermove=go;$('mini').onpointerup=$('mini').onpointercancel=()=>{$('mini').onpointermove=null}});
+
+// ---------- Mouse on a computer ----------
+// sel: the leaders the next right-click is for. hov: what the mouse is over, {x, y, h: map target, p: plot, el: page element}.
+const sel=new Set();let hov=null,tipFor='',tipAt=0,tipHtml='';
+// Who would go to a target: these leaders, or the best pick. Empty if nobody can.
+function plan(tg,keys){
+  const e=find(tg),d={tg,picks:[],own:false,best:!keys.length,all:false};if(!e||noGo(tg,e))return d;
+  d.picks=keys.length?assign(tg,keys):suggest(tg);
+  if(keys.length>1&&d.picks.length>1&&!group(tg)){const b=d.picks.map(p=>({p,t:reachT(me().heroes.find(h=>h.k===p.h),tg,e,p.u)})).sort((a,b)=>a.t-b.t)[0];d.picks=[b.p]}
+  return d;
+}
+function command(x,y){
+  if(view!=='map')return closeSheet();
+  const w=toW(x,y);let h=hitAt(w);if(h&&h.k==='army'&&!h.e.o&&dist(w,me())<82)h={k:'city',e:me()}; // your city, not the army at its gate
+  const own=h&&h.k==='city'&&h.e.id===0,free=!h||h.k==='army'&&h.e.o===0,keys=[...sel],as=keys.map(k=>outOf(heroBy(me(),k))).filter(a=>a&&a.st!=='flee'),done=()=>{sel.clear();allOn=false;closeSheet();hud()};
+  if(!keys.length){if(!own&&!free){sfx('tap');openSend(tgOf(h))}else closeSheet();return}
+  if(own||free){
+    if(!as.length)return toast(own?'They are already home':'Right-click a resource, camp, village or rival');
+    as.forEach((a,i)=>order(a,own?{k:'city',id:0}:{k:'pt',x:clamp(w.x+(as.length>1?Math.cos(i*TAU/as.length)*34:0),20,W-20),y:clamp(w.y+(as.length>1?Math.sin(i*TAU/as.length)*24:0),20,W-20)}));
+    sfx('march');if(own)toast(as.length>1?'They are coming home':`${HR[as[0].h].n} is coming home`);return done();
+  }
+  // Straight away if it can be won. Otherwise the panel opens, with the forecast and the way to change it.
+  const tg=tgOf(h),d=plan(tg,keys),f=foeAt(tg);
+  if(!d.picks.length||f&&!forecast(tg,d.picks,f).win){sfx('tap');openSend(tg,keys);return}
+  draft=d;if(marchAll()){sfx('march');fx({k:'txt',x:h.e.x,y:h.e.y,s:d.picks.map(p=>HR[p.h].n).join(', '),c:'#ffe9a8',t:1.2});done()}
+}
+const tipBox=(t,p,k)=>`<b class="t">${t}</b>${[].concat(p).filter(Boolean).map(x=>`<p>${x}</p>`).join('')}${k?`<p class="k">${k}</p>`:''}`;
+function tipText(){
+  const l=me(),{h,el}=hov;
+  if(el){
+    const r=el.dataset.r;if(r==='t')return tipBox('Troops',`${fmt(troopsAll(l))} of ${troopRoom(l)}, ${homeN()} of them at home.`,'Click to train more');
+    if(MAT[r])return tipBox(MAT[r].n,'From bandit camps and special lands. For gear and skills.','Click for the nearest camp');
+    if(RES[r])return tipBox(RES[r].n,[`${fmt(l.res[r])} of ${fmt(capOf(l))}.`,`${rate(l,r)<0?'−':'+'}${Math.abs(rate(l,r)).toFixed(1)} a second.`],'Click to send a leader for more');
+    const k=el.dataset.h,x=k&&heroBy(l,k);if(x){const a=outOf(x);return tipBox(`${HR[k].n}, level ${x.lv}`,[a?`${TXT[a.st]} with ${TK.filter(t=>a.u[t]>=1).map(t=>`${Math.floor(a.u[t])} ${TR[t].n.toLowerCase()}`).join(', ')||'nobody'}. Carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.`:`In the city. Leads up to ${armyCap(l,x)} troops.`,HR[k].out+'.'],'Click, then right-click a target. Shift adds more leaders')}
+    return'';
+  }
+  if(hov.p!=null){
+    const x=at(l,hov.p);if(!x)return tipBox(hov.p<plots(l)?'Empty plot':'Closed plot',hov.p<plots(l)?'':`Opens at Keep level ${l.b.keep+1}.`,hov.p<plots(l)?'Click to build':'');
+    const q=l.q.find(q=>q.p===x.p),n=x.l,why=whyNot(l,x),a=n?STAT[x.k](l,x,n):[],b=n<MAXL?STAT[x.k](l,x,n+1):null;
+    return`<b class="t">${BL[x.k].n}${n?' '+n:''}</b>`+a.map((y,i)=>`<div class="gain"><span>${y[0]}</span><b>${y[1]}${b&&b[i][1]!==y[1]?` <em>→ ${b[i][1]}</em>`:''}</b></div>`).join('')+(q?`<p>Ready in ${clock(q.t)}.</p>`:n<MAXL?costHtml(bcost(x.k,n),l)+`<p>${why&&why!=='short'?why:`Takes ${clock(btime(x.k,n))}`}.</p>`:'');
+  }
+  if(!h)return'';const e=h.e,tg=tgOf(h),keys=[...sel],who=keys.map(k=>HR[k].n).join(', ');
+  if(h.k==='city'&&!e.id)return tipBox('Your city',`${homeN()} troops at home.`,keys.length?'Right-click to call them home':'Click to go inside');
+  if(h.k==='army'&&!e.o)return tipBox(nameOf(h),`${TXT[e.st]}. ${about(tg,e)}.`,'Click to select');
+  const d=plan(tg,keys),ps=d.picks,txt=ps.length?`<b>${ps.map(p=>HR[p.h].n).join(', ')}</b>, ${ps.reduce((n,p)=>n+sum(p.u),0)} troops: ${outcome(e,{...d,best:false})}`:keys.length&&!noGo(tg,e)?`${who} can’t go there right now.`:'',f=foeAt(tg),bad=f&&ps.length&&!forecast(tg,ps,f).win;
+  return tipBox(nameOf(h),[about(tg,e)+'.',txt],noGo(tg,e)?'':keys.length&&ps.length&&!bad?'Right-click to send. Click to choose troops':'Click to plan it');
+}
+function tipDraw(){
+  const t=$('tip');if(!PCM||!hov||drag||pt.size||paused||!playing||G.over||G.tour){t.hidden=true;tipFor='';cv.style.cursor='';return}
+  if(!hov.el){hov.h=null;hov.p=null;if(view==='map')hov.h=hitAt(toW(hov.x,hov.y));else hov.p=plotAt((hov.x-town.x)/town.s,(hov.y-town.y)/town.s)}
+  cv.style.cursor=hov.h||hov.p!=null?'pointer':'';
+  const id=hov.el?'e'+(hov.el.dataset.r||hov.el.dataset.h):hov.h?hov.h.k+hov.h.e.id+[...sel]:hov.p!=null?'p'+hov.p:'',now=performance.now();
+  if(!id){t.hidden=true;tipFor='';return}
+  if(id!==tipFor||now-tipAt>500){tipFor=id;tipAt=now;const h=tipText();if(h!==tipHtml){tipHtml=h;show(t,h)}}
+  t.hidden=!tipHtml;if(t.hidden)return;
+  // Beside the mouse, on whichever side has room.
+  const w=t.offsetWidth,h=t.offsetHeight;let x=hov.x+18,y=hov.y+18;if(x+w>VW-8)x=hov.x-w-14;if(y+h>VH-8)y=Math.max(8,hov.y-h-14);
+  t.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+addEventListener('pointermove',e=>{
+  if(!PCM||e.pointerType==='touch')return;const el=e.target.closest&&e.target.closest('#top [data-r],#heroes [data-h]:not(.all)');
+  hov=el||e.target===cv?{x:e.clientX,y:e.clientY,el,h:hov&&!el?hov.h:null,p:null}:null;tipDraw();
+});
+document.documentElement.addEventListener('pointerleave',()=>{hov=null;tipDraw()});
+addEventListener('contextmenu',e=>{if(PCM&&e.target.tagName!=='TEXTAREA')e.preventDefault()});
 
 // ---------- Panels ----------
 let sheet=null,sheetHtml='',draft=null,paused=false;
@@ -1308,6 +1423,7 @@ const STAT={keep:(l,x,n)=>[['Other buildings up to level',n+1],['Plots',Math.min
 const govLines=h=>{const V=GV[h.k],p=govP(h);return[['City',V.do(p)],['Armies',V.aid(p)],['Under attack',V.def]]},leadLines=k=>[['On the map',HR[k].out],['In a fight',HR[k].war],['Skill',HR[k].sk]];
 const lines=a=>a.map(([x,y])=>`<p><b style="color:var(--acc)">${x}:</b> ${y}.</p>`).join('');
 function openSheet(k,v){openedAt=performance.now();sheet={k,v};sheetHtml='';if(k!=='g')drawSheet()}
+const noGo=(tg,e)=>tg.k==='site'&&sealed(e)||tg.k==='city'&&shielded()||tg.k==='node'&&(frozen(e)||G.armies.some(a=>!a.o&&a.st==='gather'&&a.tg.id===e.id)); // closed, or already being gathered
 function closeSheet(){sheet=null;sheetHtml='';$('sheet').hidden=true;$('app').classList.remove('open')}
 function head(t,sub){return`<header><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="x" data-a="close" aria-label="Close">✕</button></header>`}
 function sheetBody(){
@@ -1403,11 +1519,11 @@ const homeN=()=>TK.reduce((n,t)=>n+Math.floor(me().tr[t]||0),0);
 const joining=tg=>G.armies.filter(a=>!a.o&&a.tg&&a.tg.k===tg.k&&a.tg.id===tg.id&&(a.st==='go'||a.st==='gather')).reduce((n,a)=>n+sum(a.u),0);
 function drawSend(){
   const l=me(),d=draft,e=find(d.tg);if(!e)return closeSheet();
-  freshen(d);const can=usable(d.tg).filter(x=>x.out||homeN()>=1||d.picks.some(p=>p.h===x.k)),shut=d.tg.k==='site'&&sealed(e)||d.tg.k==='city'&&shielded()||d.tg.k==='node'&&frozen(e),taken=d.tg.k==='node'&&G.armies.some(a=>!a.o&&a.st==='gather'&&a.tg.id===e.id);
+  freshen(d);const can=usable(d.tg).filter(x=>x.out||homeN()>=1||d.picks.some(p=>p.h===x.k)),shut=noGo(d.tg,e);
   let h=head(nameOf({k:d.tg.k,e}),about(d.tg,e)+'.');
   const mine=d.tg.k==='site'&&e.o===0&&e.k!=='camp',left=mine&&e.g?Math.floor(sum(e.g)):0;
   if(mine&&!can.length&&left)h+=`<button data-a="unpost">Call back ${left}</button>`;
-  if(shut||taken);
+  if(shut);
   else if(!can.length)h+=`<div class="out">${homeN()<1&&freeHeroes().length?'No troops at home. Train some at the Barracks.':joining(d.tg)?'Everyone who can go is already on the way.':'None of your heroes can go right now.'}</div>`;
   else{
     const ps=d.picks,p0=ps.length===1?ps[0]:null,home1=p0&&!l.heroes.find(x=>x.k===p0.h).out;if(!home1)d.edit=false;
@@ -1423,12 +1539,14 @@ function drawSend(){
 }
 // Several armies treated as one, led by the strongest hero.
 function whole(all){const u=zero();for(const x of all)for(const t of TK)u[t]+=x.u[t]||0;return{o:0,h:all[0].h,u}}
-function outcome(e){
-  const l=me(),d=draft,ps=d.picks,hs=ps.map(p=>l.heroes.find(x=>x.k===p.h)),h=hs[0],m=whole(ps),n=sum(m.u),foe=foeAt(d.tg),sec=Math.max(...ps.map((p,i)=>reachT(hs[i],d.tg,e,p.u))),many=ps.length>1;
+// The fight at a target with these picks, counting your armies already on their way there.
+function forecast(tg,ps,foe){const m=whole(ps),k=1+joining(tg)/sum(m.u);return{k,...predict({...m,u:Object.fromEntries(TK.map(t=>[t,m.u[t]*k]))},...foe)}}
+function outcome(e,d=draft){
+  const l=me(),ps=d.picks,hs=ps.map(p=>l.heroes.find(x=>x.k===p.h)),h=hs[0],m=whole(ps),n=sum(m.u),foe=foeAt(d.tg),sec=Math.max(...ps.map((p,i)=>reachT(hs[i],d.tg,e,p.u))),many=ps.length>1;
   if(!n)return'Pick some troops.';
   let s=d.own||!d.best?'':'<b class="odds e">Best pick.</b> ';const go=many?` They arrive together in ${clock(sec)}.`:` ${clock(sec)} away.`;
   if(foe){
-    const more=joining(d.tg),k=1+more/n,p=predict({...m,u:Object.fromEntries(TK.map(t=>[t,m.u[t]*k]))},...foe),left=p.left/k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall*(isGov(e,'tam')?2:1)/Math.max(.01,ps.reduce((s,q)=>s+wallHit({o:0,h:q.h},q.u),0)*p.left/n))} to break the walls.`:'';
+    const more=joining(d.tg),p=forecast(d.tg,ps,foe),left=p.left/p.k,lost=Math.round(n-left),wall=d.tg.k==='city'?` Then ${clock(e.wall*(isGov(e,'tam')?2:1)/Math.max(.01,ps.reduce((s,q)=>s+wallHit({o:0,h:q.h},q.u),0)*p.left/n))} to break the walls.`:'';
     if(more)s+=`With your ${fmt(more)} already going: `;
     s+=p.win?`<b class="odds ${left>n*.5?'w':'e'}">${left>n*.5?'You should win':'A close win'}</b>, losing about ${lost} of ${n}.${wall}`:`<b class="odds l">You will probably lose</b>. About ${Math.round(p.foe*100)}% of them would be left. ${!d.all&&ps.length<usable(d.tg).length?'Add more heroes.':'Train more troops first.'}`;
     return s+go;
@@ -1448,7 +1566,7 @@ function recallAll(){const as=armyOf(me()).filter(a=>a.st!=='flee'&&a.st!=='home
 $('sheet').addEventListener('input',e=>{const t=e.target.dataset.t;if(!t)return;const l=me(),p=draft.picks[0];if(!p)return;const cap=armyCap(l,l.heroes.find(x=>x.k===p.h));p.u[t]=0;p.u[t]=Math.min(+e.target.value,cap-sum(p.u));e.target.value=p.u[t];draft.own=true;drawSend()});
 $('sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled||performance.now()-openedAt<350)return;const a=b.dataset.a,v=b.dataset.v,l=me();sfx('tap');
-  if(a==='close')closeSheet();
+  if(a==='close'){sel.clear();closeSheet()}
   if(a==='build'&&build(l,+v)){sfx('build');drawSheet()}
   if(a==='train'){if(!train(l,v,+b.dataset.n===100?9999:+b.dataset.n))toast(l.tq&&l.tq.k!==v?'Finish the current training first':'No room for more troops');drawSheet()}
   if(a==='stay'){const m=byId(G.armies,+v),s=m&&find(m.tg);if(m&&m.st==='hold'&&s&&s.o===0){const n=Math.floor(sum(m.u));post(m,s);toast(`${n} troops now guard ${s.n}`)}closeSheet()}
@@ -1472,7 +1590,7 @@ $('sheet').addEventListener('click',e=>{
   if(a==='all')advise('all');if(a==='auto')advise();
   if(a==='hero'){const on=draft.picks.map(p=>p.h),had=on.includes(v);if(!group(draft.tg))advise(v);else if(!had||on.length>1){advise(had?on.filter(k=>k!==v):[...on,v]);if(!had&&!draft.picks.some(p=>p.h===v))toast(`No troops left at home for ${HR[v].n}`)}}
   if(a==='size')setSize(+v);
-  if(a==='march'){if(!draft.picks.some(p=>sum(p.u)>=1))return toast('Pick some troops first');if(marchAll()){sfx('march');closeSheet()}}
+  if(a==='march'){if(!draft.picks.some(p=>sum(p.u)>=1))return toast('Pick some troops first');if(marchAll()){sfx('march');sel.clear();closeSheet()}}
 });
 function face(k){const h=HR[k],hat={
    tam:`<path d="M10 33V18Q12 8 22 8t12 10v15h-5V20H15v13z" fill="${h.hair}"/><path d="M12 15q10-4 20 0v3q-10-4-20 0z" fill="#ffc93c"/><circle cx="22" cy="14" r="2.4" fill="#2ba6a0"/><path d="M10 36q12 9 24 0l-2 6H12z" fill="#ffc93c"/>`,
@@ -1501,7 +1619,7 @@ function sync(a,b){
     sync(o,n)});
   x.slice(y.length).forEach(o=>o.remove());
 }
-function show(e,h){const t=document.createElement('template');t.innerHTML=h;sync(e,t.content)}
+function show(e,h){const t=document.createElement('template');t.innerHTML=words(h);sync(e,t.content)}
 let hudWas={};
 // The line at the top: what this island is about right now.
 function status(){
@@ -1515,35 +1633,49 @@ function status(){
 }
 const setH=(i,h)=>{if(hudWas[i]!==h){hudWas[i]=h;show($(i),h)}};
 function hud(){
-  $('app').classList.toggle('open',!!sheet);
+  $('app').classList.toggle('open',!!sheet);$('app').classList.toggle('town',view==='town');
   const l=me(),cap=capOf(l);
   setH('top',['f','w','s'].map(r=>`<button data-r="${r}" aria-label="${RES[r].n}: send a hero for more" class="${l.res[r]>=cap-1?'full':''}">${ico(r)}<b>${fmt(l.res[r])}</b><small>${l.res[r]>=cap-1?'Full':(rate(l,r)<0?'−':'+')+Math.abs(rate(l,r)).toFixed(1)}</small></button>`).join('')+`<button data-r="t" aria-label="Troops">${ico('x')}<b>${fmt(troopsAll(l))}</b><small>of ${troopRoom(l)}</small></button><span class="mt">${Object.keys(MAT).map(m=>`<button data-r="${m}" aria-label="${MAT[m].n}: ${Math.floor(l.mat[m])}. Find more">${ico(m)}<b>${fmt(l.mat[m])}</b></button>`).join('')}</span>`);
   const idle=freeHeroes().length,free=builders(l)-l.q.length,open=plots(l)-l.bl.filter(x=>x.p>=0).length,ups=free>0?l.bl.filter(x=>!whyNot(l,x)).length+(open>0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k))?open:0):0;
-  if(view==='map')setH('heroes',l.heroes.map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All leaders">${ico('x')}<span>All</span><span>${allOn?'Tap target':'leaders'}</span></button>`));
+  if(PCM)setH('heroes',leftSide(l,free,ups));
+  else if(view==='map')setH('heroes',l.heroes.map(h=>{const a=h.out&&byId(G.armies,h.out),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;return`<button class="hc ${a?'out':''} ${war?'war':''}" data-h="${h.k}" aria-label="${HR[h.k].n}">${face(h.k)}<span>${war?'Fighting':a?TXT[a.st]:HR[h.k].n}</span><span style="color:${a?'var(--mute)':'var(--good)'}">${a?(t>=1?clock(t):'&nbsp;'):perkPts(h)>0?'Perk!':'Ready'}</span></button>`}).join('')+(`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}" aria-label="All leaders">${ico('x')}<span>All</span><span>${allOn?'Tap target':'leaders'}</span></button>`));
   else{const soon=[...l.q].sort((a,b)=>a.t-b.t)[0];
     setH('heroes',`<div class="st">${perkPts(l.gov)>0?`<button data-go="gov" class="free">${ico('charm')}<span>${HR[l.gov.k].n}<small>Pick a perk</small></span></button>`:''}<button data-go="${free>0?'free':soon.p}" class="${free>0?'free':''}">${ico('h')}<span>${free>0?`${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small>`:`${BL[at(l,soon.p).k].n} to ${at(l,soon.p).l+1}<small>${clock(soon.t)} left</small>`}</span></button><button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`)}
   const g=GOALS[G.goal];setH('goal',g?`${g[0]==='end'?winBy(G.tw):g[1]}${g[3]?` <small>+${g[3]} ${RES[g[2]].n.toLowerCase()}</small>`:''}`:'');$('goal').hidden=!g||!!G.tour&&G.tour.at!=='goal';
-  setH('bView',view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet?'hidden':'';
+  setH('bView',view==='map'?ico('h')+' City'+(ups&&G.goal>1?`<span class="badge">${ups}</span>`:''):ico('m')+' Map'+(idle?`<span class="badge">${idle}</span>`:''));$('mini').style.visibility=view==='map'?'':'hidden';$('heroes').style.visibility=view!=='map'&&sheet&&!PCM?'hidden':'';
   setH('bSpeed',opt.spd+'×');const bar=status();$('crownbar').hidden=!bar;$('crownbar').textContent=bar;
+  if(PCM){const g=$('goal'),x=$('top').offsetLeft+$('top').offsetWidth+8;g.style.left=x+'px';$('crownbar').style.maxWidth=VW-116-x-(g.hidden?0:g.offsetWidth+8)+'px'}
+  tipDraw();
   drawSheet();
+}
+// The left side on a computer: every leader, what they are doing and with how many, then the builders and the Barracks.
+function leftSide(l,free,ups){
+  const st=a=>{const e=find(a.tg);return a.st==='go'&&e&&a.tg.k!=='pt'?'To '+nameOf({k:a.tg.k,e}):a.st==='gather'&&e?'Gathering '+RES[e.r].n.toLowerCase():a.st==='hold'&&e&&a.tg.k==='site'?'Guarding '+e.n:TXT[a.st]};
+  return l.heroes.map((h,i)=>{const a=outOf(h),war=a&&a.st!=='flee'&&G.t-a.ht<1,t=a?eta(a):0;
+    return`<button class="hc ${a?'out':''} ${war?'war':''} ${sel.has(h.k)?'sel':''}" data-h="${h.k}" aria-pressed="${sel.has(h.k)}" aria-label="${HR[h.k].n}">${face(h.k)}<span class="nm">${HR[h.k].n}</span><span>${a?`${ico('x')} ${Math.floor(sum(a.u))}`:'Lv '+h.lv}</span><span class="st2 ${a?'':'ok'}">${war?'Fighting':a?st(a)+(t>=1?', '+clock(t):''):perkPts(h)>0?'Pick a perk!':'Ready'}</span><kbd>${i+1}</kbd></button>`}).join('')
+  +`<button class="hc all ${allOn?'on':''}" data-h="all" aria-pressed="${allOn}"><span>${allOn?'Right-click a target':'All leaders'}</span><kbd>E</kbd></button><div class="st">`
+  +`<button data-go="gov" class="${perkPts(l.gov)>0?'free':''}"><span class="fc">${face(l.gov.k)}</span><span>${HR[l.gov.k].n}<small>${perkPts(l.gov)>0?'Pick a perk':'Governor, level '+l.gov.lv}</small></span></button>`
+  +[...l.q].sort((a,b)=>a.t-b.t).map(q=>`<button data-go="${q.p}">${ico('h')}<span>${BL[at(l,q.p).k].n} to ${at(l,q.p).l+1}<small>${clock(q.t)} left</small><div class="bar"><i style="width:${Math.round((1-q.t/q.tot)*100)}%"></i></div></span></button>`).join('')
+  +(free>0?`<button data-go="free" class="free">${ico('h')}<span>${free} builder${free>1?'s':''} free<small>${ups?ups+' thing'+(ups>1?'s':'')+' to build':'Gather more to build'}</small></span></button>`:'')
+  +`<button data-go="barracks" class="${l.tq?'':'free'}">${ico('x')}<span>${l.tq?`Training ${l.tq.n}<small>${TR[l.tq.k].n}</small>`:`Barracks idle<small>${Math.max(0,troopRoom(l)-Math.floor(troopsAll(l)))} spaces for troops</small>`}</span></button></div>`;
 }
 let toasts=[];
 function toast(s,e,bad){
-  if(!playing)return;if(bad||/yours|fallen|beat |joined/.test(s)){G.ev.push([+(G.t/60).toFixed(1),s]);if(G.ev.length>70)G.ev.shift()}if(bad)sfx('alert');const old=[...$('toast').children].find(b=>b.textContent===s);if(old)return;
+  s=words(s);  if(!playing)return;if(bad||/yours|fallen|beat |joined/.test(s)){G.ev.push([+(G.t/60).toFixed(1),s]);if(G.ev.length>70)G.ev.shift()}if(bad)sfx('alert');const old=[...$('toast').children].find(b=>b.textContent===s);if(old)return;
   const b=document.createElement('button');b.textContent=s;if(bad)b.className='bad';
   b.onclick=()=>{if(e){setView('map');cam.x=e.x;cam.y=e.y}b.remove()};$('toast').append(b);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>b.remove(),bad?5000:3000);
 }
 function setView(v,keep){view=v;allOn=false;if(!keep)closeSheet();hud()}
-$('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map'){cam.x=me().x+130;cam.y=me().y-120}};
+$('bView').onclick=()=>{sfx('tap');setView(view==='map'?'town':'map');if(view==='map')lookHome()};
 $('top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!playing)return;sfx('tap');if(b.dataset.r==='t')toBarracks();else if(MAT[b.dataset.r])fetchMat(b.dataset.r);else fetchRes(b.dataset.r)});
 $('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sfx('tap');const l=me(),v=b.dataset.go;if(v==='barracks')return toBarracks();if(v==='gov')return openSheet('h',l.gov.k);if(v!=='free')return openSheet('b',+v);
   const x=l.bl.filter(x=>!whyNot(l,x)).sort((a,b)=>a.l-b.l)[0],p=PLOT.findIndex((q,i)=>i<plots(l)&&!at(l,i));
   if(p>=0&&BK.some(k=>BL[k].d&&!whyNoNew(l,k)))openSheet('n',p);else openSheet('b',x?x.p:-1)});
-const toBarracks=()=>{setView('town');openSheet('b',me().bl.find(x=>x.k==='barracks').p)};
+const toBarracks=()=>{if(!PCM||G.tour)setView('town');openSheet('b',me().bl.find(x=>x.k==='barracks').p)};
 $('goal').onclick=()=>{const l=me(),g=GOALS[G.goal];if(!g)return;const near=f=>G.sites.filter(s=>!s.back&&s.o!==0&&f(s)).sort((a,b)=>dist(a,l)-dist(b,l)||0)[0];
   if(g[0]==='train')return toBarracks();if(g[0]==='wood')return fetchRes('w');if(g[0]==='gear'||g[0]==='fine')return openSheet('h',(l.heroes.find(h=>!Object.keys(h.g).length)||l.heroes[0]).k);
-  const s0={camp:near(s=>s.k==='camp'&&s.lv===1)||near(s=>s.k==='camp'),vil:near(s=>s.k==='vil'&&!s.b),land:near(s=>s.b)}[g[0]];if(s0){setView('map');cam.x=s0.x+150/cam.z;cam.y=s0.y;return openSend({k:'site',id:s0.id})}
-  if(g[5])return setView('town');setView('map');const t=g[0]==='end'?{x:760,y:960}:g[0]==='land'?{x:510,y:1290}:l;cam.x=t.x+130;cam.y=t.y-120};
+  const s0={camp:near(s=>s.k==='camp'&&s.lv===1)||near(s=>s.k==='camp'),vil:near(s=>s.k==='vil'&&!s.b),land:near(s=>s.b)}[g[0]];if(s0){setView('map');look(s0);return openSend({k:'site',id:s0.id})}
+  if(g[5])return setView('town');setView('map');const t=g[0]==='end'?{x:760,y:960}:g[0]==='land'?{x:510,y:1290}:l;lookHome(t)};
 $('bSpeed').onclick=()=>{opt.spd=opt.spd%3+1;saveOpt();sfx('tap');hud()};
 $('bPause').onclick=()=>{if(G.over)return;sfx('tap');menu('pause')};
 
@@ -1584,14 +1716,15 @@ const TOUR=[
    return{t:'The builder is free again. Tap this <b>empty plot</b>.',at:{p}}})},
  {id:'cards',now:()=>onMap(()=>sheet?{t:'Close this first.',at:xBtn()}:{t:'These are your four <b>leaders</b>, what each is doing and for how long. <b>All</b> gives everyone the same order. I stay here as <b>Governor</b>.',at:{el:$('heroes'),fit:1},read:1})},
  {id:'camp',fly:()=>nearSite(s=>s.k==='camp'),ok:()=>goCamp()||G.st.camps>0,now:()=>onMap(()=>{
-   if(sheet)return sheet.k==='s'?marchNow('This box tells you how the fight should go. When you like it, press <b>March</b>.','bram'):{who:'bram',t:'Close this first.',at:xBtn()};
+   if(sheet&&!(PCM&&sheet.k==='h'&&sel.size))return sheet.k==='s'?marchNow('This box tells you how the fight should go. When you like it, press <b>March</b>.','bram'):{who:'bram',t:'Close this first.',at:xBtn()};
    const h=freeHeroes().sort((a,b)=>(b.k==='bram')-(a.k==='bram'))[0],c=nearSite(s=>s.k==='camp');
    if(!h||!c||homeN()<30&&armyOf(me()).length)return{who:'bram',t:'Now for a fight. We go as soon as our troops are back home.',wait:1,at:{el:$('heroes'),fit:1}};
+   if(PCM)return sel.has(h.k)?{who:'bram',t:'Now <b>right-click</b> their camp. A right-click sends whoever you selected.',at:mark(c)}:{who:'bram',t:`Bandits! Click <b>${h.k==='bram'?'my card':HR[h.k].n}</b> to select ${h.k==='bram'?'me':'them'}.`,at:{el:qs(`#heroes [data-h=${h.k}]`)}};
    return{who:'bram',t:`Bandits! Put your finger on <b>${h.k==='bram'?'my card':HR[h.k].n}</b> and drag it onto their <b>camp</b>.`,at:{el:qs(`#heroes [data-h=${h.k}]`)},to:mark(c)}})},
  {id:'fight',ok:()=>!goCamp(),now:()=>{const a=G.armies.find(a=>!a.o&&a.st==='go'&&a.tg.k==='site');return{who:'bram',t:'We march! The number above us is how many soldiers we have left.',chase:view==='map'&&!sheet?a:null}}},
  {id:'loot',now:()=>({who:'bram',read:1,at:{el:qs('#top .mt')},t:(G.st.camps?'Victory! Camps also drop <b>iron, hide and gems</b> for hero gear.':'We are falling back. Bring more troops next time.')+` Remember who beats whom:<span class="beats">${ico('i')}Infantry › ${ico('c')}Cavalry › ${ico('a')}Archers › ${ico('i')}</span>`})},
  {id:'stores',now:()=>({read:1,t:'Your stores, and what comes in each second. Short of something? <b>Tap it</b> and I will suggest who should fetch it.',at:{el:$('top')}})},
- {id:'look',ok:()=>view==='map'&&dist(cam,tv.cam0)>320,now:()=>onMap(()=>sheet?{t:'Close this first.',at:xBtn()}:{t:'The island is big. <b>Touch the small map</b> to look somewhere else. You can also drag the ground, or pinch to zoom.',at:{el:$('mini')}})},
+ {id:'look',ok:()=>view==='map'&&dist(cam,tv.cam0)>320,now:()=>onMap(()=>sheet?{t:'Close this first.',at:xBtn()}:{t:PCM?'The island is big. <b>Click the small map</b> to look somewhere else. You can also drag the ground, use W A S D, and zoom with the wheel.':'The island is big. <b>Touch the small map</b> to look somewhere else. You can also drag the ground, or pinch to zoom.',at:{el:$('mini')}})},
  {id:'village',fly:()=>nearSite(s=>s.k==='vil'&&!s.b),now:()=>{const s=nearSite(s=>s.k==='vil'&&!s.b);return{read:1,t:`This is <b>${s.n}</b>. Take a village and it pays you every second. The special lands further in strengthen your whole kingdom.`,at:mark(s,62,22)}}},
  {id:'rival',fly:()=>G.lords[1],now:()=>({who:'bram',read:1,t:`<b>${LORDS[1].n}</b> is one of three rivals. Every city is <b>shielded for the first ${SHIELD/60} minutes</b>. After that anyone can attack, so keep troops at home and raise your Walls.`,at:mark(G.lords[1],88,26)})},
  {id:'crown',fly:()=>G.sites.find(s=>s.k==='crown'),now:()=>({who:'bram',read:1,t:`The <b>Crown Keep</b> opens in ${clock(G.crownAt-G.t)}. Hold it for 8 minutes and you win. Taking all three rival cities wins too.`,at:mark(G.sites.find(s=>s.k==='crown'),92,40)})},
@@ -1603,7 +1736,7 @@ function endTour(){
   delete G.tour;hud();save();
 }
 function tourNext(){const i=TOUR.findIndex(s=>s.id===G.tour.at);if(i+1>=TOUR.length){sfx('win');return endTour()}G.tour.at=TOUR[i+1].id;tv=null;save()}
-const flyTo=e=>({z:.85,x:e.x-60/.85,y:e.y-10}); // keeps the target right of the talk box
+const flyTo=e=>bound({z:.85,x:e.x-(PCM?0:60/.85),y:e.y-10}); // keeps the target right of the talk box
 // Page boxes in the game's own coordinates, also when it is turned.
 const rectOf=e=>{const r=e.getBoundingClientRect();return turned()?{x:r.top,y:document.documentElement.clientWidth-r.right,w:r.height,h:r.width}:{x:r.left,y:r.top,w:r.width,h:r.height}};
 function aim(t,c=cam){ // a target as a box on the screen
@@ -1638,9 +1771,9 @@ function tourTick(dt){
     if(to){const q=clamp((t%2.6-.5)/1.3,0,1),k=still?1:q*q*(3-2*q);y=box.y+box.h/2;x+=(to.x+to.w/2-x)*k;y+=(to.y+to.h/2-y)*k}
     h.style.transform=`translate(${x-20}px,${y-4}px)`}
   // Put the talk box where it hides neither the target nor an open panel, and leave it there.
-  const B=$('tBox'),w=B.offsetWidth,bh=B.offsetHeight,sh=sheet&&!$('sheet').hidden?rectOf($('sheet')):null,c=tv.fly||cam,a1=aim(n.at,c),a2=aim(n.to,c),L=Math.max(10,rectOf($('top')).x);
+  const B=$('tBox'),w=B.offsetWidth,bh=B.offsetHeight,sh=sheet&&!$('sheet').hidden?rectOf($('sheet')):null,c=tv.fly||cam,a1=aim(n.at,c),a2=aim(n.to,c),L=PCM?DOCK:Math.max(10,rectOf($('top')).x);
   const cost=(x,y)=>{const b={x:x-6,y:y-6,w:w+12,h:bh+12};return lap(b,a1)*9+lap(b,a2)*9+lap(b,sh)*9+lap(b,rectOf($('heroes')))+(x<L-1||y+bh>VH?1e6:0)};
-  if(fresh||!tv.pos||cost(...tv.pos)>0&&!busy){let m=1e12;for(const p of [[L,60],[L,VH-bh-100],[(VW-w)/2,60],[VW-w-112-L,60],[(VW-w)/2,VH-bh-12]]){const q=cost(...p);if(q<m-1){m=q;tv.pos=p}}}
+  if(fresh||!tv.pos||cost(...tv.pos)>0&&!busy){let m=1e12;for(const p of [[L,PCM?72:60],[L,VH-bh-100],[(VW-w)/2,PCM?72:60],[PCM?VW-w-PANEL:VW-w-112-L,PCM?72:60],[(VW-w)/2,VH-bh-12]]){const q=cost(...p);if(q<m-1){m=q;tv.pos=p}}}
   B.style.transform=`translate(${tv.pos[0]}px,${tv.pos[1]}px)`;
 }
 $('tBox').addEventListener('click',e=>{
@@ -1657,7 +1790,9 @@ const HOW=[
  ['Heroes',[['charm','Leaders learn by gathering and fighting, and your Governor with them. Every 3 levels, pick a perk.'],['armor','Bandit camps drop iron, hide and gems. An Armory makes gear of them.'],['k','A Governor runs your city and four leaders go out. Swap them before each island: newcomers take over level, skill and gear.']]],
  ['Lands',[['h','Villages pay you every second for as long as you hold them.'],['charm','The four special lands strengthen your whole kingdom and bring in materials.'],['x','Rivals want them too. Tap your own to post troops there, with or without the hero.']]],
  ['Winning',[['k','Take all three rival cities, or hold the Crown Keep for 8 minutes once its gates open at minute 30.'],['i','Every city is shielded for the first 15 minutes. If yours is breached you lose supplies. The 4th breach ends your rule, or the 3rd on Brutal and Legend.'],['m','After a win you choose the next island. Each kind has a rule of its own, and leaves you a lasting reward.']]]];
-if(keys)HOW.push(['Keys',[['Space','Pause and resume'],['1 2 3 4','Your leaders, from left to right'],['E','Everyone, like the All card'],['C','City and map'],['F','Game speed'],['W A S D','Move around. Arrows work too.'],['+ and −','Zoom, or use the wheel'],['Enter','The yellow button'],['Esc','Close, go back, pause'],...(desk?[['F11','Full screen on and off']]:[])]]);
+if(keys)HOW.push(['Keys',[['Space','Pause and resume'],['1 2 3 4','Your leaders, from left to right'],['E','Everyone, like the All card'],['C','City and map'],['H','Back to your city on the map'],['F','Game speed'],['W A S D','Move around. Arrows work too.'],['+ and −','Zoom, or use the wheel'],['Enter','The yellow button'],['Esc','Close, go back, pause'],...(desk?[['F11','Full screen on and off']]:[])]]);
+const MOUSE=['Orders',[['k','Click a leader, then right-click a target to send them. Hold Shift to pick several. If the fight looks lost, you are asked first.'],['x','Or click a target. The best leader and troops are picked for you, so just press March.'],['m','Point at anything to see what it is and how a fight there would go. Right-click the ground to move an army, or your city to call it home.'],['h','The builders and the Barracks on the left work from the map too.']]];
+const how=()=>PCM?[MOUSE,...HOW.slice(1)]:HOW;
 let howAt=0;
 // The two pages before an island: a Governor, then four leaders. to: what happens after, 'new', 'sail', 'retry' or 'now' (a save from before 0.14.0).
 let team=null,dest=null; // dest: where to sail, {tw, diff}
@@ -1699,11 +1834,11 @@ function menu(k){
   if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button><div class="r"><button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>${desk?'<button data-m="full">Full screen</button>':''}</div><div class="r"><button data-m="help">How to play</button>${prac()?'':'<button data-m="codes">Save codes</button>'}</div>${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':'Save and quit to menu'}</button>`;
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${prevSave()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
     myCode='';const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>myCode=c)}
-  if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg" style="grid-template-columns:repeat(${HOW.length},1fr)">${HOW.map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how${HOW[howAt][0]==='Keys'?' keys':''}">${HOW[howAt][1].map(x=>`<div>${HOW[howAt][0]==='Keys'?`<kbd>${x[0]}</kbd>`:ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
+  if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg" style="grid-template-columns:repeat(${how().length},1fr)">${how().map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how${how()[howAt][0]==='Keys'?' keys':''}">${how()[howAt][1].map(x=>`<div>${how()[howAt][0]==='Keys'?`<kbd>${x[0]}</kbd>`:ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice island. Your game is kept as it is.</p>':''}`;
   if(k==='dest')box.innerHTML=destPage();
   if(k==='gov'||k==='lead')box.innerHTML=teamPage(k);
   if(k==='over'){box.innerHTML=`<h1>${G.over.win?'Victory':'Defeat'}</h1><p>${G.over.why} The match took ${clock(G.t)}. Battles won: ${G.st.wins}. Camps beaten: ${G.st.camps}.</p>${G.over.win||G.free?`<p>${G.tw.length>1?'Your armies now hit 3% harder.':(G.troph||[]).includes(G.tw[0])?'':`<b style="color:var(--acc)">You won the ${TW[G.tw[0]].gift}:</b> ${TW[G.tw[0]].what}, for good.`} Heroes keep everything, ships hold ${CARRY} of each material. Next, stronger rivals${lvCap(G.isl+1)>lvCap()?`, level ${lvCap(G.isl+1)} heroes`:''}${tierCap(G.isl+1)>tierCap()?` and ${TIER[tierCap(G.isl+1)][0]} gear`:''}.</p><button class="go" data-m="sail">Sail to island ${G.isl+1}</button>${G.over.win&&!G.over.done?`<button data-m="stay">Stay ${STAY/60} more minutes</button>`:''}`:`<button class="go" data-m="retry">Try island ${G.isl} again</button>`}<button data-m="main">Main menu</button>`;saveOver()}
-  box.dataset.k=k;
+  if(PCM)box.innerHTML=words(box.innerHTML);box.dataset.k=k;tipDraw();
 }
 $('mbox').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,box0=$('mbox').dataset.k;sfx('tap');
@@ -1737,8 +1872,8 @@ function goBack(){
     const k=$('mbox').dataset.k;if(k==='main'||k==='over')return false;
     const b=$('mbox').querySelector(k==='pause'?'[data-m=resume]':'[data-m=teamback],[data-m=over],[data-m=pause],[data-m=main]');if(b)b.click();return true;
   }
-  if(drag||allOn){letGo();allOn=false;hud();return true}
-  if(sheet){closeSheet();return true}
+  if(drag||allOn){letGo();allOn=false;sel.clear();hud();return true}
+  if(sheet||sel.size){sel.clear();closeSheet();hud();return true}
   if(view!=='map'){setView('map');return true}
   if(!G.over)menu('pause');return true;
 }
@@ -1760,8 +1895,9 @@ addEventListener('keydown',e=>{
   if(open||!playing||G.over||drag)return;
   if(c==='KeyF')$('bSpeed').click();
   if(c==='KeyC')$('bView').click();
+  if(c==='KeyH'){setView('map');lookHome()}
   if(c==='KeyE'){sfx('tap');pickAll()}
-  const h=/^(Digit|Numpad)[1-4]$/.test(c)&&me().heroes[c.slice(-1)-1];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null)}
+  const h=/^(Digit|Numpad)[1-4]$/.test(c)&&me().heroes[c.slice(-1)-1];if(h){sfx('tap');pickHero(h.k,h.out?byId(G.armies,h.out):null,PCM&&e.shiftKey)}
 });
 function keyPan(dt){
   if(!down.size||!playing||!$('menu').hidden)return;let x=0,y=0,z=(down.has('Equal')||down.has('NumpadAdd')?1:0)-(down.has('Minus')||down.has('NumpadSubtract')?1:0);
@@ -1770,7 +1906,7 @@ function keyPan(dt){
 }
 // Forget every finger, for when the phone never reports one lifting.
 function letGo(){pt.clear();drag=null;pan=null;held=null}
-function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=.84;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.x=me().x+130;cam.y=me().y-120;cam.z=.8;$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
+function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=PCM?Math.min(1.5,TZ()):.84;sel.clear();hov=null;town.s=0;folk=[];FX=[];$('toast').innerHTML='';playing=true;paused=false;allOn=false;tv=null;$('app').classList.remove('idle');view='map';cam.z=.8;lookHome();$('menu').hidden=true;hudWas={};closeSheet();hud();save();if(G.choose&&!G.over)pickTeam('now')}
 
 // ---------- Save ----------
 const saveOpt=()=>{try{keep(OPT,JSON.stringify(opt))}catch(e){}};
@@ -1859,7 +1995,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(
 addEventListener('pagehide',save);
 
 // ---------- Loop ----------
-function resize(){VW=$('app').clientWidth;VH=$('app').clientHeight;DPR=Math.min(3,devicePixelRatio||1);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
+function resize(){const was=PCM,vw=VW,vh=VH;PCM=roomy();$('app').classList.toggle('pc',PCM);if(was!==PCM){$('goal').style.left=$('crownbar').style.maxWidth='';sel.clear();hov=null;hudWas={};sheetHtml='';if(!$('menu').hidden&&$('mbox').dataset.k&&!$('xCode'))menu($('mbox').dataset.k)}VW=$('app').clientWidth;VH=$('app').clientHeight;DPR=Math.min(3,devicePixelRatio||1);cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+  if(PCM&&was&&vw){cam.x+=(VW-vw)/2/cam.z;cam.y-=(VH-vh)/2/cam.z;camFix()}} // the lower left corner of the view stays where it was
 addEventListener('resize',resize);
 let was=0,acc=0,hudT=0,saveT=0,mt=0;
 function frame(now){

@@ -6,7 +6,8 @@ Read `README.md` first, then the top of `CHANGELOG.md`.
 - The owner plays on an iPhone 16 Pro (402×874 points) from the home screen, horizontal only,
   including when the phone is held upright.
   Design for that screen first, and mind the safe areas (Dynamic Island). The same page also runs as an
-  iOS, Android and Steam app, so check that new screens work with a mouse and keyboard at 960 by 540 points.
+  iOS, Android and Steam app, so check that new screens work with a mouse and keyboard too:
+  computers get their own layout (`PCM`, class `pc`) from 1180 by 620 points, and the phone's layout below that.
 - Everything in the game is in `index.html`. The website has no build step and no dependencies. Only the apps
   have them: see "Apps" in `README.md`. Never fork the game for one platform.
 - Save through `keep(key, text)`, never `localStorage.setItem`, or the apps lose the save.
@@ -22,7 +23,7 @@ Read `README.md` first, then the top of `CHANGELOG.md`.
 - Never commit screenshots or scratch files.
 - Until December 2026 this game lived in the `Portfolio` repo, under `holdfast/`.
 - Test with `node tools/smoke.js`, `tools/orders.js`, `tools/saves.js`,
-  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js`, `tools/rivals.js` and `tools/keys.js`. They can run at the same time.
+  `tools/tour.js`, `tools/menus.js`, `tools/music.js`, `tools/rules.js`, `tools/garrison.js`, `tools/crew.js`, `tools/islands.js`, `tools/rivals.js`, `tools/keys.js` and `tools/pc.js`. They can run at the same time.
   After a change to `desktop/`, `mobile/` or `sw.js`, also `npm run web` and `node tools/desktop.js`. GitHub's Apps workflow builds and starts every app.
 - The owner wants finished, tested updates released to `main` without being asked
   each time.

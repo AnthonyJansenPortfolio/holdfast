@@ -1,0 +1,60 @@
+// The computer layout: what is on the screen, selecting, right-click orders, pointing at things, and that a phone never gets any of it.
+// Usage: node tools/pc.js [screenshot folder]
+const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
+const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
+(async()=>{const b=await chromium.launch(),url=await require('./serve.js')(),errs=[];
+const start=async(w,h,opt='{"tiers":6,"toured":1,"mus":false}')=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);await p.addInitScript(o=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1',o),opt);await p.goto(url);await p.waitForTimeout(400);return p};
+const shot=async(p,n)=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})};
+const go=async p=>{for(let i=0;i<4;i++){await p.keyboard.press('Enter');await p.waitForTimeout(150)}await p.waitForTimeout(250)};
+const over=p=>p.evaluate(()=>{const R=q=>{const e=document.querySelector(q);if(!e||e.hidden||getComputedStyle(e).visibility==='hidden')return null;const r=e.getBoundingClientRect();return r.width?{q,l:r.left,t:r.top,r:r.right,b:r.bottom}:null},a=['#top','#goal','#side','#crownbar','#heroes','#mini','#bView','#sheet'].map(R).filter(Boolean),bad=[];
+  for(const x of a){if(x.l<0||x.t<0||x.r>innerWidth||x.b>innerHeight)bad.push(x.q+' is off the screen');for(const y of a)if(x.q<y.q&&x.l<y.r-1&&y.l<x.r-1&&x.t<y.b-1&&y.t<x.b-1)bad.push(x.q+' covers '+y.q)}return bad});
+const at=(p,f)=>p.evaluate(f=>{const e=eval('('+f+')')(HF.G),c=HF.cam;return{x:(e.x-c.x)*c.z+innerWidth/2,y:(e.y-c.y)*c.z+innerHeight/2}},String(f));
+
+// Nothing overlaps, at the sizes people have.
+await Promise.all([[1920,1080],[1440,810],[1366,650],[1180,620],[2560,1080]].map(async([w,h])=>{const p=await start(w,h);await shot(p,`pc${w}title`);await go(p);
+  await p.evaluate(()=>{const l=HF.me?0:HF.G.lords[0];for(const r of 'fws')l.res[r]=900;HF.build(l,-1)});await p.waitForTimeout(250);await shot(p,`pc${w}map`);let bad=await over(p);
+  await p.keyboard.press('1');await p.waitForTimeout(250);bad.push(...await over(p));await shot(p,`pc${w}leader`);await p.keyboard.press('Escape');
+  await p.evaluate(()=>{const G=HF.G;G.goal=6;G.tw=['winter','league'];for(const r of 'fws')G.lords[0].res[r]=9999;for(const m of ['iron','hide','gem'])G.lords[0].mat[m]=8888});await p.waitForTimeout(250);bad.push(...await over(p));await shot(p,`pc${w}busy`);
+  await p.keyboard.press('KeyC');await p.waitForTimeout(700);bad.push(...await over(p));await shot(p,`pc${w}city`);
+  await p.click('#heroes [data-go=barracks]');await p.waitForTimeout(700);bad.push(...await over(p));await shot(p,`pc${w}barracks`);
+  bad.push(...await p.evaluate(()=>{const e=document.querySelector('#heroes');return e.scrollHeight>e.clientHeight+1?['the left side is cut off by '+(e.scrollHeight-e.clientHeight)]:[]}));
+  ok(`${w} by ${h}: everything fits${bad.length?': '+[...new Set(bad)].join('; '):''}`,!bad.length);await p.context().close()}));
+
+{const p=await start(1440,810),w=t=>p.waitForTimeout(t);await go(p);
+ok('the computer layout is on',await p.evaluate(()=>document.querySelector('#app').classList.contains('pc')));
+ok('it says click, not tap',/^Click a wood pile/.test(await p.innerText('#goal')));
+const wood=await at(p,g=>g.nodes.filter(n=>n.r==='w'&&!n.back).sort((a,b)=>Math.hypot(a.x-300,a.y-1490)-Math.hypot(b.x-300,b.y-1490))[0]);
+await p.mouse.move(wood.x,wood.y);await w(300);let tip=await p.innerText('#tip');ok('pointing at timber says what it is and who would go',/Timber/.test(tip)&&/Brings home/.test(tip));await shot(p,'pcTip');
+await p.click('#heroes [data-h=isol]');await w(200);ok('a click selects a leader',await p.isVisible('#heroes .hc.sel[data-h=isol]')&&await p.isVisible('#sheet'));
+await p.mouse.move(wood.x,wood.y);await w(300);ok('then it says how to send them',/Joan/.test(await p.innerText('#tip'))&&/Right-click to send/.test(await p.innerText('#tip')));
+await p.mouse.click(wood.x,wood.y,{button:'right'});await w(200);
+ok('a right-click sends exactly that leader',await p.evaluate(()=>{const a=HF.G.armies.filter(a=>!a.o);return a.length===1&&a[0].h==='isol'&&a[0].tg.k==='node'}));
+ok('and nobody stays selected',!await p.locator('#heroes .hc.sel').count()&&!await p.isVisible('#sheet'));await shot(p,'pcSent');
+await p.keyboard.press('3');const free=await p.evaluate(()=>{const c=HF.cam,G=HF.G,all=[...G.nodes,...G.sites,...G.lords,...G.armies];let q=null;for(let x=480;x<1000&&!q;x+=20)for(let y=1250;y<1650&&!q;y+=20)if(all.every(e=>Math.hypot(e.x-x,e.y-y)>130))q={x,y};return{x:(q.x-c.x)*c.z+innerWidth/2,y:(q.y-c.y)*c.z+innerHeight/2}});await p.mouse.click(free.x,free.y,{button:'right'});await w(150);
+ok('a right-click on the ground moves an army there',await p.evaluate(()=>HF.G.armies.find(a=>!a.o&&a.h==='isol').tg.k==='pt'));
+await w(500);await p.keyboard.press('3');const home=await at(p,g=>g.lords[0]);await p.mouse.click(home.x,home.y,{button:'right'});await w(150);
+ok('a right-click on the city calls it home',await p.evaluate(()=>{const a=HF.G.armies.find(a=>!a.o&&a.h==='isol');return !a||a.st==='home'||a.tg.k==='city'}));
+const lose=await p.evaluate(()=>{const s=HF.G.sites.filter(s=>s.k==='camp'&&!s.back).sort((a,b)=>Math.hypot(a.x-300,a.y-1490)-Math.hypot(b.x-300,b.y-1490))[0];s.u.i+=900;const c=HF.cam;return{x:(s.x-c.x)*c.z+innerWidth/2,y:(s.y-c.y)*c.z+innerHeight/2}});
+await p.click('#heroes [data-h=bram]');await p.mouse.click(lose.x,lose.y,{button:'right'});await w(200);
+ok('a fight that looks lost asks first',await p.evaluate(()=>!HF.G.armies.some(a=>!a.o&&a.h==='bram'))&&/probably lose/.test(await p.innerText('#sheet')));
+ok('messages and icons keep off the leaders',await p.evaluate(()=>{const d=document.querySelector('#heroes').getBoundingClientRect(),s=document.querySelector('#sheet').getBoundingClientRect(),t=[...document.querySelectorAll('#toast button')].map(e=>e.getBoundingClientRect());return t.length>0&&t.every(r=>r.left>=d.right&&r.right<=s.left)&&[...document.querySelectorAll('#heroes .hc span svg')].every(e=>e.getBoundingClientRect().height<20)}));await shot(p,'pcLose');
+await p.keyboard.press('Escape');ok('Esc closes and deselects',!await p.isVisible('#sheet')&&!await p.locator('.hc.sel').count());
+await p.click('#heroes [data-h=bram]');await p.click('#heroes [data-h=wren]',{modifiers:['Shift']});await w(200);ok('Shift selects a second leader',await p.locator('#heroes .hc.sel').count()===2);
+await p.keyboard.press('Escape');await p.keyboard.press('KeyE');await w(150);ok('E selects everyone',await p.locator('#heroes .hc.sel').count()===4);await p.keyboard.press('Escape');
+await p.click('#heroes [data-go=barracks]');await w(450);ok('the Barracks opens beside the map',/Map/.test(await p.innerText('#bView'))===false&&/Train troops/.test(await p.innerText('#sheet')));await shot(p,'pcTrain');
+await p.click('#sheet [data-a=train]:not(:disabled)');await w(150);ok('and trains from there',await p.evaluate(()=>!!HF.G.lords[0].tq));await p.keyboard.press('Escape');
+const z=await p.evaluate(()=>HF.cam.z);await p.mouse.move(700,400);await p.mouse.wheel(0,3000);await w(200);ok('the wheel zooms out to the whole island',await p.evaluate(()=>HF.cam.z)<z*.7);await shot(p,'pcFar');
+await p.keyboard.press('KeyH');await p.keyboard.press('KeyC');await w(700);const farm=await p.evaluate(()=>{const s=HF.spot(HF.G.lords[0].bl.find(b=>b.k==='farm').p),t=HF.town;return{x:t.x+s[0]*t.s,y:t.y+(s[1]-18)*t.s}});await p.mouse.move(farm.x,farm.y);await w(300);ok('pointing at a building shows its next level',/Farm 1/.test(await p.innerText('#tip'))&&/→/.test(await p.innerText('#tip')));await shot(p,'pcFarm');
+await p.setViewportSize({width:960,height:540});await w(300);ok('a small window gets the phone layout, and the game goes on',await p.evaluate(()=>!document.querySelector('#app').classList.contains('pc')&&document.querySelector('#menu').hidden));
+await p.setViewportSize({width:1440,height:810});await w(300);ok('and back',await p.evaluate(()=>document.querySelector('#app').classList.contains('pc')));
+await p.keyboard.press('Escape');await p.keyboard.press('Escape');await w(200);await p.context().close()}
+
+// The tour's fight, played with the mouse.
+{const p=await start(1440,810,'{"tiers":6,"toured":1,"mus":false}'),w=t=>p.waitForTimeout(t);await p.click('[data-m=help]');await shot(p,'pcHelp');await p.click('[data-m=tour]');await w(400);await shot(p,'pcTour1');
+await p.evaluate(()=>{HF.G.tour.at='camp'});await p.click('#tBox [data-t=next],#tBox [data-t=ask]').catch(()=>{});await p.evaluate(()=>{HF.G.tour.at='camp'});await w(2500);
+await shot(p,'pcTour2');ok('the tour talks about clicking',/Click/.test(await p.innerText('#tBox')));await p.click('#heroes [data-h=bram]');await w(700);ok('and then right-clicking',/right-click/.test(await p.innerText('#tBox')));await shot(p,'pcTour3');
+const c=await at(p,g=>g.sites.filter(s=>s.k==='camp'&&!s.back).sort((a,b)=>Math.hypot(a.x-300,a.y-1490)-Math.hypot(b.x-300,b.y-1490))[0]);await p.mouse.click(c.x,c.y,{button:'right'});await w(400);
+ok('which sends the army',await p.evaluate(()=>HF.G.armies.some(a=>!a.o&&a.tg.k==='site')||!!document.querySelector('#sheet [data-a=march]')));await p.context().close()}
+
+{const c=await b.newContext({viewport:{width:1366,height:1024},isMobile:true,hasTouch:true}),p=await c.newPage();await p.goto(url);ok('a tablet keeps the touch layout',await p.evaluate(()=>!document.querySelector('#app').classList.contains('pc')));await c.close()}
+ok('no errors'+(errs.length?': '+[...new Set(errs)].join('; '):''),!errs.length);await b.close()})();
