@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.22.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.22.1. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants

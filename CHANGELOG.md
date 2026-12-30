@@ -4,6 +4,13 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.22.1
+
+- **Windows app: saved games work.** Save game, Load game, Delete and starting a new game told you the save could not be written, and pause said your game was not being saved, even though it was.
+- **Windows app: your save is safe while another program uses its file,** such as a virus scanner. If the game can't read it at the start, the title screen says so and offers Try again. It no longer shows an older copy or lets you start something over it.
+- If the file is busy for a moment while you play, the game tries again by itself.
+- When a save file can't be written, the game says that, and no longer asks you to delete a game to make room.
+
 ## 0.22.0
 
 - **Keep as many as 20 games.** Load game, on the title screen and in the pause menu, lists them with island, difficulty, time played and date. Load one or delete it. Delete asks first.

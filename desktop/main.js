@@ -15,25 +15,39 @@ function write(file, text) {
   fs.writeFileSync(file + '.tmp', text);
   fs.renameSync(file + '.tmp', file);
 }
-// A virus scanner or Steam can hold a file for a moment, so a read is tried for up to 2 seconds. A file that still can't be read
-// is never written over (locked): the game then says it is not being saved, and the save is still there next time.
-const locked = new Set(), nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-function read(k) {
+// A virus scanner or Steam can hold a file for a moment. Writing is tried again for 0.4 seconds, and only once while the file stays
+// blocked, so the game does not stop for a moment at every autosave. The old file is whole all the while.
+const nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const blocked = new Set();
+function store(k, text) {
   for (let i = 0; ; i++) {
-    try { const s = fs.readFileSync(path.join(SAVES, k + '.json'), 'utf8'); locked.delete(k); return s; } catch (e) {
-      if (e.code === 'ENOENT') return null;
-      if (i === 20) { locked.add(k); console.error('Could not read:', e.message); return null; }
-      nap(100);
+    try { write(path.join(SAVES, k + '.json'), text); blocked.delete(k); return; } catch (e) {
+      const held = ['EPERM', 'EBUSY', 'EACCES'].includes(e.code);
+      if (!held || blocked.has(k) || i === 8) { if (held) blocked.add(k); throw e; }
+      nap(50);
     }
   }
 }
-// text: what the files hold. names: every file there is, also one that could not be read, or null if the folder could not be.
+// Reading is tried for 2 seconds, and only at the start. What still can't be read is never written over or deleted (locked), because
+// nobody knows what is in it: the title screen then offers to try again. If the folder itself can't be read, that goes for every file.
+const locked = new Set();
+let shut = false;
+const safe = k => KEY.test(k) && !shut && !locked.has(k);
+function patient(what) {
+  for (let i = 0; ; i++) try { return what(); } catch (e) { if (e.code === 'ENOENT' || i === 20) throw e; nap(100); }
+}
+// text: what the files hold. names: every file there is, also one that could not be read, or null without a folder. held: what is locked.
 function readSaves() {
   const text = {};
   let names = null;
-  try { names = fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).filter(k => KEY.test(k)); } catch (e) { /* first start */ }
-  for (const k of names || []) { const s = read(k); if (s !== null) text[k] = s; }
-  return { text, names };
+  shut = false; locked.clear();
+  try { names = patient(() => fs.readdirSync(SAVES)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).filter(k => KEY.test(k)); } catch (e) {
+    if (e.code !== 'ENOENT') { shut = true; console.error('Could not read:', e.message); } // otherwise it is the first start
+  }
+  for (const k of names || []) try { text[k] = patient(() => fs.readFileSync(path.join(SAVES, k + '.json'), 'utf8')); } catch (e) {
+    if (e.code !== 'ENOENT') { locked.add(k); console.error('Could not read:', e.message); }
+  }
+  return { text, names, held: shut ? ['holdfast.save.v1'] : [...locked] };
 }
 const windowed = () => { try { return JSON.parse(fs.readFileSync(WINDOW, 'utf8')); } catch (e) { return {}; } };
 
@@ -76,17 +90,15 @@ function open() {
 
 // Only the game's own page may use these.
 const ours = e => !!e.senderFrame && e.senderFrame.url.startsWith('holdfast://game/');
-ipcMain.on('saves', e => { e.returnValue = ours(e) ? readSaves() : { text: {}, names: null }; });
-ipcMain.on('store', (e, k, v) => {
-  e.returnValue = false;
-  if (!ours(e) || !KEY.test(k) || typeof v !== 'string' || locked.has(k)) return;
-  try { write(path.join(SAVES, k + '.json'), v); e.returnValue = true; } catch (err) { console.error('Could not save:', err.message); }
+ipcMain.on('saves', e => { e.returnValue = ours(e) ? readSaves() : { text: {}, names: null, held: [] }; });
+// The first value given to returnValue is sent at once and is the answer, so each of these sets it exactly once, when the work is done.
+const answer = (what, work) => ipcMain.on(what, (e, k, v) => {
+  let done = false;
+  if (ours(e) && safe(k)) try { done = work(k, v); } catch (err) { console.error(`Could not ${what}:`, err.message); }
+  e.returnValue = done;
 });
-ipcMain.on('remove', (e, k) => {
-  e.returnValue = false;
-  if (!ours(e) || !KEY.test(k)) return;
-  try { fs.rmSync(path.join(SAVES, k + '.json'), { force: true }); e.returnValue = true; } catch (err) { console.error('Could not delete:', err.message); }
-});
+answer('store', (k, v) => { if (typeof v !== 'string') return false; store(k, v); return true; });
+answer('remove', k => { fs.rmSync(path.join(SAVES, k + '.json'), { force: true }); return true; });
 ipcMain.on('full', e => { if (ours(e) && win) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.on('isFull', e => { e.returnValue = ours(e) && !!win && win.isFullScreen(); });
 ipcMain.on('quit', e => { if (ours(e)) app.quit(); });

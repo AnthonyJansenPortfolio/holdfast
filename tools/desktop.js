@@ -22,19 +22,35 @@ const g=JSON.parse(fs.readFileSync(file,'utf8'));g.lords[0].res.w=555;fs.writeFi
 [a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);ok('a save from another computer is used',Math.abs(await p.evaluate(()=>HF.G.lords[0].res.w)-555)<20);await a.close();
 // Saved games are files of their own. Deleting one deletes its file, and it stays gone.
 const slot=n=>path.join(dir,`holdfast.slot.${n}.json`);
-[a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.click('[data-m=keep]');ok('Save game writes a file',fs.existsSync(slot(1))&&JSON.parse(fs.readFileSync(slot(1),'utf8')).game.lords.length===4);
+[a,p]=await start();await p.click('[data-m=cont]');await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.click('[data-m=keep]');ok('Save game works, and the game says so',/Saved/.test(await p.innerText('#mbox'))&&!/not being saved/.test(await p.innerText('#mbox')));ok('Save game writes a file',fs.existsSync(slot(1))&&JSON.parse(fs.readFileSync(slot(1),'utf8')).game.lords.length===4);
 await a.close();fs.copyFileSync(slot(1),slot(2)); // as if Steam Cloud brought one more
 [a,p]=await start();await p.click('[data-m=saves]');await p.waitForTimeout(400);ok('a saved game from another computer is in the list',await p.locator('.sv').count()===2);
-await p.click('[data-m=del][data-v="holdfast.slot.1"]');await p.waitForTimeout(400);await p.click('[data-m=delyes]');await p.waitForTimeout(200);ok('Delete deletes the file',!fs.existsSync(slot(1))&&fs.existsSync(slot(2)));await a.close();
+await p.click('[data-m=del][data-v="holdfast.slot.1"]');await p.waitForTimeout(400);await p.click('[data-m=delyes]');await p.waitForTimeout(200);ok('Delete takes it out of the list',await p.locator('.sv').count()===1&&!/could not/.test(await p.innerText('#mbox')));ok('Delete deletes the file',!fs.existsSync(slot(1))&&fs.existsSync(slot(2)));await a.close();
 [a,p]=await start();await p.click('[data-m=saves]');await p.waitForTimeout(400);ok('it is still gone after a restart',await p.locator('.sv').count()===1);await a.close();
 fs.rmSync(slot(2));[a,p]=await start();await p.click('[data-m=saves]');await p.waitForTimeout(400);ok('one deleted on another computer goes too, and the game being played stays',await p.locator('.sv').count()===0&&await p.evaluate(()=>!!localStorage.getItem('holdfast.save.v1')));
-// Something else holds the save file while the game starts: for a moment, and then for good.
-if(process.platform==='win32'){await a.close();const hold=ms=>new Promise(done=>{const c=require('child_process').spawn('powershell',['-NoProfile','-Command',`$f=[IO.File]::Open('${file}','Open','Read','None');'held';Start-Sleep -Milliseconds ${ms};$f.Close()`]);c.stdout.once('data',()=>done({end:new Promise(r=>c.on('exit',r))}))});
-  const own=JSON.parse(fs.readFileSync(file,'utf8'));own.lords[0].res.w=444;fs.writeFileSync(file,JSON.stringify(own));const wood=()=>p.evaluate(()=>Math.round(JSON.parse(localStorage.getItem('holdfast.save.v1')).lords[0].res.w));
-  let free=await hold(1500);[a,p]=await start();ok('a save file held for a moment is still read',await wood()===444);await a.close();await free.end;
-  const was=fs.readFileSync(file,'utf8');free=await hold(8000);[a,p]=await start();await p.waitForTimeout(2500);await p.evaluate(()=>{HF.newGame(1);HF.begin();HF.menu('pause')});await free.end;await p.evaluate(()=>HF.menu('pause'));ok('one that can’t be read is never written over, and the game says so',fs.readFileSync(file,'utf8')===was&&/not being saved/.test(await p.innerText('#mbox')));await a.close();
-  [a,p]=await start();ok('and it is back the next time',await p.isVisible('[data-m=cont]')&&await wood()===444)}
+// A new game puts the current one in the list, and loading that one swaps them.
+await p.evaluate(()=>{HF.menu('main');HF.opt.toured=1});for(const m of ['new','start','teamlead','teamgo'])await p.click(`[data-m=${m}]`);await p.waitForTimeout(300);ok('a new game starts, and the current one gets a file in the list',await p.evaluate(()=>HF.G.t<5&&document.querySelector('#menu').hidden)&&fs.existsSync(slot(1)));
+const kept=JSON.parse(fs.readFileSync(slot(1),'utf8')).game.seed;await p.keyboard.press('Escape');await p.click('[data-m=saves]');await p.waitForTimeout(400);await p.click('[data-m=load]');await p.waitForTimeout(300);ok('loading it swaps the two files',await p.evaluate(()=>HF.G.seed)===kept&&JSON.parse(fs.readFileSync(file,'utf8')).seed===kept&&[1,2,3].filter(n=>fs.existsSync(slot(n))).length===1);
+await p.keyboard.press('Escape');await p.click('[data-m=main]');for(const n of [1,2,3])fs.rmSync(slot(n),{force:true});
+// Something else holds the save file. A byte lock, because opening it for one's own use alone does not stop an administrator on
+// GitHub's machines from reading it. hold(ms) lets go by itself, hold() when told to: free(ms) says so and waits ms more.
+if(process.platform==='win32'){await a.close();const KEY='holdfast.save.v1',look=()=>{try{return fs.readFileSync(file,'utf8')}catch(e){return e.code}};
+  const hold=async ms=>{const c=require('child_process').spawn('powershell',['-NoProfile','-Command',`$f=[IO.File]::Open('${file}','Open','Read','None');$f.Lock(0,1000000);'held';${ms?'':'$w=[int][Console]::In.ReadLine();'}Start-Sleep -Milliseconds ${ms||'$w'};$f.Close()`]),end=new Promise(r=>c.on('exit',r));await new Promise(r=>c.stdout.once('data',r));if(look()!=='EBUSY')ok('the test really holds the file: '+look().slice(0,20),false);return{end,free:(w=0)=>{c.stdin.write(w+'\n');return end}}};
+  const own=JSON.parse(fs.readFileSync(file,'utf8')),set=n=>{own.lords[0].res.w=n;fs.writeFileSync(file,JSON.stringify(own))},wood=()=>p.evaluate(()=>Math.round(JSON.parse(localStorage.getItem('holdfast.save.v1')).lords[0].res.w));
+  set(444);let h=await hold(1500);[a,p]=await start();ok('a save file held for a moment is still read',await wood()===444&&await p.isVisible('[data-m=cont]'));await a.close();await h.end;
+  // Held for good: the page still has the older game with 444 wood, which must not be played or written.
+  set(333);const was=look();h=await hold();[a,p]=await start();
+  ok('one that can’t be read offers to try again, and nothing that would replace it',await p.isVisible('[data-m=again]')&&!await p.locator('[data-m=cont],[data-m=new],[data-m=saves],[data-m=codes]').count());
+  const force=()=>p.evaluate(()=>{HF.newGame(1);HF.begin();HF.menu('pause');const r=[HF.load(),holdfastNative.store('holdfast.save.v1','{}'),holdfastNative.remove('holdfast.save.v1'),document.querySelector('#mbox').innerText];HF.menu('main');return r});
+  const r1=await force();await p.click('[data-m=again]');await p.waitForTimeout(3500);ok('trying again too early changes nothing',await p.isVisible('[data-m=again]'));
+  await h.free();const r2=await force();ok('it is never written over or deleted, not even once it is free',look()===was&&[r1,r2].every(r=>!r[0]&&!r[1]&&!r[2]&&/not being saved/.test(r[3])));
+  await p.click('[data-m=again]');await p.waitForTimeout(1500);ok('trying again then brings back the right game',await wood()===333&&await p.isVisible('[data-m=cont]')&&look()===was);
+  // Held while the game writes.
+  const put=n=>p.evaluate(([k,n])=>{const g=JSON.parse(localStorage.getItem(k));g.lords[0].res.w=n;const t=performance.now(),r=holdfastNative.store(k,JSON.stringify(g));return[r,Math.round(performance.now()-t)]},[KEY,n]),has=n=>look().includes('"w":'+n+',');
+  h=await hold();const end=h.free(100),w1=await put(222);await end;ok(`a file blocked for a moment is still written (${w1})`,w1[0]&&has(222));
+  h=await hold();const w2=await put(111),w3=await put(111);await h.free();ok(`one that stays blocked is reported, without a long wait each time (${w2}, ${w3})`,!w2[0]&&!w3[0]&&w2[1]<1500&&w3[1]<150);
+  ok('and the old file is whole',has(222)&&JSON.parse(look()).lords.length===4);const w4=await put(111);ok('until it can be written again',w4[0]&&has(111))}
 // A file that can't be written: a folder stands in its place.
 fs.mkdirSync(slot(1)+'.tmp');const cur=fs.readFileSync(file,'utf8');await p.evaluate(()=>{HF.menu('main');HF.opt.toured=1});for(const m of ['new','start','teamlead','teamgo'])await p.click(`[data-m=${m}]`);await p.waitForTimeout(200);
-ok('a new game does not start if the current one can’t be written to the list',/would not store/.test(await p.innerText('#mbox'))&&fs.readFileSync(file,'utf8')===cur&&!fs.existsSync(slot(1))&&await p.evaluate(()=>!localStorage.getItem('holdfast.slot.1')));await a.close();
+ok('a new game does not start if the current one can’t be written to the list',/could not be written/.test(await p.innerText('#mbox'))&&fs.readFileSync(file,'utf8')===cur&&!fs.existsSync(slot(1))&&await p.evaluate(()=>!localStorage.getItem('holdfast.slot.1')));await a.close();
 if(!real)fs.rmSync(home,{recursive:true,force:true})})();

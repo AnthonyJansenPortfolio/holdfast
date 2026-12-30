@@ -138,7 +138,10 @@ Resource icons are `ART`, layers of color and path used by both the page (`ico`)
 - Use `putSafe` for anything that must not be lost and `drop` to delete. `addSlot` also checks that the game being played still has room to grow.
 - If saving itself fails, the game says so once, and the pause menu says so for as long as it lasts.
 - In the Windows app the files decide: a `holdfast.slot` without a file is taken out of the page's storage at the start. No other key is.
-  A file that something else holds is tried for 2 seconds. If it still can't be read it is never written over (`locked` in `desktop/main.js`).
+- A file that something else holds is read again for 2 seconds. If it still can't be read, `desktop/main.js` never writes over or deletes it until the next start (`locked`), and tells the page (`holdfastNative.held`, `unread` in the game).
+  If it is the game being played, the title screen offers only Try again, which reloads: the page's own copy may be older. A write is tried again for 0.4 seconds, but only once while the file stays blocked.
+- `lost` says why the last write failed: no `room` in the page's storage, or the app could not write its `file`.
+- To test a file that can't be read, lock its bytes. Opening it for one's own use alone (`FileShare.None`) does not stop reading on GitHub's Windows machines.
 
 ## Cities
 

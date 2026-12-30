@@ -174,7 +174,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.22.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.22.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -348,6 +348,8 @@ const native=window.holdfastNative||null,desk=!!native&&native.kind==='desktop',
 // Everything worth keeping goes through here, so the apps can also write it to a file of their own.
 // It throws when the page's storage is full, and is false when the app could not write its file.
 const keep=(k,v)=>{localStorage.setItem(k,v);return!native||native.store(k,v)!==false};
+// Saves the desktop app found but could not read, because another program holds the file. It refuses to write them, and the title screen offers to try again.
+const unread=native&&native.held||[];
 // The one way to delete something kept. False if it is still there.
 const drop=k=>{try{if(native&&native.remove(k)===false)return false;localStorage.removeItem(k);return true}catch(e){return false}};
 // The computer layout: a mouse and room for it. Everything it changes hangs on PCM or the class pc; phones never get it.
@@ -1931,9 +1933,9 @@ if(desk)native.onFull(reSet);document.addEventListener('fullscreenchange',reSet)
 function menu(k){
   paused=true;letGo();closeSheet();save();$('menu').hidden=false;$('menu').classList.toggle('wide',k==='gov'||k==='lead'||k==='dest'||k==='saves');$('menu').classList.toggle('list',k==='saves');$('app').classList.toggle('idle',k==='main'||!playing);const box=$('mbox'),d=opt.diff;
   const seg=`<div class="seg">${DIFF.map((x,i)=>`<button data-m="diff" data-v="${i}" class="${i===d?'on':''}">${x.n}</button>`).join('')}</div><p class="ver">${diffText(DIFF[d])}</p>`;
-  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${contBtn()}${hasSave()||list().length?'<div class="r"><button data-m="new">New game</button><button data-m="saves">Load game</button></div>':'<button class="go" data-m="new">New game</button>'}<div class="r"><button data-m="help">How to play</button><button data-m="codes">Save codes</button>${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
+  if(k==='main'){playing=false;box.innerHTML=`<h1>Rival Isles</h1><p>New isles. New rivals. One crown.</p>${unread.includes(KEY)?'<p>Another program is using your save file, so it can’t be opened yet. Your game is safe.</p><button class="go" data-m="again">Try again</button>':contBtn()+(hasSave()||list().length?'<div class="r"><button data-m="new">New game</button><button data-m="saves">Load game</button></div>':'<button class="go" data-m="new">New game</button>')}<div class="r"><button data-m="help">How to play</button>${unread.includes(KEY)?'':'<button data-m="codes">Save codes</button>'}${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button>`}</div>${desk||PCM?`<div class="r"><button data-m="full">Full screen</button>${desk?'<button data-m="quit">Quit</button>':''}</div>`:''}<p class="ver">Version ${VERSION}</p>`}
   if(k==='new')box.innerHTML=`<div class="r"><h2>New game</h2><button data-m="main" style="flex:none">Back</button></div>${seg}${hasSave()?'<p class="ver">Your current game is kept. You find it under Load game.</p>':''}<button class="go" data-m="start">Start</button>`;
-  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> this device has no room. Delete a game under Load game.':prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r">${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>`}${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Quit without saving':'Save and quit to menu'}</button></div>`;
+  if(k==='pause')box.innerHTML=`<h2>Paused</h2><p>${failing?'<b style="color:var(--bad)">Your game is not being saved:</b> '+(lost==='file'?'the save file can’t be written. The game keeps trying.':'this device has no room. Delete a game under Load game.'):prac()?'Practice island. Your own game is safe.':`Island ${G.isl}, ${isleName(G.tw)}. ${clock(G.t)} played, ${dif().n}.`}</p>${prac()||G.isl<2?'':`<p class="ver">${G.tw.map(k=>TW[k].rule[1]||TW[k].rule[0]).join('. ')}.${G.troph.length&&G.tw.length<2?` Won so far: ${G.troph.map(k=>TW[k].gift).join(', ')}${G.stars?`, armies hit ${3*G.stars}% harder`:''}.`:''}</p>`}<button class="go" data-m="resume">Resume</button>${prac()?'':`<div class="r"><button data-m="keep" ${isKept()?'disabled>Saved':'>Save game'}</button><button data-m="saves">Load game</button><button data-m="codes">Save codes</button></div>`}<div class="r">${PCM?'<button data-m="settings">Settings</button>':`<button data-m="mus">Music: ${opt.mus?'on':'off'}</button><button data-m="snd">Sounds: ${opt.snd?'on':'off'}</button>`}${desk||PCM?'<button data-m="full">Full screen</button>':''}<button data-m="help">How to play</button></div><div class="r">${G.free?`<button data-m="sail">Sail to island ${G.isl+1}</button>`:''}<button data-m="main">${prac()?'Leave the tour':failing?'Quit without saving':'Save and quit to menu'}</button></div>`;
   if(k==='settings')box.innerHTML=settingsPage();
   if(k==='saves'){const was=box.dataset.k===k&&box.querySelector('.saves'),y=was?was.scrollTop:0;box.innerHTML=savesPage();box.querySelector('.saves').scrollTop=y}
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${replaced()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
@@ -1955,7 +1957,7 @@ $('mbox').addEventListener('click',e=>{
   if(m==='tlead'){const v=b.dataset.v,h=team.heroes;if(h.includes(v))team.heroes=h.filter(k=>k!==v);else if(h.length<4)h.push(v);menu('lead')}
   if(m==='teamlead')menu('lead');if(m==='teamgo')teamGo();
   if(m==='teamback')menu(box0==='lead'?'gov':team.to==='sail'?'dest':team.to==='new'?'new':G.over?'over':'pause');
-  if(m==='tour')startTour(hasSave());if(m==='how'){howAt=+b.dataset.v;menu('help')}
+  if(m==='again')location.reload();if(m==='tour')startTour(hasSave()||unread.includes(KEY));if(m==='how'){howAt=+b.dataset.v;menu('help')}
   if(m==='stay'){G.won={t:G.t,why:G.over.why,lv:crewOf(me()).map(h=>h.lv)};G.over=null;G.free=1;G.leave=G.t+STAY;begin()}
   if(m==='codes')menu('codes');
   if(m==='full')fullScreen();if(m==='quit'){save();native.quit()}
@@ -2045,9 +2047,10 @@ function begin(){letGo();paintLand();tc.x=0;tc.y=20;tc.z=PCM?Math.min(1.5,TZ()):
 
 // ---------- Save ----------
 const saveOpt=()=>{try{keep(OPT,JSON.stringify(opt))}catch(e){}};
-const rawSave=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},putSave=j=>{try{return keep(KEY,j)}catch(e){return false}};
+const rawSave=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},putSave=j=>{try{const ok=keep(KEY,j);lost=ok?'':'file';return ok}catch(e){lost='room';return false}};
+let lost=''; // why the last write failed: no 'room' in the page's storage, or the app could not write its 'file'
 let failing=false; // the last save did not work. Said once, and in the pause menu for as long as it lasts
-function save(){if(!playing||!G||prac())return;const ok=putSave(JSON.stringify(G)),told=failing;failing=!ok;if(!ok&&!told)toast('Your game can’t be saved: no room on this device',null,true)}
+function save(){if(!playing||!G||prac())return;const ok=putSave(JSON.stringify(G)),told=failing;failing=!ok;if(!ok&&!told)toast(`Your game can’t be saved: ${lost==='file'?'the save file can’t be written':'no room on this device'}`,null,true)}
 const saveOver=()=>putSave(JSON.stringify(G)); // keeps the heroes for the next island
 const hasSave=()=>!!rawSave();
 // Old saves are brought up to date here. SCHEMA goes up whenever the shape of G changes; add a step and never remove one.
@@ -2108,7 +2111,7 @@ function migrate(g){
   return g;
 }
 function load(){
-  const raw=rawSave(),old=G;if(!raw)return false;
+  const raw=rawSave(),old=G;if(!raw||unread.includes(KEY))return false; // unread: the page may have an older copy, which is not the one to play
   try{const g=JSON.parse(raw);if(g.v<SCHEMA)try{keep('holdfast.save.before-v'+SCHEMA,raw)}catch(e){}G=migrate(g);nameRivals(G.isl);return true}catch(e){G=old;return false}
 }
 // ---------- Saved games ----------
@@ -2121,7 +2124,7 @@ const broken=new Set(); // saves that look fine but would not load
 const peek=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 // Writes something that must not be lost: either it is in the page's storage and in the app's, or everything is as it was.
 function putSafe(k,v){
-  const was=peek(k);try{if(keep(k,v))return true}catch(e){}
+  const was=peek(k);try{if(keep(k,v)){lost='';return true}lost='file'}catch(e){lost='room'}
   try{if(was===null)localStorage.removeItem(k);else localStorage.setItem(k,was)}catch(e){}return false;
 }
 function entry(k){const s=peek(k);if(s===null)return null;const h=HEAD.exec(s);return{k,at:h?+h[1]:0,by:h?h[2]:'game',raw:h?s.slice(h[0].length,-1):s}}
@@ -2136,11 +2139,11 @@ function saveInfo(raw){
 // meta.from: the save point this game was last saved to or loaded from, {at, t}. Within 10 seconds of it nothing new is worth an entry.
 function kept(raw){const a=saveInfo(raw),f=a.from;return list().find(e=>e.raw===raw||f&&!a.over&&e.by==='you'&&e.at===f.at&&a.t>=f.t&&a.t-f.t<10&&!saveInfo(e.raw).bad)}
 const isKept=()=>{const f=G.meta.from;return!!f&&f.t===G.t&&list().some(e=>e.at===f.at)};
-// Adds an entry, {k, at}, or says {why} not: the list is 'full', or the device has no 'room'. going: an entry about to leave the list.
+// Adds an entry, {k, at}, or says {why} not: the list is 'full', or why nothing could be written (lost). going: an entry about to leave the list.
 function addSlot(by,raw,going){
   const all=list();if(all.length-(going?1:0)>=SLOTS)return{why:'full'};
-  let n=1,at=Date.now();while(peek(SPOT+n)!==null)n++;while(all.some(e=>e.at===at))at++;
-  if(!putSafe(SPOT+n,`{"at":${at},"by":"${by}","game":${raw}}`))return{why:'room'};
+  let n=1,at=Date.now();while(peek(SPOT+n)!==null||unread.includes(SPOT+n))n++;while(all.some(e=>e.at===at))at++;
+  if(!putSafe(SPOT+n,`{"at":${at},"by":"${by}","game":${raw}}`))return{why:lost};
   // The game being played needs room to grow, or it would stop being saved. Only tried out, not kept, so not through keep.
   let fits=true;try{localStorage.setItem('holdfast.room',' '.repeat(Math.max(1e5,raw.length*2)))}catch(e){fits=false}localStorage.removeItem('holdfast.room');
   if(!fits){drop(SPOT+n);return{why:'room'}}return{k:SPOT+n,at};
@@ -2156,12 +2159,13 @@ function takeOver(g,aside){
 let sv=null; // the list on the screen. back: where Back goes, ask: the entry to delete, note: what is wrong, then: what to go on with after a delete, t: when the rows last moved
 function openSaves(back,note='',then=null){sv={back,note,then,ask:null,t:performance.now()};menu('saves')}
 function noRoom(why,then,back){
+  if(why==='file')return openSaves(back,'The save file could not be written. Nothing has changed. Try again in a moment.');
   openSaves(back,why==='full'?`The list is full. Delete a game to make room${then?', then it goes on by itself':''}.`:list().length?'This device has no room for another save. Delete a game first.':'This device would not store the save. Nothing has changed.',then);
 }
 function firstTour(){const r=setAside();if(r.why)return noRoom(r.why,firstTour,'new');startTour(false)}
 function keepGame(){
   const raw=JSON.stringify(G),e=kept(raw);let at=Date.now();
-  if(e&&e.by==='you'){if(!putSafe(e.k,`{"at":${at},"by":"you","game":${raw}}`))return noRoom('room',keepGame,'pause')}
+  if(e&&e.by==='you'){if(!putSafe(e.k,`{"at":${at},"by":"you","game":${raw}}`))return noRoom(lost,keepGame,'pause')}
   else{const r=addSlot('you',raw);if(r.why)return noRoom(r.why,keepGame,'pause');at=r.at}
   G.meta.from={at,t:G.t};menu('pause');
 }
@@ -2170,7 +2174,7 @@ function loadGame(k,back){
   try{g=JSON.parse(e.raw);const B='holdfast.save.before-v'+SCHEMA;if(g.v<SCHEMA&&peek(B)===null)try{keep(B,e.raw)}catch(x){}g=migrate(g)}catch(x){G=old;broken.add(e.raw);return openSaves(back,'That save can’t be read. Nothing has changed.')}G=old;
   const mine=e.by==='you',aside=setAside(!mine);if(aside.why)return noRoom(aside.why,()=>loadGame(k,back),back);
   if(mine)g.meta.from={at:e.at,t:g.t};
-  if(!takeOver(g,aside))return noRoom('room',()=>loadGame(k,back),back);
+  if(!takeOver(g,aside))return noRoom(lost,()=>loadGame(k,back),back);
   if(!mine)drop(k);
 }
 function delGame(k,byKey){
@@ -2209,7 +2213,7 @@ async function copyCode(){
 }
 async function pasteCode(){
   try{const old=G,j=await decode($('xCode').value);let g;try{g=migrate(JSON.parse(j))}finally{G=old}
-    const r=setAside();if(r.why)return say(r.why==='full'?'Your list of saved games is full. Delete one under Load game first.':'This device has no room for another save. Nothing has changed.');
+    const r=setAside();if(r.why)return say(r.why==='full'?'Your list of saved games is full. Delete one under Load game first.':r.why==='file'?'The save file could not be written. Nothing has changed. Try again in a moment.':'This device has no room for another save. Nothing has changed.');
     if(!takeOver(g,r))say('This device would not store the save. Nothing has changed.')}
   catch(e){say(e.message||'That code could not be read.')}
 }
