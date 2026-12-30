@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Links into node_modules, made again by cap sync. A broken link here would stop GitHub Pages.
+App/CapApp-SPM/symlinks
