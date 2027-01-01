@@ -59,7 +59,7 @@ svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg
 .hc svg:first-child{width:42px;height:42px;display:block}.hc span{white-space:nowrap;font-size:13px;line-height:15px}.hc.out{border-color:var(--acc)}.hc.lock{opacity:.6}
 .hc.all svg:first-child{padding:8px}.hc.all.on{background:var(--acc);color:#2b2100}.pick .busy{color:var(--acc)}
 .hc.war{border-color:var(--bad);background:#7d2219}
-#right{display:grid;gap:6px;justify-items:end}
+#right{display:grid;gap:6px;justify-items:end}#bot>#right{pointer-events:none}#right>*{pointer-events:auto} /* as tall as the screen on a computer, so only what is in it may take the mouse */
 #app.idle>:is(#top,#side,#goal,#bot,#crownbar){display:none}
 #mini{width:92px;height:80px;object-fit:cover;border-radius:12px;border:2px solid var(--bg);background:#2c6f7d}
 #bView{width:92px;height:52px;position:relative;background:var(--acc);color:#2b2100;border-color:var(--acc);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -187,7 +187,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.25.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.25.2',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};

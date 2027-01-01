@@ -4,6 +4,10 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.25.2
+
+- **On a computer, the whole map answers the mouse.** An invisible box above the small map blocked it, so camps and everything else there could not be pointed at, clicked or right-clicked, and the wheel did nothing.
+
 ## 0.25.1
 
 - **Battles won counts every battle you win against a rival.** It only counted armies your leaders wiped out in the open. Now it also counts armies beaten at your city, villages and lands, armies that give up and go home, and every place or city you take from a rival.
