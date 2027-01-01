@@ -29,8 +29,8 @@ const fill=left=>ev(left=>{localStorage.removeItem('fill');let s='',n=6e6;while(
 await fresh();ok('first start: no Continue and no Load game',!await p.isVisible('[data-m=cont]')&&!await p.isVisible('[data-m=saves]'));
 // Updating from 0.21.0, with a game and the one it replaced.
 const A=await make(3,5000,2),P=await make(2,1234,4);await put(V1,A);await put(PREV,P);await p.reload();
-ok('0.21.0: Continue says which game it is',/Continue\s+Island 3, .*Tough, 1 h 23 min played/.test(await box()));
-let l=await listIt();ok('0.21.0: the old spare is in the list',l.length===1&&/Island 2, .*Brutal, 20:34 played.*earlier/.test(l[0]));ok('looking changes nothing',await raw(V1)===A&&await raw(PREV)===P);
+ok('0.21.0: Continue says which game it is',/Continue\s+Isle 3, .*Tough, 1 h 23 min played/.test(await box()));
+let l=await listIt();ok('0.21.0: the old spare is in the list',l.length===1&&/Isle 2, .*Brutal, 20:34 played.*earlier/.test(l[0]));ok('looking changes nothing',await raw(V1)===A&&await raw(PREV)===P);
 await tap('savesback');await tap('cont');ok('0.21.0: the game goes on where it was',await T()===5000&&await ev(()=>HF.G.isl===3&&HF.G.lords.length===4));
 await pause();await tap('main');await listIt();await row('load',PREV);ok('loading the old spare plays it',await ev(()=>HF.G.isl===2&&HF.G.diff===4&&HF.G.t>=1234&&HF.G.t<1240));
 l=await keys();ok('and the other game took its place in the list',l.join()==='holdfast.slot.1'&&JSON.parse(await raw(l[0])).game.isl===3);

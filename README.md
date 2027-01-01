@@ -21,6 +21,7 @@ The same page is also the iOS, Android and Steam app: see Apps.
 - **City, plots and Market saves:** `node tools/city.js [screenshot folder]`
 - **Keyboard, building with keys, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
 - **Computer layout and mouse:** `node tools/pc.js [screenshot folder]`
+- **Room for troops, perks, changing keys, dropping off troops, gear, the crown:** `node tools/playtest.js [screenshot folder] [files with save codes]`
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
@@ -96,12 +97,22 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
 - `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
 - `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
-- `KEYS` is the one list of keys: codes, how the Keys page shows them and what it says. The keydown code asks `isKey`, and `hint(what, i)` writes the small key on a button, on this layout only.
-  Nothing else names a key, so changing keys in Settings can start there. `PAN` adds the directions of the camera's keys.
-- B, T and U are `keyBuild`, `keyTrain` and `keyUp`. While the build list or the Barracks is open (`picking`), `KEYS.pick` presses the button with that number in `data-k`, and the leaders' numbers are off and hidden.
+- `KEYS` is the one list of keys a player can change: what each starts with, and extra keys (`x`) that also work until they are given another job. `opt.keys` holds the changes, `bindKeys` turns both into `JOB` (code to action), and `setKey` swaps when a key is taken. `hint(what)` writes the small key on a button, on this layout only.
+  The keys used most sit around W A S D, because the owner's left hand should not have to move. Esc, Enter, Tab, the arrows and the F keys are fixed (`canBind`). `PAN` has the directions of the camera's keys.
+- B, T, R and V are `keyBuild`, `keyTrain`, `keyUp` and `keyGear`. While the build list, the Barracks, perks or gear is open (`picking`), 1 to 9 press the button with that number in `data-k` (`s` in front: with Shift), and the leaders' numbers are off and hidden.
   A kind keeps its number wherever it stands in the list. A choice that is off carries its reason in `data-why`.
 - Write texts with "tap". `words` turns that into "click" on a computer.
-- Still to come: the whole city beside the map, changing keys, and controller support.
+- Still to come: the whole city beside the map, and controller support.
+
+## Rules added in 0.25.0
+
+- Say "isle" to players, never "island". The code and these notes keep both.
+- `fallen(l)` counts the places kept for the wounded who will recover, and `space(l)` is how many more can be trained. Always train against `space`. `dock` never brings back more than fits. Older saves above their room keep what they have.
+- `waiting()` lists heroes with a perk to pick, `LIKE` the order in which perks are suggested, and `opt.perks` picks them alone. `hire` passes perks on to a newcomer.
+- `goSheet` opens a panel from another one and `backSheet` returns. `sheet.from` is where it came from.
+- At your own village the yellow button is `leave` (drop off and return). At the Crown Keep it stays `march`, because a leader holds it.
+- `BLESS`: while `G.free` is set, after any win, everything of the player hits 25% harder.
+- `diffText(difficulty, isle number, kinds)` says what a difficulty changes, from the same numbers the rules use (`wealth`, `RACE`, `DIFF`). Keep it in step with `march` and `island`.
 
 ## The old name
 

@@ -4,6 +4,21 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.25.0
+
+- **You can't miss a perk anymore.** A hero with a perk to pick glows and wears a star, also while marching or gathering. A button next to City says how many are waiting. It takes you from one hero to the next, one perk is always suggested, and one button picks all the suggested ones.
+- **Perks come along.** A newcomer now takes over the perks of whoever they replace, as well as level, skill and gear, so a new isle doesn't start with a pile of picks.
+- **Don't want to pick?** Settings has Perks: Pick for me.
+- **Keys for one hand on a computer.** Q is now the yellow button, so you can send, build and upgrade without reaching for Enter. R is the next upgrade, X goes to your city, G picks perks and V forges gear. Enter, U and H still work.
+- In the Barracks, 1 to 4 train 10 of each kind, and with Shift as many as fit.
+- **Change any key** under Settings, Controls. If the key is taken, the two swap.
+- **Leave troops at a village in one order.** Drop off and return is now the yellow button, also after Adjust. Plus and minus set the numbers in steps of 10. On a computer, right-click your own village with a leader selected to choose how many.
+- **Forging is one panel.** Go from leader to leader and from weapon to armor to charm without leaving it, and see who can get something better. Back, and Esc, return to where you came from.
+- **Troop counts stay within your room.** The wounded who recovered used to come home on top of the troops you had trained in the meantime. Their places are now kept for them, and the Barracks says how many.
+- **Wear the crown.** If you stay after a win, all your troops hit 25% harder until your ships sail.
+- **See what a difficulty changes.** Choosing the next isle now shows what each difficulty does on that isle, and whether it is harder or easier than the last one.
+- Islands are now called isles everywhere.
+
 ## 0.24.0
 
 - **Save and quit in the pause menu,** on the computer and on the phone. The Windows and Android apps save and close.

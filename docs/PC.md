@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.24.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.25.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -49,6 +49,11 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 
 - Save and quit in the pause menu, on every device. In a browser it closes the page if the browser allows it, and otherwise says to close it.
 
+## Done in 0.25.0
+
+- From the owner's first long playtest on the PC: keys around the left hand, a Controls page, perks that glow, dropping off troops in one order, one panel for gear. `tools/playtest.js` checks them.
+- The Desktop shortcut "Rival Isles" starts the Windows app from the owner's project folder, without a terminal. It builds `www/` first, so it always runs what is in that folder. Its icon is in `dist/`.
+
 ## Next
 
 None of these has been started.
@@ -56,7 +61,6 @@ None of these has been started.
 ### Later
 
 - The whole city beside the map.
-- Changing keys, on the Settings page. All keys are in one list, `KEYS` in `index.html`.
 - Controller support.
 - Steam achievements and overlay, which need the Steamworks SDK and the owner's account. See `steam/README.md`.
 - The Windows app is not signed, so Windows warns about an unknown publisher.
