@@ -4,6 +4,11 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.25.1
+
+- **Battles won counts every battle you win against a rival.** It only counted armies your leaders wiped out in the open. Now it also counts armies beaten at your city, villages and lands, armies that give up and go home, and every place or city you take from a rival.
+- You get a message when your city or a village beats an army.
+
 ## 0.25.0
 
 - **You can't miss a perk anymore.** A hero with a perk to pick glows and wears a star, also while marching or gathering. A button next to City says how many are waiting. It takes you from one hero to the next, one perk is always suggested, and one button picks all the suggested ones.

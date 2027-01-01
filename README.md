@@ -114,6 +114,8 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `BLESS`: while `G.free` is set, after any win, everything of the player hits 25% harder.
 - `diffText(difficulty, isle number, kinds)` says what a difficulty changes, from the same numbers the rules use (`wealth`, `RACE`, `DIFF`). Keep it in step with `march` and `island`.
 
+- `G.st.wins` goes up through `beaten` (once for each rival army, routed or given up against you: `drove`) and for each place or city taken from a rival.
+
 ## The old name
 
 The game was called Holdfast until 0.17.0. The old name stays, on purpose, where changing it would lose saves or break links:

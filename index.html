@@ -187,7 +187,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.25.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.25.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -365,7 +365,7 @@ const GOALS=[
  ['vil','Capture a village for steady income','w',300,()=>G.st.vils>0],
  ['arm','Build an Armory','s',250,()=>me().b.armory>0,1],
  ['gear','Forge gear for a hero','f',300,()=>me().heroes.some(h=>Object.keys(h.g).length)],
- ['win','Win a battle against a rival army','s',300,()=>G.st.wins>0],
+ ['win','Win a battle against a rival','s',300,()=>G.st.wins>0],
  ['keep5','Raise your Keep to level 5 for more plots and troops','f',500,()=>me().b.keep>4,1],
  ['land','Capture a special land for its buff','w',800,()=>G.sites.some(s=>s.b&&s.o===0)],
  ['skill','Improve a hero’s skill at the Hero hall','f',800,()=>crewOf(me()).some(h=>h.sr>0),1],
@@ -611,18 +611,23 @@ function hurt(b,k,d,src,sk){
   for(const t of TK){const q=u[t]*f;u[t]-=q;if(fell)fell[t]+=q*.4;if(k==='army')b.lost[t]=(b.lost[t]||0)+q;if(k==='site'&&b.g)b.g[t]*=1-f}
   if(k==='army'&&sum(b.u)<Math.max(1,b.n0*.15))rout(b,src,sk);
 }
+// Battles you won: a rival's army beaten or driven off by your army, your city or a place of yours, once for each army, and every place or city taken from a rival.
+const mine=(e,k)=>k==='city'?e.id===0:e.o===0;
+function beaten(a){if(a.o<1||a.o===BAND||a.beat)return;a.beat=1;G.st.wins++}
+function drove(a){ // a rival gives up a fight and goes home: a win too, if it was you they were fighting
+  if(G.t-a.ht>3)return;const e=a.hk==='city'?G.lords[a.hit]:byId(a.hk==='site'?G.sites:G.armies,a.hit);if(e&&mine(e,a.hk))beaten(a)}
 function rout(b,src,sk){
-  b.st='flee';b.sh=0;
+  b.st='flee';b.sh=0;if(mine(src,sk))beaten(b);
   if(sk==='army'){
     let room=carry(src)-loadOf(src);for(const r in b.load){const q=Math.min(room,b.load[r]);if(q>0){src.load[r]+=q;room-=q}}
     {const w=lordOf(src).mat,q=2+Math.floor(b.n0/25);w.iron+=q;w.hide+=q}
-    if(!src.o)G.st[b.o===BAND?'raids':'wins']++;
+    if(!src.o&&b.o===BAND)G.st.raids++;
     if(b.o!==BAND&&src.o!==BAND)G.lords[b.o].grudge[src.o]+=1;
   }
   b.load={f:0,w:0,s:0};
   if(b.o===BAND){b.dead=true;if(sk==='army'&&!src.o)toast(`${HR[src.h].n} wiped out the raiders`);return}
   if(!b.o)toast(`${HR[b.h].n}'s army was beaten and is falling back`,b,1);
-  else if(sk==='army'&&!src.o)toast(`${HR[src.h].n} beat ${LORDS[b.o].n}'s army`);
+  else if(mine(src,sk))toast(`${sk==='army'?HR[src.h].n:sk==='city'?'Your city':src.n} beat ${LORDS[b.o].n}'s army`);
 }
 const sum3=x=>x.f+x.w+x.s;
 function siteFalls(a,s){
@@ -635,7 +640,7 @@ function siteFalls(a,s){
     s.back=G.t+70;if(!a.o){G.st.camps++;toast(`Camp beaten: ${v} of each resource, ${M.iron} iron, ${M.hide} hide, ${M.gem} gem${M.gem>1?'s':''}${got>=1?`, and ${fmt(got)} stolen goods`:''}`);sfx('win')}
     a.st='home';return;
   }
-  if(s.o>=0)G.lords[s.o].grudge[a.o]+=1.5;
+  if(s.o>=0)G.lords[s.o].grudge[a.o]+=1.5;if(!a.o&&s.o>0)G.st.wins++;
   if(s.o===0)toast(`${LORDS[a.o].n} took ${s.n} from you!`,s,1);
   else if(!a.o){toast(`${s.n} is yours`,s);sfx('win')}
   else if(s.k==='crown')toast(`${LORDS[a.o].n} took the Crown Keep!`,s,1);
@@ -645,7 +650,7 @@ function siteFalls(a,s){
   if(s.k==='crown'){G.crown={o:a.o,t:0,sc:G.crown.sc};a.st='hold'}else a.st='home';
 }
 function cityFalls(a,c){
-  const l=G.lords[a.o];c.alive=false;
+  const l=G.lords[a.o];c.alive=false;if(!a.o&&c.id)G.st.wins++;
   for(const r in l.res)gain(l,r,c.res[r]*.6);
   G.armies=G.armies.filter(x=>{if(x.o===c.id)return false;return true});
   for(const s of G.sites)if(s.o===c.id){s.o=-1;s.g=null;if(s.k==='crown')G.crown={o:-1,t:0,sc:G.crown.sc}}
@@ -844,7 +849,7 @@ function hopeless(as,t,most=.1){ // would these armies together lose at this tar
 function callOff(l,a){ // everyone sent at this target turns back
   const t=a.tg,war=t.k==='city',s=war?dif().rest*.6:90;skip(l,t,s);if(war&&!t.id&&l.id)me().warT=G.t;
   if(l.war&&tkey(l.war.tg)===tkey(t))l.war=null;
-  for(const x of armyOf(l))if(x.st==='go'&&!x.host&&x.tg.k===t.k&&x.tg.id===t.id)order(x,{k:'city',id:l.id});
+  for(const x of armyOf(l))if(x.st==='go'&&!x.host&&x.tg.k===t.k&&x.tg.id===t.id){drove(x);order(x,{k:'city',id:l.id})}
 }
 function think(l){
   const P=PERS[l.id],D=l.id?dif():AUTO,mine=armyOf(l);
@@ -875,7 +880,7 @@ function think(l){
     const e=find(a.tg),k=a.tg.k,mates=able.filter(x=>x.st!=='home'&&x.tg.k===k&&x.tg.id===a.tg.id),here=mates.filter(x=>dist(x,a)<150);
     // Someone stronger is on this army or about to be.
     const foe=attacker(a)||G.armies.find(x=>x.o!==l.id&&x.st==='go'&&dist(x,a)<200&&(x.tg.k==='army'&&x.tg.id===a.id||a.st==='gather'&&x.tg.k==='node'&&x.tg.id===a.tg.id));
-    if(foe&&power(foe,'army')>pow(here)*1.35&&!(a.st==='go'&&k==='army'&&foe.id===a.tg.id)){if(a.st==='go'&&k!=='node')callOff(l,a);else order(a,{k:'city',id:l.id});continue}
+    if(foe&&power(foe,'army')>pow(here)*1.35&&!(a.st==='go'&&k==='army'&&foe.id===a.tg.id)){if(a.st==='go'&&k!=='node')callOff(l,a);else{drove(a);order(a,{k:'city',id:l.id})}continue}
     // The target has grown too strong, or the fight for it is being lost.
     if(e&&a.st==='go'&&(k==='site'||k==='army'||k==='city'&&e!==l)&&!(k==='site'&&e.o===l.id)&&hopeless([a,...mates.filter(x=>x!==a&&x.st==='go')],a.tg,k==='city'?.45:.25)){callOff(l,a);continue}
     if(k==='city'&&a.st==='go'&&e&&e.id!==l.id&&loadOf(a)>carry(a)*.95&&e.wall>wallMax(e.b.walls)*.6&&P.t==='raider')order(a,{k:'city',id:l.id});
