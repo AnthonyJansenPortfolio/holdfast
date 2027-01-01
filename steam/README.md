@@ -12,9 +12,9 @@ Use Auto-Cloud, which needs no code. Root `WinAppDataRoaming`, subdirectory `Riv
 
 - `holdfast.save.v1.json` is the game being played, `holdfast.slot.1.json` and up are the saved games (at most 20), and `holdfast.opt.v1.json` the settings.
 - Deleting a saved game deletes its file, and a file that is gone at the start is gone from the list, so a delete travels to other computers too.
-- A save is about 25 KB. A quota of 50 files and 10 MB is plenty.
+- A save is about 25 to 30 KB. A quota of 50 files and 10 MB is plenty.
 
 ## Not there yet
 
-- Achievements and the Steam overlay need the Steamworks SDK.
+- Achievements and the Steam overlay need the Steamworks SDK. Good first ones: each kind of isle won, and the High Throne on each difficulty (`opt.crowned`, kept in the settings file).
 - Controllers: the game has no controller support of its own. On a Steam Deck, use the touch screen or trackpad.

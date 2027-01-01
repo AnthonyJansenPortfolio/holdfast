@@ -1,8 +1,9 @@
 # Rival Isles
 
 A single-player kingdom strategy game for phones and computers: build a city, drag heroes and
-armies over an island, and outlast three computer lords who play by the same
-rules. Target device: iPhone 16 Pro, horizontal only.
+armies over an isle, and outlast three computer lords who play by the same
+rules. Win every kind of isle, then take the High Throne on the last one.
+Target devices: iPhone 16 Pro, horizontal only, and Windows PCs.
 
 - **Play:** https://anthonyjansenportfolio.github.io/holdfast/
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
@@ -12,7 +13,8 @@ Same setup as Spire: everything is in `index.html`, no build step for the websit
 The same page is also the iOS, Android and Steam app: see Apps.
 
 - **Play from this folder:** `npm run play`, or `play.cmd` on Windows. Reloads when `index.html` is saved. PC plans: `docs/PC.md`.
-- **Test:** `node tools/smoke.js [screenshot folder]`
+- **All tests, one at a time at low priority:** `node tools/all.js [names]`
+- **Quick test:** `node tools/smoke.js [screenshot folder]`
 - **Who is suggested, orders and the All card:** `node tools/orders.js [screenshot folder]`
 - **Tour:** `node tools/tour.js [screenshot folder]` plays the whole tour by following its own hand
 - **Menus and upgrades fit the screen:** `node tools/menus.js [screenshot folder]`
@@ -21,7 +23,8 @@ The same page is also the iOS, Android and Steam app: see Apps.
 - **City, plots and Market saves:** `node tools/city.js [screenshot folder]`
 - **Keyboard, building with keys, weak signal, phone saves:** `node tools/keys.js [screenshot folder]`
 - **Computer layout and mouse:** `node tools/pc.js [screenshot folder]`
-- **Room for troops, perks, changing keys, dropping off troops, gear, the crown:** `node tools/playtest.js [screenshot folder] [files with save codes]`
+- **Kinds of isles, the last isle, joint attacks:** `node tools/islands.js [screenshot folder]`
+- **Room for troops, perks, changing keys, dropping off troops, gear, army size, dead spots for the mouse:** `node tools/playtest.js [screenshot folder] [files with save codes]`
 - **Release:** bump `VERSION` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
@@ -47,7 +50,7 @@ The owner clicks several resources in a row and presses March each time, so an a
 - Tapping a leader in the march panel adds them. If nobody at home is left for them, they take over from whoever was picked.
 - What the player names is never overruled: a leader picked by hand, leaders selected on a computer, and All. For one resource, a group sends its nearest leader without a job.
 - `SHARE` is how much of the troops at home one gathering trip may take: 38% with four leaders at home, then 40, 45 and 55%. About 10% stays.
-  With 120 troops the four trips get 45, 30, 20 and 13. Before 0.21.0 it was always 60%, so the third got almost nobody. Fights still take all they can lead.
+  With 120 troops the four trips get 45, 30, 20 and 13. Before 0.21.0 it was always 60%, so the third got almost nobody. Fights take just enough, see `enough` above.
 
 Design rules from the owner:
 - The city view must not feel cramped: no hero cards there.
@@ -94,11 +97,12 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `UI` enlarges `#app` with CSS zoom so 1440 by 810 points fill the screen, times the player's size setting (`SIZES`). Mouse positions are divided by it: use `XY(e)`, and `rectOf` for page boxes. Sizes in `VW` and `VH` are already in the game's own points. For heights use the class `short`, not a media query.
 - Styles start with `.pc`. `DOCK` and `PANEL` are the widths the left side and an open panel cover; the camera (`bound`, `look`, `lookHome`, `drawTown`) keeps things between them.
 - The camera never jumps: `goTo` glides (`look` and `lookHome` use it), the wheel sets `spin`, the keys have a speed in `vel`, and `camTick` moves it all once a frame. `still()` stops it. After `setView` or `begin` the first `goTo` arrives at once (`cut`). Tests must wait about half a second before reading `HF.cam`.
-- `settingsPage` is the Settings menu. The phone gets only the two volumes, a computer all of it. `SET` lists its sliders. `opt.musV` and `opt.sndV` are the volumes, never 0: off is still `opt.mus` and `opt.snd`, so a volume comes back where it was. `opt.cam` is the camera speed.
+- `settingsPage` is the Settings menu. The phone gets the two volumes and who picks perks, a computer all of it, with `ctrlPage` for the keys. `SET` lists its sliders. `opt.musV` and `opt.sndV` are the volumes, never 0: off is still `opt.mus` and `opt.snd`, so a volume comes back where it was. `opt.cam` is the camera speed.
 - In the city, `uncover` moves the view only if the panel or the left side would cover the building, and `townZoom` zooms around the mouse.
 - `drawSmooth` draws armies between their last two steps. It puts the real places back right after drawing.
 - `leftSide` draws the leaders, builders and Barracks. `sel` holds the selected leaders and is emptied after an order.
-- `command` is the right-click. It sends at once if `forecast` says the fight can be won and opens the march panel otherwise. `plan` picks the troops.
+- `command` is the right-click. It sends just enough at once if `forecast` says the fight can be won, all they can lead with Shift, and opens the march panel otherwise, or at a village of yours to ask how many. `plan` picks the troops.
+- `#right` is as tall as the screen, so it lets the mouse through and only what is in it takes it. A box without anything in it must never cover the map: `tools/playtest.js` looks for dead spots.
 - `tipText` writes the box beside the mouse. It uses `about`, `outcome` and `STAT`, like the panels.
 - `KEYS` is the one list of keys a player can change: what each starts with, and extra keys (`x`) that also work until they are given another job. `opt.keys` holds the changes, `bindKeys` turns both into `JOB` (code to action), and `setKey` swaps when a key is taken. `hint(what)` writes the small key on a button, on this layout only.
   The keys used most sit around W A S D, because the owner's left hand should not have to move. Esc, Enter, Tab, the arrows and the F keys are fixed (`canBind`). `PAN` has the directions of the camera's keys.
@@ -115,11 +119,18 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `goSheet` opens a panel from another one and `backSheet` returns. `sheet.from` is where it came from.
 - At your own village the yellow button is `leave` (drop off and return). At the Crown Keep it stays `march`, because a leader holds it.
 - `BLESS`: while `G.free` is set, after any win, everything of the player hits 25% harder.
-- `diffText(difficulty, isle number, kinds)` says what a difficulty changes, from the same numbers the rules use (`wealth`, `RACE`, `DIFF`). Keep it in step with `march` and `island`.
-
+- `diffText(difficulty, isle number, kinds)` says what a difficulty changes, from the same numbers the rules use (`wealth`, `RACE`, `DIFF`, `THRONE`). Keep it in step with `march`, `pact` and `island`.
 - `G.st.wins` goes up through `beaten` (once for each rival army, routed or given up against you: `drove`) and for each place or city taken from a rival.
-
 - No army may live forever in the field. `a.join` holds Spartacus's recruits until `dock`, and `a.seen` keeps Sacagawea's skill from reviving the same fallen twice. Before 0.26.1 both beat 40 camps in a row without going home; the other leaders manage 9 to 20. `tools/playtest.js` checks all eight.
+
+## The last isle and the difficulties, since 0.27.0
+
+- `G.tw=['final']` is Throne Isle. `tw` says yes to `league` and `bandit` there, so it has allied attacks, guards that rob you and a throne that ends the match. `G.crownAt` is far away until the third city falls (`cityFalls`). `THRONE(d)` is the High King's guard at the start, and `holdOut` adds 12 a minute. With four leaders of level 20 and 1,350 troops it takes one or two waves.
+- `choices` offers it with the pairs once all kinds are won, until it is won. `opt.crowned` is the highest difficulty it was won on.
+- The owner beat Legend in 18 to 29 minutes an isle with leaders of level 20 against level 10. So `DIFF` got `lead` (rival leaders' level as a share of yours), `pact` and `share` (attacks by all rivals together) and `firm` (how far camps weaken the outlaws). Easy has none of it.
+- With 870 troops at home against rivals of 750 to 980 each, a joint attack breaks in on Hard after 2 minutes and on Legend within one. The scripted player, who never reacts to a warning, lasts about 55 minutes on Tough and Hard and 42 on Brutal and Legend, on isles 1 and 5 alike.
+- Before this, rivals hardly attacked, because their leaders were nearly always out gathering and a war needs one at home. `pact` calls everyone home first (`muster`).
+- Drawing: `man` and `tag` keep pictures instead of painting shapes in every frame. In the Windows app without a frame limit, four big armies together went from 350 to 560 frames a second, and 16 armies with glowing cards from 135 to 360. Animate only `opacity` or `transform`: an animated `box-shadow` paints the whole card again every time.
 
 ## The old name
 
@@ -140,6 +151,7 @@ Resource icons are `ART`, layers of color and path used by both the page (`ico`)
 - `G` is the whole game, plain JSON. `G.v` is its shape (`SCHEMA`), separate from `VERSION`.
 - When the shape changes: raise `SCHEMA`, add a step to `migrate`, never remove old steps.
   The raw save is kept once under `holdfast.save.before-v<SCHEMA>`.
+- `SCHEMA` is 9 since 0.27.0. Nothing in `G` changed shape, but older versions don't know the last isle and would break on it.
 - `G.log` samples the match every few minutes and `G.ev` keeps key events, so a save code
   tells the story of a match. Read one with `node tools/decode.js <file>`.
 - `node tools/saves.js [old saves...]` checks codes, conversion and saved games.
@@ -210,7 +222,7 @@ The owner's rules: no juggling many heroes in one run, every hero useful at ever
 
 - `HR` describes the eight leaders, `GV` the six Governors (also added to `HR` for names and colors). `LK` and `GK` are their keys.
 - `l.gov` is the Governor, a hero object who never leaves the city. `l.heroes` are the four leaders. `G.bench` holds the player's other heroes who have been along before. `crewOf(l)` is all five, `heroBy(l, key)` finds one.
-- `hire(was, gov, leaders)` puts a team together. A newcomer takes over level, skill rank and gear from whoever they replace. Governors have no gear.
+- `hire(was, gov, leaders)` puts a team together. A newcomer takes over level, perks, skill rank and gear from whoever they replace. Governors have no gear.
 - `pickTeam(to)` opens the two pages; `to` is `new`, `sail`, `retry` or `now`. `now` is for older saves, which carry `G.choose` until the player has chosen.
 - `gp(l, key)` is a Governor's strength if that one governs, otherwise 0. `govP` is 10% plus 1% a level and 2% a skill rank. `gk(l, perk)` counts Governor perks (`PG`).
 - Leaders' effects sit where they apply: `eff`, `gRate`, `carry`, `pace`, `armyCap`, `dock`, `hurt`, `siteFalls`, and skills in `strike`.
@@ -226,13 +238,13 @@ Default team: Easy 7 of 12, Normal 13, Hard 7 of 12, Legend 5 of 8. 0.13.0: Easy
 
 ## Kinds of islands, since 0.15.0
 
-`TW` lists the kinds. `G.tw` holds the kinds of this island (one, or a pair from `PAIRS`), `tw(k)` asks for one, `G.troph` holds
+`TW` lists the kinds. `G.tw` holds the kinds of this island (one, a pair from `PAIRS`, or `final`, see The last isle), `tw(k)` asks for one, `G.troph` holds
 the kinds won and `has(l,k)` whether a lord (only the player) has that reward. `G.stars` counts wins on pairs, +3% army damage each.
-Island 1 is always `home`. `choices()` offers the kinds not won yet, then the pairs.
+Island 1 is always `home`. `choices()` offers the kinds not won yet, then the last isle and the pairs.
 
 - `winter`: `frost()` and `cold()`. Farms make nothing, wheat can't be gathered, marches are 25% slower, soldiers eat 0.02 a second (half with Wu Zetian), 0.3% a second desert without food.
 - `league`: rivals never fight each other. `march()` sends one army from each every `HOST` seconds from minute 15, timed to arrive together, with a growing share of their troops. They earn 38% less here, since allies lose nothing to each other.
-- `bandit`: the Crown Keep is the outlaw stronghold, `holdOut()` its size. `island()` sends warbands (`a.band`), which rob for 40 seconds and never break walls. Taking it ends the match.
+- `bandit`: the Crown Keep is the outlaw stronghold, `holdOut()` its size, which beaten camps bring down to `firm` of the difficulty. `island()` sends warbands (`a.band`), which rob for 40 seconds and never break walls. Taking it ends the match.
 - `crown`: cities stay shielded, `G.crown.sc` adds up each lord's time, `race(o)` is what they need. The keep opens at minute 8 with a small garrison.
 
 Scripted player in 0.15.0, one decision every 5 s, wins of 6 to 8. It plays far worse than a person, who beat Tough in 30 to 45 minutes:
@@ -252,11 +264,12 @@ Scripted player in 0.15.0, one decision every 5 s, wins of 6 to 8. It plays far 
 
 `pickWar`, `hopeless` and the send screen all judge a fight with `predict`. Never decide to set out with one measure and to turn back with another:
 that made armies march and return every second or two. `callOff` turns back everyone sent at a target and `skip` keeps that lord away from it for a while.
+Attacks by all rivals together are `pact`, since 0.27.0: see The last isle and the difficulties.
 `tools/rivals.js` checks this. If rivals get too careful, look at how often they reach the player's city, not only how often they march.
 
 ## Balance in 0.6.0
 
-These numbers are from before 0.9.0, which removed the `quiet` time per tier and made rivals fight far more.
+These numbers are from before 0.9.0, which removed the `quiet` time per tier and made rivals fight far more. For today's tiers see The last isle and the difficulties.
 
 
 `DIFF` holds everything a tier changes, in steps of about 10%. The owner finds Easy about right and

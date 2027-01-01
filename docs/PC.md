@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.25.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.27.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -18,7 +18,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 4. Tests use Playwright, which is not in `package.json`: `npm i --no-save playwright`, then `npx playwright install chromium`. Run `node tools/pc.js` after any change to the computer layout, and all of the tests in `CLAUDE.md` before a release.
 5. Try things locally first. A push to `main` updates the live game on every device within a minute or so, the owner's phone too.
 
-`play.cmd` works on the owner's Windows PC. Starting all the tests at once there can make one time out while loading; run them in two groups.
+`play.cmd` works on the owner's Windows PC. Run tests with `node tools/all.js`, one at a time at the lowest priority: several at once max out every core, tests time out, and the owner's videos and games stutter.
 
 ## Done in 0.18.0
 
@@ -37,7 +37,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 
 ## Done in 0.21.0
 
-- Keys for building, upgrading and training: B, T, U, and 1 to 9 inside those panels. `tools/keys.js` checks them.
+- Keys for building, upgrading and training, and 1 to 9 inside those panels. `tools/keys.js` checks them. They moved closer to W A S D in 0.25.0.
 
 ## Done in 0.22.0
 
@@ -54,12 +54,22 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - From the owner's first long playtest on the PC: keys around the left hand, a Controls page, perks that glow, dropping off troops in one order, one panel for gear. `tools/playtest.js` checks them.
 - The Desktop shortcut "Rival Isles" starts the Windows app from the owner's project folder, without a terminal. It builds `www/` first, so it always runs what is in that folder. Its icon is in `dist/`.
 
+## Done in 0.25.1 to 0.26.1
+
+- Battles won counts every battle, the whole map answers the mouse, the leader you pick is the one who goes, just enough troops for a fight, and no army that never runs out.
+- All of it came from the owner playing in the Windows app and sending save codes.
+
+## Done in 0.27.0
+
+- A last isle with an ending, and harder difficulties with attacks by all rivals together.
+- Much faster drawing of armies. To measure: start the app with `--disable-gpu-vsync --disable-frame-rate-limit` and count frames.
+- Not checked: how hard Brutal, Legend and Throne Isle feel to the owner. Ask for a save code.
+
 ## Next
 
 None of these has been started.
 
-### Later
-
+- The finale as a Steam achievement, and one for each difficulty: `opt.crowned` has the highest one won.
 - The whole city beside the map.
 - Controller support.
 - Steam achievements and overlay, which need the Steamworks SDK and the owner's account. See `steam/README.md`.

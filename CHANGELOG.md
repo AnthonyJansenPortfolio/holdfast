@@ -4,6 +4,18 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.27.0
+
+- **The last isle.** Win every kind of isle and Throne Isle opens. Your three greatest rivals serve the High King there. Take all three cities to open the gates of the High Throne, then take it from his guard.
+- **An ending.** Winning it gets its own page, a lasting reward (all your troops hit 10% harder) and a line on the title screen with the difficulty. Then you can sail on for as long as you like.
+- Choosing the next isle says how many are left before the last one.
+- **Harder from Normal up.** Rival leaders now start close to your best leader's level: half of it on Normal, all of it on Legend. Before, they were level 10 when yours were 20.
+- **Rivals strike together** from Tough up, when they can win, and with more troops the longer a match lasts: at your city, or at the Crown Keep while you hold it. You are warned 45 seconds before, with a countdown at the top.
+- From Hard up, rivals no longer attack each other's cities.
+- Beating camps weakens the outlaw stronghold less on harder difficulties: down to 65% on Legend, not 35%.
+- **Smoother with big armies.** Soldiers, labels and glowing cards are drawn in a much faster way, which helps most when all four armies move together.
+- Saves from this version can't be opened by older ones.
+
 ## 0.26.1
 
 - **Spartacus's army can run out again.** 15% of those he beats still join you, but they now follow him home instead of fighting on the way. His army used to grow with every fight, so it never had to go home. If he is beaten, his recruits are lost.
