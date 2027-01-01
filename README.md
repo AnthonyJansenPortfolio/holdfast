@@ -42,6 +42,7 @@ The owner clicks several resources in a row and presses March each time, so an a
   `best` picks only from the lowest rank there is, and leaves out marching armies unless its `busy` is set. Armies more than 80% full are not suggested for gathering.
 - With nobody free, `suggest` returns nobody. The panel says why (`nobody`), March is off, and one tap on a leader sends them instead.
 - If the free leaders would lose a fight, `suggest` adds marching armies last, and `leaves` says whose job that ends. It also says so for a leader picked by hand.
+- Tapping a leader in the march panel adds them. If nobody at home is left for them, they take over from whoever was picked.
 - What the player names is never overruled: a leader picked by hand, leaders selected on a computer, and All. For one resource, a group sends its nearest leader without a job.
 - `SHARE` is how much of the troops at home one gathering trip may take: 38% with four leaders at home, then 40, 45 and 55%. About 10% stays.
   With 120 troops the four trips get 45, 30, 20 and 13. Before 0.21.0 it was always 60%, so the third got almost nobody. Fights still take all they can lead.

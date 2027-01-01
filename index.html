@@ -187,7 +187,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.25.2',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.25.3',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -1728,7 +1728,8 @@ $('sheet').addEventListener('click',e=>{
   if(a==='edit'){draft.edit=!draft.edit;drawSend()}
   if(a==='best'&&draft.picks[0]){advise(draft.picks[0].h);if(draft.picks.length){draft.edit=true;drawSend()}}
   if(a==='all')advise('all');if(a==='auto')advise();
-  if(a==='hero'){const on=draft.picks.map(p=>p.h),had=on.includes(v);if(!group(draft.tg))advise(v);else if(!had||on.length>1){advise(had?on.filter(k=>k!==v):[...on,v]);if(!had&&!draft.picks.some(p=>p.h===v))toast(`No troops left at home for ${HR[v].n}`)}}
+  if(a==='hero'){const on=draft.picks.map(p=>p.h),had=on.includes(v);if(!group(draft.tg))advise(v);else if(!had||on.length>1){advise(had?on.filter(k=>k!==v):[...on,v]);const got=()=>draft.picks.some(p=>p.h===v);
+    if(!had&&!got()){advise(v);toast(got()?`${HR[v].n} goes instead: no troops are left for both`:`No troops left at home for ${HR[v].n}`)}}} // the others had everyone at home: whoever was tapped last goes
   if(a==='size')setSize(+v);if(a==='none'&&draft.picks[0]){draft.picks[0].u=zero();draft.own=true;drawSend()}
   if((a==='less'||a==='more')&&draft.picks[0])nudge(v,a==='more',e.shiftKey?1:10);
   if(a==='march'){if(!draft.picks.some(p=>sum(p.u)>=1))return toast('Pick some troops first');if(marchAll()){sfx('march');sel.clear();closeSheet()}}
