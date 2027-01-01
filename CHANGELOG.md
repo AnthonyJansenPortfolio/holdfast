@@ -4,6 +4,13 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.26.0
+
+- **Just enough troops for a fight.** Leaders now take the fewest troops that win safely, losing no more than about one in eight, so the rest can gather, defend or fight elsewhere. A level 5 camp takes about 150 instead of everyone a leader can carry.
+- **Full is one tap away.** The march panel has a Full button with the number, and Enough to go back. Adjust still sets any number.
+- On a computer a right-click sends just enough, and Shift with a right-click sends all they can lead.
+- Rival cities, the Crown Keep and close fights still get everyone.
+
 ## 0.25.3
 
 - **The leader you pick is the one who goes.** If the suggested leader already had all your troops, picking someone else in the march panel did nothing. Now the one you pick takes the troops and goes instead.
