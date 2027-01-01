@@ -119,6 +119,8 @@ It can change while playing, when the window changes size. Phones and tablets ne
 
 - `G.st.wins` goes up through `beaten` (once for each rival army, routed or given up against you: `drove`) and for each place or city taken from a rival.
 
+- No army may live forever in the field. `a.join` holds Spartacus's recruits until `dock`, and `a.seen` keeps Sacagawea's skill from reviving the same fallen twice. Before 0.26.1 both beat 40 camps in a row without going home; the other leaders manage 9 to 20. `tools/playtest.js` checks all eight.
+
 ## The old name
 
 The game was called Holdfast until 0.17.0. The old name stays, on purpose, where changing it would lose saves or break links:

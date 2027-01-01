@@ -4,6 +4,13 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
 
+## 0.26.1
+
+- **Spartacus's army can run out again.** 15% of those he beats still join you, but they now follow him home instead of fighting on the way. His army used to grow with every fight, so it never had to go home. If he is beaten, his recruits are lost.
+- His card says how many recruits are coming home with him.
+- **Sacagawea's skill brings back only those who fell since she last used it.** It used to bring back the same soldiers again and again.
+- The same goes for rivals who have them.
+
 ## 0.26.0
 
 - **Just enough troops for a fight.** Leaders now take the fewest troops that win safely, losing no more than about one in eight, so the rest can gather, defend or fight elsewhere. A level 5 camp takes about 150 instead of everyone a leader can carry.

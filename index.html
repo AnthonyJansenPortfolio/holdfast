@@ -187,7 +187,7 @@ h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow
 <script>
 {
 // Bump VERSION here and in version.json together, and add a CHANGELOG.md entry.
-const VERSION='0.26.0',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
+const VERSION='0.26.1',KEY='holdfast.save.v1',OPT='holdfast.opt.v1';
 const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.floor(n);return n<10000?String(n):(n/1000).toFixed(1)+'k'};
@@ -265,10 +265,10 @@ const HR={
  wren:{n:'Tomoe',role:'Archers',t:'a',col:'#4d8fa8',hair:'#22242b',out:'Archers with her carry twice as much',war:'Archers hit 25% harder',sk:'Volley: a burst of extra damage'},
  isol:{n:'Joan',role:'Cavalry',t:'c',col:'#8b5fb0',hair:'#6b4227',out:'Marches 25% faster',war:'Cavalry hit 25% harder',sk:'Charge: a burst of extra damage'},
  deme:{n:'Demetrius',role:'Siege',col:'#a8763a',hair:'#3a2a1c',out:'His loads hurry the builders twice as much',war:'Hits camps, villages and cities 20% harder. Breaks walls 50% faster',sk:'City taker: a burst, stronger against places'},
- saca:{n:'Sacagawea',role:'Gatherer',col:'#7fb04a',hair:'#1d1a22',skin:'#c98f62',out:'Gathers 50% faster, carries 40% more',war:'20% more of her fallen recover',sk:'Safe trail: brings some of the fallen back'},
+ saca:{n:'Sacagawea',role:'Gatherer',col:'#7fb04a',hair:'#1d1a22',skin:'#c98f62',out:'Gathers 50% faster, carries 40% more',war:'20% more of her fallen recover',sk:'Safe trail: brings back some of those who just fell'},
  hann:{n:'Hannibal',role:'Tactics',col:'#3f6f8f',hair:'#2a1c14',skin:'#b97e54',out:'Leads 15% more troops',war:'Hits 20% harder with infantry, archers and cavalry together',sk:'Encircle: the enemy can’t hit back for 3 seconds'},
  khut:{n:'Khutulun',role:'Hunter',col:'#b0457a',hair:'#1d1a22',skin:'#e3b184',out:'Camps pay her 50% more',war:'Hits armies in the open 25% harder',sk:'Throw: knocks out a share of the enemy'},
- spar:{n:'Spartacus',role:'Recruiter',col:'#6d7a3a',hair:'#4a2f1c',out:'15% of those he beats join his army',war:'Hits harder as his army shrinks, up to 30%',sk:'Uprising: hits 50% harder for 6 seconds'}};
+ spar:{n:'Spartacus',role:'Recruiter',col:'#6d7a3a',hair:'#4a2f1c',out:'15% of the beaten follow him home',war:'Hits harder as his army shrinks, up to 30%',sk:'Uprising: hits 50% harder for 6 seconds'}};
 // Governors never leave the city. do: their work from the first minute, with p their strength. aid: what they give your armies. def: when the city is attacked.
 const GV={
  tam:{n:'Cleopatra',role:'Wealth',col:'#2f8f86',hair:'#1d1a22',do:p=>`Farms, mills and quarries make ${pc(p)} more`,aid:p=>`Armies carry ${pc(p)} more`,def:'Walls hold twice as long'},
@@ -591,7 +591,7 @@ function strike(a,ak,b,bk,dt){
     const h=gov||heroOf(a);a.rage=(a.rage||0)+dt*9*(1+gs(h,'rage'));
     if(a.rage>=100){a.rage=0;const f=h.k;
       if(f==='bram')a.sh=5+h.sr;
-      else if(f==='saca')for(const t of TK){const b=(a.lost[t]||0)*(.35+.06*h.sr);a.u[t]+=b;a.lost[t]-=b}
+      else if(f==='saca'){a.seen=a.seen||zero();for(const t of TK){const b=Math.max(0,(a.lost[t]||0)-a.seen[t])*(.35+.06*h.sr);a.u[t]+=b;a.lost[t]-=b;a.seen[t]=a.lost[t]}} // only those who fell since the last time (seen), or her army would never run out
       else if(f==='hann')b.stun=G.t+3+.5*h.sr;
       else if(f==='spar')a.fury=G.t+6+h.sr;
       else if(f==='khut')d+=hit*2+sum(ub)*(.06+.012*h.sr);
@@ -604,7 +604,7 @@ function strike(a,ak,b,bk,dt){
 function hurt(b,k,d,src,sk){
   d/=defOf(b,k);if(b.sh>0)d*=.5;
   const l=sk==='army'?lordOf(src):null;if(l)addXp(l,heroOf(src),d*.9);if(sk==='city'&&src.gov)addXp(src,src.gov,d*.9);
-  if(l&&src.h==='spar'&&sum(src.u)<armyCap(l,heroOf(src))){const n=sum(src.u)||1,q=Math.min(Math.min(d,sum(units(b,k)))*.15,Math.max(0,troopRoom(l)-troopsAll(l)-fallen(l)));for(const t of FOOT)src.u[t]+=q*src.u[t]/n} // some of the beaten join him
+  if(l&&src.h==='spar')src.join=(src.join||0)+Math.min(d,sum(units(b,k)))*.15; // some of the beaten follow him home (dock). They don't fight on the way, or his army would never run out
   let fell=null;if(k==='city'){if(isGov(b,'flor'))fell=b.fell=b.fell||zero();const m=Math.min(b.mil,d);b.mil-=m;d-=m;b=b.tr}
   const u=k==='army'||k==='site'?b.u:b,n=sum(u);if(n<=0)return;
   const f=Math.min(1,d/n);
@@ -617,7 +617,7 @@ function beaten(a){if(a.o<1||a.o===BAND||a.beat)return;a.beat=1;G.st.wins++}
 function drove(a){ // a rival gives up a fight and goes home: a win too, if it was you they were fighting
   if(G.t-a.ht>3)return;const e=a.hk==='city'?G.lords[a.hit]:byId(a.hk==='site'?G.sites:G.armies,a.hit);if(e&&mine(e,a.hk))beaten(a)}
 function rout(b,src,sk){
-  b.st='flee';b.sh=0;if(mine(src,sk))beaten(b);
+  b.st='flee';b.sh=0;b.join=0;if(mine(src,sk))beaten(b);
   if(sk==='army'){
     let room=carry(src)-loadOf(src);for(const r in b.load){const q=Math.min(room,b.load[r]);if(q>0){src.load[r]+=q;room-=q}}
     {const w=lordOf(src).mat,q=2+Math.floor(b.n0/25);w.iron+=q;w.hide+=q}
@@ -682,6 +682,8 @@ function dock(a,l){
   // The fallen who recover never go over the room for troops: their places were kept, but gear or a perk may have changed since.
   {const f=mends(l,a),lost=a.lost,back=TK.reduce((n,t)=>n+(lost[t]||0)*f,0);a.lost=zero();const room=Math.max(0,troopRoom(l)-troopsAll(l)-fallen(l)),k=back>room+4?room/back:1;
   for(const t of TK)l.tr[t]=(l.tr[t]||0)+Math.floor((a.u[t]||0)+(lost[t]||0)*f*k+.3)}
+  const more=a.join?Math.floor(Math.max(0,Math.min(a.join,troopRoom(l)-troopsAll(l)+sum(a.u)-fallen(l)))):0;for(let i=0;i<more;i++)l.tr[FOOT[i%3]]++; // Spartacus's recruits, as far as there is room
+  if(more&&!l.id)toast(`${more} recruit${more>1?'s':''} came home with ${HR[a.h].n}`);
   heroOf(a).out=0;a.dead=true;
   if(got>5){
     for(const q of l.q)q.t-=Math.min(8,1+got/60)*(a.h==='deme'?2:1); // each load brought home hurries the builders
@@ -1495,7 +1497,7 @@ function tipText(){
     const r=el.dataset.r;if(r==='t')return tipBox('Troops',[`${fmt(troopsAll(l))} of ${troopRoom(l)}, ${homeN()} of them at home.`,fallen(l)>=1?`${Math.round(fallen(l))} more places are kept for the wounded, who recover when their army gets home.`:''],'Click to train more');
     if(MAT[r])return tipBox(MAT[r].n,'From bandit camps and special lands. For gear and skills.','Click for the nearest camp');
     if(RES[r])return tipBox(RES[r].n,[`${fmt(l.res[r])} of ${fmt(capOf(l))}.`,`${rate(l,r)<0?'−':'+'}${Math.abs(rate(l,r)).toFixed(1)} a second.`],'Click to send a leader for more');
-    const k=el.dataset.h,x=k&&heroBy(l,k);if(x){const a=outOf(x);return tipBox(`${HR[k].n}, level ${x.lv}`,[a?`${TXT[a.st]} with ${TK.filter(t=>a.u[t]>=1).map(t=>`${Math.floor(a.u[t])} ${TR[t].n.toLowerCase()}`).join(', ')||'nobody'}. Carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.`:`In the city. Leads up to ${armyCap(l,x)} troops.`,HR[k].out+'.'],'Click, then right-click a target. Shift adds more leaders')}
+    const k=el.dataset.h,x=k&&heroBy(l,k);if(x){const a=outOf(x);return tipBox(`${HR[k].n}, level ${x.lv}`,[a?`${TXT[a.st]} with ${TK.filter(t=>a.u[t]>=1).map(t=>`${Math.floor(a.u[t])} ${TR[t].n.toLowerCase()}`).join(', ')||'nobody'}. Carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.${a.join>=1?` ${Math.floor(a.join)} recruits will come home too.`:''}`:`In the city. Leads up to ${armyCap(l,x)} troops.`,HR[k].out+'.'],'Click, then right-click a target. Shift adds more leaders')}
     return'';
   }
   if(hov.p!=null){
@@ -1585,7 +1587,7 @@ function sheetBody(){
     const h=heroBy(l,v),H=HR[v],gov=h===l.gov,a=h.out&&byId(G.armies,h.out);
     let s=head(`${H.n}, level ${h.lv}`,gov?`Governor: ${H.role.toLowerCase()}. Always in the city, and learns along with your leaders.`:`${H.role}. Leads up to ${armyCap(l,h)} troops.`);
     if(perkPts(h)>0)s+=`<h2 class="pk">${perkPts(h)>1?`Pick ${perkPts(h)} perks`:'Pick a perk'}</h2>`+perkRows(h);
-    if(a)s+=`<div class="out"><b>${TXT[a.st]}</b> with ${Math.floor(sum(a.u))} troops, carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.</div>`+(a.st==='flee'||a.st==='home'?'':`<button class="go" style="position:static" data-a="recall" data-v="${a.id}">Call home</button>`)+(a.st==='hold'&&a.tg.k==='site'&&(find(a.tg)||{}).o===0?`<button data-a="stay" data-v="${a.id}">Leave the troops here, ${H.n} comes home</button>`:'');
+    if(a)s+=`<div class="out"><b>${TXT[a.st]}</b> with ${Math.floor(sum(a.u))} troops, carrying ${fmt(loadOf(a))} of ${fmt(carry(a))}.${a.join>=1?` ${Math.floor(a.join)} recruits will follow ${H.n} home.`:''}</div>`+(a.st==='flee'||a.st==='home'?'':`<button class="go" style="position:static" data-a="recall" data-v="${a.id}">Call home</button>`)+(a.st==='hold'&&a.tg.k==='site'&&(find(a.tg)||{}).o===0?`<button data-a="stay" data-v="${a.id}">Leave the troops here, ${H.n} comes home</button>`:'');
     s+=`<div class="bar"><i style="width:${h.lv>=lvCap()?100:Math.round(h.xp/xpNeed(h.lv)*100)}%"></i></div><p>${h.lv>=30?'Highest level.':h.lv>=lvCap()?`Level ${lvCap()} is the highest on this isle. ${h.lv<lvCap(G.isl+1)?`Win and sail on to reach ${lvCap(G.isl+1)}.`:'Win and sail on to raise it.'}`:`${Math.floor(h.xp)} of ${xpNeed(h.lv)} experience.`}</p>`;
     s+=`<div class="out">${lines(gov?govLines(h):leadLines(v))}</div>`;
     if(!gov)s+=slots(l,h,'slot');
