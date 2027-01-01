@@ -9,10 +9,10 @@ Target devices: iPhone 16 Pro, horizontal only, and Windows PCs.
   (GitHub Pages, from `main`). On iPhone, open it in Safari, then
   Share → Add to Home Screen.
 
-Same setup as Spire: everything is in `index.html`, no build step for the website.
+The game is in `game/`, as plain JavaScript modules without a build step: see The files.
 The same page is also the iOS, Android and Steam app: see Apps.
 
-- **Play from this folder:** `npm run play`, or `play.cmd` on Windows. Reloads when `index.html` is saved. PC plans: `docs/PC.md`.
+- **Play from this folder:** `npm run play`, or `play.cmd` on Windows. Reloads when a file of the game is saved. Opening `index.html` from the disk does not work: browsers only load modules from a server. PC plans: `docs/PC.md`.
 - **All tests, one at a time at low priority:** `node tools/all.js [names]`
 - **Quick test:** `node tools/smoke.js [screenshot folder]`
 - **Who is suggested, orders and the All card:** `node tools/orders.js [screenshot folder]`
@@ -25,10 +25,30 @@ The same page is also the iOS, Android and Steam app: see Apps.
 - **Computer layout and mouse:** `node tools/pc.js [screenshot folder]`
 - **Kinds of isles, the last isle, joint attacks:** `node tools/islands.js [screenshot folder]`
 - **Room for troops, perks, changing keys, dropping off troops, gear, army size, dead spots for the mouse:** `node tools/playtest.js [screenshot folder] [files with save codes]`
-- **Release:** bump `VERSION` and `version.json`, add a changelog entry,
+- **The rules alone, without a browser:** `node tools/core.js` plays whole matches in a few seconds
+- **Steam overlay and achievements:** `node tools/steam.js`, see `steam/README.md`
+- **Release:** bump `VERSION` in `game/core/base.js` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
 
-Script order: game data (costs, heroes, personalities, difficulty), state, rules,
+## The files, since 0.28.0
+
+| In `game/core/`, the rules | | In `game/ui/`, what the player sees | |
+| --- | --- | --- | --- |
+| `base.js` | small helpers, `VERSION`, storage keys | `device.js` | app or browser, storage, computer layout |
+| `state.js` | `G`, `opt`, `SCHEMA` | `sound.js`, `art.js` | sounds and music, everything drawn |
+| `hooks.js` | `ui`: how the rules tell the player things | `map.js`, `town.js` | the camera and map, the city |
+| `data.js` | costs, heroes, difficulties, goals | `input.js`, `mouse.js` | touch, the mouse on a computer |
+| `crew.js`, `rules.js` | new isles, what everything makes and allows | `panels.js`, `tour.js`, `menus.js` | panels, the tour, title screen and settings |
+| `fight.js`, `advice.js` | battles, who is suggested | `keys.js` | keyboard, Android's back button, `begin` |
+| `rivals.js`, `isles.js`, `sim.js` | computer lords, kinds of isles, `step` | `saves.js` | saving, old saves, codes, the list |
+
+- `core/` never imports from `ui/` and never uses the page, so Node can run it: `tools/core.js`. If the rules must show or play something, add it to `ui` in `hooks.js`, and `main.js` fills it in.
+- Another file can read an exported `let`, but not replace it. For that the owner of the variable has a `put` function: `putG(g)`, `putPaused(true)`.
+- Files may import each other both ways, as long as nothing is used while loading. Each `ui/` file imports the one before it first, so they load, and add their listeners, in one fixed order: device, sound, art, map, town, input, mouse, panels, tour, menus, keys, saves. Keep that first import.
+- `version.json` lists every file. `sw.js` keeps them on the phone one version at a time, and only uses a new version when all of it has arrived. A push without a new version number never reaches an installed phone.
+- The split was made by a script from 0.27.0. With the same random numbers both versions played the same matches to the last digit.
+
+Inside them: game data (costs, heroes, personalities, difficulty), state, rules,
 fighting, simulation, rival lords (`think`, `pickWar`), sound, art, map, town,
 input, panels, menus, save, loop.
 
@@ -64,7 +84,7 @@ Design rules from the owner:
 
 ## Apps
 
-One game, `index.html`, in three wrappers. `tools/web.js` copies it to `www/` (never committed) and gives every app the version in `version.json`.
+One game, `index.html` and `game/`, in three wrappers. `tools/web.js` copies it to `www/` (never committed) and gives every app the version in `version.json`.
 
 | | Made with | Folder | Saves |
 | --- | --- | --- | --- |
@@ -109,7 +129,7 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - B, T, R and V are `keyBuild`, `keyTrain`, `keyUp` and `keyGear`. While the build list, the Barracks, perks or gear is open (`picking`), 1 to 9 press the button with that number in `data-k` (`s` in front: with Shift), and the leaders' numbers are off and hidden.
   A kind keeps its number wherever it stands in the list. A choice that is off carries its reason in `data-why`.
 - Write texts with "tap". `words` turns that into "click" on a computer.
-- Still to come: the whole city beside the map, and controller support.
+- Still to come: the whole city beside the map. There will be no controller support: the owner does not want it.
 
 ## Rules added in 0.25.0
 

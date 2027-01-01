@@ -8,7 +8,11 @@
     "desktop/**",
     "www/**",
     "package.json",
-    "!node_modules"
+    "!node_modules/steamworks.js/dist/{linux64,osx}",
+    "!node_modules/steamworks.js/dist/win64/*.lib"
+  ],
+  "asarUnpack": [
+    "node_modules/steamworks.js/dist/**"
   ],
   "icon": "www/icon-512.png",
   "npmRebuild": false,

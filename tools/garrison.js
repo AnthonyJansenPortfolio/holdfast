@@ -3,7 +3,7 @@
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:874,height:402},isMobile:true,hasTouch:true,deviceScaleFactor:out?2:1}),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);
 const ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':JSON.stringify(x));if(!c)process.exitCode=1},w=t=>p.waitForTimeout(t),shot=async n=>{if(out)await p.screenshot({path:path.join(out,n+'.png')})};
-await p.addInitScript(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));
+await p.addInitScript(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto(await require('./serve.js')());
 await p.addStyleTag({content:'#app{--sl:45px!important;--sr:45px!important;--sb:21px!important}'});
 // A settled kingdom with every hero, and rivals who do nothing.
 const fresh=()=>p.evaluate(()=>{HF.newGame(1,1,HF.hire(null,'flor',['bram','wren','isol','deme']));const G=HF.G;G.lords.forEach(l=>{if(l.id)l.heroes=HF.hire(null,'tam',HF.CREW.heroes).heroes});const l=G.lords[0];G.t=1000;G.raidT=1e9;G.goal=5;for(const x of G.lords){x.th=1e9;x.bl.forEach(b=>b.l=7);x.b.keep=x.b.walls=7;x.b.barracks=20;x.heroes.forEach(h=>{h.lv=8;h.p={dmg:2}})}l.tr={i:120,a:80,c:60,t:40};l.res={f:900,w:900,s:900};HF.begin()});

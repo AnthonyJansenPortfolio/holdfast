@@ -1,34 +1,41 @@
-// Network first, so updates arrive right away. Offline, or when the signal is too weak to answer
-// within WAIT, the stored copy opens instead.
-const CACHE = 'holdfast-cache', WAIT = 4000;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './touch-icon-180.png',
-  './fonts/alegreya-sans-500.woff2', './fonts/alegreya-sans-700.woff2', './fonts/alegreya-sans-800.woff2', './fonts/grenze-gotisch-700.woff2'];
+// Keeps the whole game on the device, one version at a time. version.json names the version and all its files. A new version is used
+// only when every one of its files is here, so a weak signal never mixes two versions. If that takes longer than WAIT, the stored one
+// opens, and the new one is ready the next time.
+const SET = 'holdfast-v', WAIT = 4000;
+const get = f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(`${f}: ${r.status}`); return r; });
+const latest = () => get('./version.json').then(r => r.json());
 
-self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-});
+// version.json goes in last: a set without it is not complete.
+async function stored() {
+  for (const k of await caches.keys()) if (k.startsWith(SET)) { const c = await caches.open(k); if (await c.match('./version.json')) return { k, c }; }
+  return null;
+}
+async function bring() {
+  const v = await latest(), k = SET + v.version, now = await stored();
+  if (now && now.k === k) return;
+  await caches.delete(k);
+  const c = await caches.open(k);
+  await Promise.all(v.files.map(async f => c.put(f, await get(f))));
+  if ((await latest()).version !== v.version) throw Error('A newer version came out meanwhile');
+  await c.put('./version.json', new Response(JSON.stringify(v)));
+  for (const o of await caches.keys()) if (o.startsWith('holdfast-') && o !== k) await caches.delete(o);
+}
+let busy = null;
+const update = () => busy || (busy = bring().finally(() => { busy = null; }));
 
-// Earlier versions stored a copy of version.json for every check. Clear those out.
-self.addEventListener('activate', e => e.waitUntil((async () => {
-  const c = await caches.open(CACHE);
-  for (const q of await c.keys()) if (q.url.includes('version.json')) await c.delete(q);
-  await self.clients.claim();
-})()));
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(update()); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
+  const url = new URL(e.request.url), home = new URL('./', self.registration.scope).pathname;
   // The update check must always ask the network, so it is left alone.
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json')) return;
-  const stored = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
-  const live = fetch(e.request).then(async r => {
-    if (r.ok) { const copy = r.clone(); await (await caches.open(CACHE)).put(url.origin + url.pathname, copy); }
-    return r;
-  });
-  e.waitUntil(live.catch(() => {}));
+  const page = url.pathname === home || url.pathname === home + 'index.html';
+  const up = page ? update().catch(() => {}) : null;
+  if (up) e.waitUntil(up);
   e.respondWith((async () => {
-    const slow = new Promise(done => setTimeout(done, WAIT)).then(stored);
-    const first = await Promise.race([live.catch(stored), slow]);
-    return first || live;
+    if (up) await Promise.race([up, new Promise(done => setTimeout(done, WAIT))]);
+    const s = await stored();
+    return (s && await s.c.match(page ? './index.html' : url.pathname)) || fetch(e.request);
   })());
 });

@@ -1,8 +1,8 @@
 // Checks for bugs that were fixed once. Usage: node tools/regress.js
-const path=require('path').resolve(__dirname,'../index.html'),{chromium}=require('playwright');
+const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:874,height:402},hasTouch:true,isMobile:true}),p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n,v?'':x);
-await p.goto('file://'+path);const has=await p.evaluate(()=>Object.keys(HF).join(' '));console.log(has);
+await p.goto(await require('./serve.js')());const has=await p.evaluate(()=>Object.keys(HF).join(' '));console.log(has);
 const cdp=await c.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
 const click=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},s),W=ms=>p.waitForTimeout(ms);
 await click('[data-m="new"]');await W(400);

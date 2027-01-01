@@ -1,5 +1,6 @@
 // The desktop app for Steam, on Windows. A Steam Deck runs the same build through Proton. It shows the same page as the web version.
 const { app, BrowserWindow, Menu, ipcMain, net, protocol } = require('electron');
+const steam = require('./steam'); // before the app is ready: see there
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 
 const WWW = path.join(__dirname, '..', 'www');
@@ -63,7 +64,7 @@ function open() {
     icon: path.join(WWW, 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
-  // The computer layout is drawn for 1440 by 810 points and grows with the screen. It needs 1180 by 620 (roomy in index.html);
+  // The computer layout is drawn for 1440 by 810 points and grows with the screen. It needs 1180 by 620 (roomy in game/ui/device.js);
   // a smaller window gets the phone's layout.
   const fit = () => {
     if (!win) return;

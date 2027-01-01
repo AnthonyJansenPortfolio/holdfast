@@ -1,0 +1,148 @@
+/* Fonts come with the game, so it starts without a connection. Licenses are in fonts/. */
+@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(../fonts/alegreya-sans-500.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(../fonts/alegreya-sans-700.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:800;font-display:swap;src:url(../fonts/alegreya-sans-800.woff2) format('woff2')}
+@font-face{font-family:'Grenze Gotisch';font-weight:700;font-display:swap;src:url(../fonts/grenze-gotisch-700.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#14302c;--card:#1f443e;--line:#37665d;--ink:#f6f7ee;--mute:#aecabf;--acc:#ffc93c;--bad:#ff8674;--good:#9be070}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45}
+@media(hover:hover) and (pointer:fine){button:hover:not(:disabled){filter:brightness(1.12)}}
+.how kbd{font:800 15px/1.2 inherit;font-family:inherit;color:var(--acc);white-space:nowrap}#menu .how.keys{grid-template-columns:1fr 1fr}#menu .how.keys div{grid-template-columns:70px 1fr;padding:6px 12px}#menu>#mbox:has(.keys){width:min(760px,100%)}
+.go{background:var(--acc);color:#2b2100;border-color:var(--acc);font-size:18px;font-weight:800;min-height:50px;width:100%}
+svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg.c{width:21px;height:21px;vertical-align:-5px}
+/* Always horizontal: held upright, the whole game is turned a quarter turn (XY in the script turns touches to match). */
+#app{--sl:calc(env(safe-area-inset-left) - 14px);--sr:calc(env(safe-area-inset-right) - 14px);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);position:absolute;inset:0;overflow:hidden}
+@media(orientation:portrait){#app{--sl:calc(env(safe-area-inset-top) - 14px);--sr:calc(env(safe-area-inset-bottom) - 14px);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left);inset:0 auto auto 100%;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;z-index:2;left:max(10px,var(--sl));top:max(8px,var(--st));display:flex;background:rgba(20,48,44,.93);border-radius:14px;padding:0 4px}
+#top button{background:none;border:0;border-radius:10px;height:44px;min-width:70px;padding:0 4px;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:start;column-gap:5px;line-height:1.05;text-align:left}
+#top b{font-size:17px;font-variant-numeric:tabular-nums}#top svg{grid-row:span 2;align-self:center}#top small{font-size:13px;color:var(--mute);font-weight:500}
+#top svg.c{width:25px;height:25px}#top .mt{display:flex;border-left:1px solid var(--line);margin-left:2px;padding-left:2px}#top .mt button{min-width:44px;padding:0 3px;grid-template-columns:auto;justify-content:center;justify-items:center;row-gap:1px}#top .mt svg.c{width:22px;height:22px;grid-row:auto}#top .mt b{font-size:14px}
+#top .full b,#top .full small{color:var(--acc)}
+#side{position:absolute;z-index:2;right:max(10px,var(--sr));top:max(8px,var(--st));display:flex;gap:6px}
+#side button{width:44px;padding:0;background:rgba(20,48,44,.93)}
+#goal{position:absolute;z-index:2;left:max(10px,var(--sl));top:calc(max(8px,var(--st)) + 50px);text-align:left;min-height:36px;padding:4px 12px;line-height:1.2;background:rgba(20,48,44,.86);font-size:14px;max-width:322px}
+#goal small{color:var(--acc);font-size:13px;margin-left:6px;white-space:nowrap}
+#crownbar{position:absolute;z-index:2;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 50px);background:var(--acc);color:#2b2100;border-radius:12px;padding:5px 14px;font-weight:800;white-space:nowrap;font-size:15px}
+#toast{position:absolute;z-index:6;left:calc(max(10px,var(--sl)) + 330px);right:calc(max(10px,var(--sr)) + 104px);top:calc(max(8px,var(--st)) + 50px);display:grid;gap:4px;justify-items:center;pointer-events:none}
+#app.open #toast{left:max(10px,var(--sl));right:auto;width:300px;top:calc(max(8px,var(--st)) + 92px);justify-items:start}
+#crownbar:not([hidden])~#toast{top:calc(max(8px,var(--st)) + 88px)}
+#sheet .five{gap:5px;position:static}#app:not(.pc) #sheet .five button{min-height:38px}#sheet .five button{padding:5px 4px;font-size:15px;min-width:0}
+#toast button{pointer-events:auto;min-height:44px;line-height:1.15;padding:5px 12px;font-size:14px;background:rgba(20,48,44,.95);animation:tin .2s}
+#toast .bad{background:#7d2219;border-color:var(--bad)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#bot{position:absolute;z-index:2;left:max(10px,var(--sl));right:max(10px,var(--sr));bottom:max(12px,var(--sb));display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+#bot>*{pointer-events:auto}
+#heroes{display:flex;gap:6px;flex:1;pointer-events:none}
+.hc{pointer-events:auto;flex:none;width:68px;height:81px;padding:3px 2px;display:grid;justify-items:center;align-content:start;background:rgba(20,48,44,.92);touch-action:none;line-height:1.1;font-size:13px}
+.hc svg:first-child{width:42px;height:42px;display:block}.hc span{white-space:nowrap;font-size:13px;line-height:15px}.hc.out{border-color:var(--acc)}.hc.lock{opacity:.6}
+.hc.all svg:first-child{padding:8px}.hc.all.on{background:var(--acc);color:#2b2100}.pick .busy{color:var(--acc)}
+.hc.war{border-color:var(--bad);background:#7d2219}
+#right{display:grid;gap:6px;justify-items:end}#bot>#right{pointer-events:none}#right>*{pointer-events:auto} /* as tall as the screen on a computer, so only what is in it may take the mouse */
+#app.idle>:is(#top,#side,#goal,#bot,#crownbar){display:none}
+#mini{width:92px;height:80px;object-fit:cover;border-radius:12px;border:2px solid var(--bg);background:#2c6f7d}
+#bView{width:92px;height:52px;position:relative;background:var(--acc);color:#2b2100;border-color:var(--acc);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+#sheet{position:absolute;z-index:7;right:max(10px,var(--sr));top:max(8px,var(--st));width:350px;max-height:calc(100% - 16px - var(--sb));background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 14px;overflow-y:auto;display:grid;align-content:start;gap:7px;touch-action:manipulation;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#sheet .go{position:sticky;bottom:0;z-index:1}
+.badge{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#3c8a2e;border:2px solid #fff;color:#fff;font-size:13px;line-height:18px;text-align:center;padding:0 4px}
+.st{display:grid;gap:6px}.st button{pointer-events:auto;background:rgba(20,48,44,.93);text-align:left;display:flex;gap:8px;align-items:center;width:190px;line-height:1.15;font-size:14px;padding:4px 10px}.st small{display:block;font-size:13px;color:var(--mute);font-weight:500}.st .free{border-color:var(--good)}
+.gain{display:flex;justify-content:space-between;gap:10px}.gain b{white-space:nowrap}.gain em{font-style:normal;color:var(--good)}
+.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mix div{background:var(--card);border-radius:10px;padding:4px 2px 3px;font-weight:800;font-size:17px;line-height:1.15;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px}.mix small{grid-column:span 2;text-align:center;font-size:13px;font-weight:500;color:var(--mute)}.mix .z{opacity:.4}
+.out{background:var(--card);border-radius:10px;padding:7px 10px;line-height:1.25}
+/* The Barracks upgrade in one row: cost and button, or what is missing. */
+.up{display:flex;gap:8px;align-items:center;font-weight:700}.up>*{flex:1 1 0}.up .cost{gap:2px 12px}#sheet .up .go{position:static;flex:0 0 172px;min-height:46px;font-size:17px;line-height:1.1;padding:0 8px}.up>span{text-align:center}.up>button:not(.go){padding:0 4px;white-space:nowrap;font-size:15px}
+.rows{display:grid;gap:6px}.rows button{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:6px 10px;line-height:1.2}.rows small{display:block;font-size:14px;color:var(--mute);font-weight:500}.rows .cost{gap:2px 10px;font-size:14px}.rows canvas{width:46px;height:46px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slots button{padding:6px 4px;line-height:1.15;font-size:14px;display:grid;justify-items:center;align-content:center;gap:2px;min-height:74px}.slots small{font-size:13px;color:var(--mute);font-weight:500}
+.mats{display:flex;gap:14px;font-weight:700}
+#xCode{width:100%;height:92px;background:#0c1f1c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:16px/1.3 ui-monospace,monospace;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto}
+.two{display:flex;gap:8px;position:sticky;bottom:0;z-index:1}.two button{flex:1;white-space:nowrap}.two .go{position:static;min-height:48px;flex:1.5}
+#sheet header>div{flex:1}#sheet [data-a=back]{font-size:30px;line-height:.8;padding-bottom:5px}#sheet header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h2{margin:0;font-size:23px;line-height:1.1;font-weight:800}
+p{margin:0;color:var(--mute)}
+.x{width:44px;padding:0;flex:none}
+.cost{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:700}.cost .no{color:var(--bad)}
+.r{display:flex;gap:8px;align-items:center}.r>*{flex:1}
+.r .k{flex:0 0 96px}.r .n{flex:0 0 40px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.tr{background:var(--card);border-radius:12px;padding:10px;display:grid;gap:8px}
+#sheet .where{flex:none;color:var(--mute);font-size:14px}.tr .r button{background:var(--bg)}
+input[type=range]{accent-color:var(--acc);height:32px;width:100%;margin:0;touch-action:none}
+.pick{min-height:84px;display:flex;gap:8px;overflow-x:auto;padding:2px;touch-action:pan-x}.pick .hc{touch-action:pan-x}.pick .on{border:2px solid var(--acc);background:var(--card)}
+.bar{height:10px;border-radius:5px;background:#0c1f1c;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.odds{font-weight:800}.odds.w{color:var(--good)}.odds.l{color:var(--bad)}.odds.e{color:var(--acc)}
+#menu{position:absolute;inset:0;z-index:8;display:grid;align-items:center;justify-items:end;padding:12px max(24px,var(--sr)) max(12px,var(--sb)) 24px;background:linear-gradient(90deg,rgba(20,48,44,.1) 20%,rgba(20,48,44,.97) 54%);overflow-y:auto}
+#menu>div{width:min(390px,100%);display:grid;gap:9px}
+h1{font:700 66px/.9 'Grenze Gotisch',serif;margin:0;color:var(--ink);text-shadow:0 4px 0 #14302c}
+#menu p{font-size:17px;color:var(--ink)}#menu p.ver{font-size:15px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#menu .seg button{padding-left:0;padding-right:0;font-size:14px}.seg .on{background:var(--ink);color:#14302c}
+.ver{font-size:13px;color:var(--mute)}
+#upd{position:absolute;z-index:9;left:50%;transform:translateX(-50%);top:max(60px,var(--st));background:var(--acc);color:#2b2100}
+#menu.wide{background:rgba(20,48,44,.97);justify-items:center;padding:8px max(16px,var(--sr)) max(8px,var(--sb)) max(16px,var(--sl))}#menu.wide>div{width:100%;gap:7px}
+/* Saved games: the heading stays and the list scrolls. */
+#menu.list{grid-template-rows:100%}#menu.list>div{max-width:760px;max-height:100%;grid-template-rows:auto minmax(0,1fr)}
+#menu .saves{overflow-y:auto;touch-action:manipulation;display:grid;gap:7px;align-content:start;padding:2px}
+.sv{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:7px 8px 7px 14px}.sv>div{flex:1;line-height:1.2}.sv b{display:block;font-size:18px}.sv small{display:block;font-size:14.5px;color:var(--mute)}.sv button{flex:none;width:84px;background:var(--bg)}.sv .del{color:var(--bad)}.sv.ask{outline:2px solid var(--bad);outline-offset:-2px}
+#menu p.tier{line-height:1.2}#menu p.tier b{color:var(--ink)}
+#menu .bar3 p.warn{color:var(--acc)}
+#menu .go small,#mbox [data-m=stay] small{display:block;font-size:15px;font-weight:700;line-height:1.15}#mbox button:has(>small:only-of-type):is(.go,[data-m=stay]){line-height:1.15;padding-top:6px;padding-bottom:6px}
+.team{display:grid;gap:7px}#menu .team button{display:grid;grid-template-columns:46px 1fr;gap:0 9px;align-items:start;align-content:start;text-align:left;padding:7px 9px;line-height:1.15;font-size:17px;height:100%;border:2px solid var(--line)}#menu .team button.on{border-color:var(--acc);background:#2b5d54}.team span svg{width:46px;height:46px;display:block}.team em{font-style:normal;color:var(--acc);font-size:14px}.team small{display:block;font-size:14px;font-weight:500;line-height:1.18;margin-top:2px}
+#menu .team .isle{grid-template-columns:1fr;font-size:19px;padding:6px 10px}#menu .team .isle small{margin-top:3px;font-size:14.5px;line-height:1.12}
+#menu .bar3{display:flex;gap:8px;align-items:center}#menu .bar3>div{flex:1}#menu .bar3 p{font-size:15px;color:var(--mute);line-height:1.15}#menu .bar3 button{flex:none;width:auto;min-width:84px;min-height:44px}
+#menu .how{display:grid;gap:7px}.how div{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px;line-height:1.25}.how svg.i{width:26px;height:26px;color:var(--acc)}
+/* The tour: a lit hole over what to touch, a hand, and a hero who talks. Only the talk box takes touches. */
+#tour{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+#tHole{position:absolute;border-radius:16px;box-shadow:0 0 0 1400px rgba(6,18,16,.5)}#tHole.clear{box-shadow:none}
+#tHole::after,#tDrop{content:'';position:absolute;inset:0;border:3px solid var(--acc);border-radius:inherit;animation:tpulse 1.1s ease-in-out infinite alternate}
+#tDrop{inset:auto;border-radius:50%}
+@keyframes tpulse{from{outline:0 solid rgba(255,201,60,.45)}to{outline:7px solid rgba(255,201,60,.45)}}
+#tHand{position:absolute;left:0;top:0;width:44px;height:44px;fill:#fff;stroke:#14302c;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+#tBox{position:absolute;left:0;top:0;width:324px;pointer-events:auto;background:#f6f7ee;color:#14302c;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:52px 1fr;gap:6px 12px;box-shadow:0 8px 26px rgba(0,0,0,.45);touch-action:manipulation}
+#tBox>svg{width:52px;height:52px}#tBox p{color:inherit;font-size:16px;line-height:1.25;align-self:center}#tBox p b{font-weight:800}
+#tBox .beats{display:flex;gap:3px;align-items:center;white-space:nowrap;margin-top:5px;font-weight:800;font-size:14px}#tBox .beats svg{width:15px;height:15px}
+#tBox footer{grid-column:1/-1;display:flex;gap:6px;align-items:center}#tBox footer span{flex:1;font-size:14px;color:#47635b;font-variant-numeric:tabular-nums}
+#tBox button{border:0;background:none;color:#2f544c;padding:0 12px;font-size:15px}#tBox button.yes{background:#14302c;color:#f6f7ee;padding:0 20px;font-size:17px}
+#app.touring.open #toast{top:auto;bottom:calc(max(12px,var(--sb)) + 90px)}
+/* The computer layout (class pc, see fitPC in the script): leaders and city on the left, the panel and the small map on the right. */
+.pc #top{left:10px;top:10px;height:48px;padding:0 6px}.pc #top button{min-width:78px;height:48px}.pc #top .mt button{min-width:48px}
+.pc #goal{top:10px;min-height:48px;max-width:min(400px,calc(100% - 850px));background:rgba(20,48,44,.93);font-size:15px;border-radius:14px}
+.pc #side{right:10px;top:10px}.pc #side button{width:48px;height:48px}
+.pc #crownbar{right:116px;top:16px;overflow:hidden;text-overflow:ellipsis}
+#app.pc #toast,#app.pc.open #toast,#app.pc.touring.open #toast,#app.pc #crownbar~#toast{left:270px;right:396px;width:auto;top:68px;bottom:auto;justify-items:center}
+.pc #bot{left:10px;right:10px;top:68px;bottom:10px;align-items:stretch;justify-content:space-between}
+.pc #heroes{flex:none;width:250px;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;visibility:visible!important}
+.pc #heroes .hc{width:100%;height:62px;padding:5px 26px 5px 7px;display:grid;grid-template-columns:48px 1fr auto;gap:0 9px;align-content:center;align-items:center;justify-items:start;text-align:left;position:relative;font-size:16px;border-width:2px}
+.pc #heroes .hc>svg{width:46px;height:46px;grid-row:span 2}.pc #heroes .hc span svg{width:16px;height:16px;display:inline}.pc #heroes .hc span{font-size:14px;line-height:18px;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pc #heroes .hc .nm{font-size:17px;line-height:20px}.pc #heroes .hc .st2{grid-column:2/-1;color:var(--mute);font-weight:500}.pc #heroes .hc .ok{color:var(--good)}
+.pc #heroes .hc kbd{position:absolute;right:8px;top:7px;font:700 13px/1 inherit;font-family:inherit;color:var(--mute)}
+.pc #heroes .hc.sel{border-color:#fff;background:#2b5d54}.pc #heroes .hc.sel.war{background:#93301f}
+.pc #heroes .hc.all{height:42px;grid-template-columns:1fr;justify-items:center;padding:0 26px}.pc #heroes .hc.all kbd{top:12px}.pc #heroes .hc.all.on{background:var(--acc)}.pc #heroes .hc.all.on kbd{color:inherit}
+.pc .st{margin-top:8px;flex:none}.pc .st button{width:100%;min-height:50px;font-size:15px;padding:5px 10px}.pc .st button>span:last-of-type{flex:1}.pc .st .bar{height:6px;margin-top:4px}.pc .st .fc{width:36px;height:36px;flex:none}
+/* A perk to pick: the card glows and wears a star, also while its hero is away. */
+.hc{position:relative}.star{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#2b2100;display:grid;place-items:center;border:2px solid #14302c}.hc .star svg:first-child,.pc #heroes .hc .star svg{width:13px;height:13px;padding:0;display:block;grid-row:auto}
+.pc #heroes .hc .star{left:39px;top:36px}
+#bPerk{position:absolute;right:calc(100% + 8px);bottom:0;height:52px;white-space:nowrap;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--acc);color:#2b2100;border-color:#fff3c4;font-weight:800}#right{position:relative}
+.hc.perk,.st .perk,#bPerk{border-color:#ffe08a;position:relative}#right #bPerk{position:absolute}.hc.perk::after,.st .perk::after,#bPerk::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 14px 4px rgba(255,201,60,.85),0 0 16px 4px rgba(255,201,60,.8);will-change:opacity;animation:glow 1.3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.2}to{opacity:1}} /* only the opacity moves, so nothing is painted again */
+#sheet .pk{font-size:19px;color:var(--acc)}.perks button{border-color:#8a7330;min-height:50px}.perks small.n{display:inline;color:var(--good)}.tip{color:var(--acc);font-size:14px;white-space:nowrap}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.tabs button{padding:4px 2px;display:grid;justify-items:center;border-width:2px}.tabs svg{width:34px;height:34px}.tabs small{font-size:13px;line-height:1.1;font-weight:500}.tabs .on,.slots .on{background:#2b5d54;outline:2px solid #fff;outline-offset:-1px}
+.slots button{border-width:2px}#sheet .slots .can{color:var(--good);font-weight:700}
+.amt{display:grid;grid-template-columns:22px 44px 1fr 44px 40px;gap:7px;align-items:center}.amt button{min-height:36px;padding:0;font-size:22px;line-height:1}.amt .n{text-align:right;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+#sheet .go[data-a=leave]{font-size:16px;padding:0 6px;flex:2}
+#menu:has(.ctrl)#menu{background:rgba(20,48,44,.97)}#menu .crew{display:flex;justify-content:center;gap:8px}.crew svg{width:44px;height:44px}h1.fin{font-size:42px}.pc h1.fin{font-size:72px}.pc .crew svg{width:72px;height:72px}#app:not(.pc) .team.five{gap:5px}#app:not(.pc) #menu .team.five .isle{font-size:16px;padding:5px 7px}#app:not(.pc) #menu .team.five .isle small{font-size:13px;line-height:1.08}
+#menu .ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#mbox .ctrl button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:46px;font-size:15px;line-height:1.1}.ctrl kbd{font:800 16px/1 inherit;font-family:inherit;color:var(--acc);white-space:nowrap}#mbox .ctrl .on{background:var(--acc);color:#2b2100}.ctrl .on kbd{color:inherit}#menu>#mbox:has(.ctrl){width:min(820px,100%)}
+/* Keys on buttons. */
+.pc #sheet kbd,.pc .st kbd,.pc #bView kbd,.pc #bPerk kbd{display:inline-block;font:700 13px/18px inherit;font-family:inherit;min-width:20px;padding:0 5px;margin-left:7px;text-align:center;border-radius:5px;background:rgba(12,31,28,.75);color:var(--acc);vertical-align:1px}.pc .st kbd{flex:none;margin:0}
+.pc #sheet .tr .r button{padding:0 4px}.pc.short #sheet .tr{gap:4px;padding:8px 10px}
+.pc #right{align-content:end}.pc #mini{width:200px;height:200px;border-radius:14px}.pc #bView{width:200px;height:50px}
+.pc #sheet{right:10px;top:68px;width:376px;max-height:calc(100% - 342px)}.pc.town #sheet{max-height:calc(100% - 138px)}
+.pc.short #mini{width:130px;height:130px}.pc.short #bView{width:130px}.pc.short:not(.town) #sheet{max-height:calc(100% - 272px)}
+.pc #tHole{box-shadow:0 0 0 5000px rgba(6,18,16,.5)}.pc #tHole.clear{box-shadow:none}
+.set{display:grid;grid-template-columns:128px 1fr 52px;gap:12px;align-items:center;min-height:54px;padding:4px 14px;background:var(--card);border-radius:12px;font-weight:700}.set b{text-align:right;font-variant-numeric:tabular-nums}.set .seg{grid-column:2/4}.pc #mbox .set button{min-height:42px;font-size:15px}
+.pc #menu.wide:not(.list)>div{max-width:1240px}.pc #menu.list{padding:40px 24px}.pc .sv{padding:10px 12px 10px 18px}.pc .sv button{width:100px}.pc #menu:not(.wide){justify-items:center;padding:24px;background:radial-gradient(ellipse 46% 70% at 50% 50%,rgba(20,48,44,.97) 35%,rgba(20,48,44,.55) 100%)}.pc #menu:not(.wide)>div{width:480px;gap:11px}
+.pc #mbox[data-k=main],.pc #mbox[data-k=over]{text-align:center}.pc h1{font-size:104px}.pc #mbox button{min-height:50px}.pc #mbox .go{min-height:58px;font-size:21px}.pc #menu.wide .bar3 button{min-height:48px}
+#tip{position:absolute;z-index:6;left:0;top:0;max-width:320px;pointer-events:none;background:rgba(12,31,28,.97);border:1px solid var(--line);border-radius:12px;padding:8px 12px;line-height:1.25;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);display:grid;gap:4px}
+#tip b.t{font-size:17px}#tip p.k{color:var(--acc);font-weight:700}
+@media(prefers-reduced-motion:reduce){.hc.perk::after,.st .perk::after,#bPerk::after{animation:none;opacity:.7}#toast button,#tHole::after,#tDrop{animation:none}}

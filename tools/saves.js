@@ -1,7 +1,7 @@
 // Checks save codes and the conversion of old saves.
 // Usage: node tools/saves.js [old save JSON files...]
 const path=require('path'),fs=require('fs'),{chromium}=require('playwright');
-(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto('file://'+path.resolve(__dirname,'../index.html'));
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto(await require('./serve.js')());
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
 for(const f of process.argv.slice(2)){const j=fs.readFileSync(f,'utf8'),o=JSON.parse(j);
  const r=await p.evaluate(async j=>{localStorage.setItem('holdfast.save.v1',j);if(!HF.load())return null;const G=HF.G,l=G.lords[0],a={v:G.v,t:G.t,keep:l.b.keep,barracks:l.b.barracks,res:l.res.f,lv:l.heroes[0].lv,sites:G.sites.filter(s=>s.b).length,kept:!!localStorage.getItem('holdfast.save.before-v'+G.v)};G.auto=1.5;for(let i=0;i<6000&&!G.over;i++)HF.step(.1);a.after=G.t;a.nan=JSON.stringify(G).includes('null,')&&!isFinite(l.res.f);return a},j);
@@ -10,7 +10,7 @@ const c=await p.evaluate(async()=>{HF.newGame(1);HF.G.auto=1.5;for(let i=0;i<900
  let shapes=0;for(const x of [null,{},{v:1},{v:99,lords:[1,2,3,4],sites:[],armies:[],nodes:[]},{v:2,lords:[]}])try{HF.migrate(x)}catch(e){shapes++}return{same,bad,shapes,len:code.length,code}});
 ok('a code survives line breaks and extra text',c.same);ok('damaged codes are refused',c.bad===5);ok('things that are not saves are refused',c.shapes===5);console.log('  code is',c.len,'characters after 15 minutes');
 const tmp=path.join(require('os').tmpdir(),'holdfast-code-'+process.pid+'.txt');fs.writeFileSync(tmp,c.code);const out=require('child_process').execFileSync('node',[path.join(__dirname,'decode.js'),tmp]).toString();ok('decode.js reads the code',/Island 1 \(home\), Normal/.test(out));if(process.env.SHOW)console.log(out);
-const root=path.join(__dirname,'..'),V=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/VERSION='([^']+)'/)[1];let live='';try{live=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')).version}catch(e){}ok('version.json matches the game',live===V);
+const root=path.join(__dirname,'..'),V=fs.readFileSync(path.join(root,'game/core/base.js'),'utf8').match(/VERSION='([^']+)'/)[1];let live='';try{live=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')).version}catch(e){}ok('version.json matches the game',live===V);
 await saved(b,ok);await b.close()})();
 
 // Saved games: the list, setting games aside, deleting, full storage and damage.

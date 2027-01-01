@@ -2,7 +2,13 @@
 
 The game was called Holdfast until 0.16.0.
 
-Bump `VERSION` in `index.html` and `version.json` together, then add an entry here.
+Bump `VERSION` in `game/core/base.js` and `version.json` together, then add an entry here.
+
+## 0.28.0
+
+- **Updates arrive whole or not at all.** With a weak signal the version you have opens, and the new one is ready the next time.
+- **Ready for Steam.** The Steam overlay and achievements work in the Windows app. They are switched on once the game has its page on Steam.
+- Everything inside the game was put in order, so it can be tested faster. Nothing about playing it changed, and your saves are as they were.
 
 ## 0.27.0
 

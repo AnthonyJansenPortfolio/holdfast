@@ -2,7 +2,7 @@
 // Usage: node tools/menus.js [screenshot folder]   (keep the folder outside the repo)
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);
-await p.addInitScript(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1,"diff":3}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));
+await p.addInitScript(()=>localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1,"diff":3}'));await p.goto(await require('./serve.js')());
 await p.addStyleTag({content:'#app{--sl:45px!important;--sr:45px!important;--sb:21px!important}'});await p.evaluate(()=>document.fonts.ready);
 const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)process.exitCode=1};
 const fits=async n=>{const o=await p.evaluate(()=>{const m=document.getElementById('menu');return m.scrollHeight-m.clientHeight});ok(n+' fits'+(o>0?`, ${o} too tall`:''),o<=0);if(out)await p.screenshot({path:path.join(out,'menu-'+n.replace(/ /g,'-')+'.png')})};

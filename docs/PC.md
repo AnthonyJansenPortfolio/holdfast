@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.27.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.28.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -13,7 +13,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 ## Working on the PC
 
 1. Needs Git and Node 24. Clone the repo; the game itself needs no install.
-2. Double-click `play.cmd`, or run `npm run play`. The game opens at http://localhost:4700/ and reloads whenever `index.html` is saved. It keeps its own save there, apart from the installed app and the website. Save codes move a game across.
+2. Double-click `play.cmd`, or run `npm run play`. The game opens at http://localhost:4700/ and reloads whenever a file of the game is saved. It keeps its own save there, apart from the installed app and the website. Save codes move a game across.
 3. The real Windows app from the same files: `npm ci` once, then `npm run desktop`. Do this for anything about the window itself: full screen, Quit, save files.
 4. Tests use Playwright, which is not in `package.json`: `npm i --no-save playwright`, then `npx playwright install chromium`. Run `node tools/pc.js` after any change to the computer layout, and all of the tests in `CLAUDE.md` before a release.
 5. Try things locally first. A push to `main` updates the live game on every device within a minute or so, the owner's phone too.
@@ -65,12 +65,17 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - Much faster drawing of armies. To measure: start the app with `--disable-gpu-vsync --disable-frame-rate-limit` and count frames.
 - Not checked: how hard Brutal, Legend and Throne Isle feel to the owner. Ask for a save code.
 
+## Done in 0.28.0
+
+- The game is split into files: "The files" in `README.md`. Nothing about playing changed.
+- Steam tested with Valve's test game: the app connects, achievements unlock, and the overlay draws over the game. Off until there is an App ID.
+- The owner wants Windows through Steam, iOS and Android. No controller support.
+
 ## Next
 
 None of these has been started.
 
 - The finale as a Steam achievement, and one for each difficulty: `opt.crowned` has the highest one won.
 - The whole city beside the map.
-- Controller support.
-- Steam achievements and overlay, which need the Steamworks SDK and the owner's account. See `steam/README.md`.
+- The owner's Steamworks account and App ID. The overlay and achievements work in a test, see `steam/README.md`.
 - The Windows app is not signed, so Windows warns about an unknown publisher.

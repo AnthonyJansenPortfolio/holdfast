@@ -2,7 +2,7 @@
 // Usage: node tools/city.js [screenshot folder]   (keep the folder outside the repo)
 const path=require('path'),{chromium}=require('playwright'),out=process.argv[2];
 (async()=>{const b=await chromium.launch(),errs=[],ok=(n,c,x='')=>{console.log((c?'PASS ':'FAIL ')+n,c?'':JSON.stringify(x));if(!c)process.exitCode=1};
-const open=async o=>{const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto('file://'+path.resolve(__dirname,'../index.html'));return p};
+const open=async o=>{const c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);await p.addInitScript(()=>localStorage.getItem('holdfast.opt.v1')||localStorage.setItem('holdfast.opt.v1','{"tiers":6,"toured":1}'));await p.goto(await require('./serve.js')());return p};
 const p=await open({viewport:{width:874,height:402},isMobile:true,hasTouch:true}),W=ms=>p.waitForTimeout(ms),shot=async(q,n)=>{if(out)await q.screenshot({path:path.join(out,n+'.png')})};
 // Room for everything
 let r=await p.evaluate(()=>{const need=Object.values(HF.BL).reduce((s,x)=>s+(x.d?x.max:0),0);HF.newGame(1);const l=HF.G.lords[0],keep=l.bl.find(x=>x.k==='keep'),rich=()=>{l.res={f:1e6,w:1e6,s:1e6}},left=()=>Object.keys(HF.BL).filter(k=>HF.BL[k].d&&l.bl.filter(x=>x.k===k).length<HF.BL[k].max);
