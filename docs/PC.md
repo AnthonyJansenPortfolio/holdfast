@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.28.1. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.29.0. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -73,7 +73,13 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 
 ## Done in 0.28.1
 
-- The owner said the game lagged, with 13 armies out. It could not be made to stutter here, but the graphics process was busy for 7 to 10 ms of every frame. Now about 4. Ask whether it is gone, and read the performance log if not: "When the game is slow" in `README.md`.
+- The owner said the game lagged, with 13 armies out. It could not be made to stutter here, but the graphics process was busy for 7 to 10 ms of every frame. Now about 4. The owner's log afterwards: 27 minutes with up to 17 armies, 60 frames a second, not one late.
+
+## Done in 0.29.0
+
+- The owner won Throne Isle on Legend and called the end anticlimactic: 20 quiet minutes, 136 camps, then everyone at once. Now the High King's fight, see "The High King" in `README.md`.
+- Not checked: how hard it feels to a person. `tools/king.js` plays it with perfect dodging or none at all. Ask for a save code.
+- Also from the owner: hunting armies on the road cost nothing, and that won every match. Armies now hit back on the move, and rivals help each other's armies (`rescue`), learn from losses (`l.hunt`) and come home when you march on a city.
 
 ## Next
 

@@ -59,5 +59,6 @@ export function find(t){
   return e&&!e.back&&e.st!=='flee'?e:null;
 }
 export const crownNeed=o=>o?dif().hold:CROWN_T; // rivals need longer than you, and can't win this way on Easy
+export const crownOf=()=>G.sites.find(s=>s.k==='crown');
 export const sealed=s=>s.k==='crown'&&G.t<G.crownAt;
 export const REACH={node:26,site:58,army:40,city:76,pt:4};

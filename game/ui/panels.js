@@ -2,6 +2,7 @@
 import {$,clamp,clock,dist,fmt} from '../core/base.js';
 import {G,crewOf,me,opt,playing,sum} from '../core/state.js';
 import {ARMS,BAND,BK,BL,FOOT,GEAR,GOALS,GV,HR,LAND,LORDS,MAT,MAXL,PERS,PLOT,RES,SLOT,TIER,TK,TR,addPerk,cold,dif,frost,frozen,ico,isFinal,perk,perkAll,perkPts,perkTip,perksOf,race,shieldFor,shielded,storeCap,tw,waiting,wallMax,winBy,zero} from '../core/data.js';
+import {kingLine,weak} from '../core/king.js';
 import {byId,crownNeed,find,heroBy,sealed} from '../core/crew.js';
 import {armyCap,armyOf,at,away,bcost,better,btime,build,builders,canGear,canRaze,canSk,capOf,carry,countB,equip,fallen,fill,firstSlot,forge,gRate,gcost,gearWhy,govP,homeN,isGov,loadOf,lvCap,makes,maxTier,melt,milMax,order,pace,place,plots,plotsAt,post,rate,raze,send,skCost,space,temper,tierCap,trCost,train,troopRoom,troopsAll,unpost,whyNoNew,whyNot,xpNeed} from '../core/rules.js';
 import {sum3,units,wallHit} from '../core/fight.js';
@@ -11,7 +12,7 @@ import {PCM,words} from './device.js';
 import {sfx} from './sound.js';
 import {VW,shade} from './art.js';
 import {cam,look,lookHome,nameOf,putCut,still} from './map.js';
-import {putView,view} from './input.js';
+import {drag,putView,view} from './input.js';
 import {hint,menu} from './menus.js';
 import {saveOpt} from './saves.js';
 
@@ -124,7 +125,7 @@ function drawSheet(){
 // What a target is, in a line or two.
 export function about(tg,e){
   if(tg.k==='node'){const a=G.armies.find(x=>x.st==='gather'&&x.tg.id===e.id);return frozen(e)?'Frozen until winter ends':`${fmt(e.amt)} ${RES[e.r].n.toLowerCase()} left`+(a?a.o?`, ${a.o===BAND?'being robbed by bandits':'guarded by '+LORDS[a.o].n} with ${Math.floor(sum(a.u))} troops`:`, ${HR[a.h].n} is gathering here`:'')}
-  if(tg.k==='site'){const help=e.o>0?G.armies.filter(a=>a.st==='hold'&&a.o===e.o&&dist(a,e)<130).reduce((n,a)=>n+sum(a.u),0):0,n=Math.floor(sum(e.u))+(help?` and an army of ${Math.floor(help)}`:'');return e.k==='camp'?`${n} bandits. Pays ${60+35*e.lv} of each resource, plus iron, hide and gems${e.loot&&sum3(e.loot)>=1?`, and ${fmt(sum3(e.loot))} stolen goods`:''}`:e.k==='vil'&&!e.o?`Yours, ${n} defenders${e.g&&sum(e.g)>=1?`, ${Math.floor(sum(e.g))} posted`:''}`:e.k==='vil'?`${e.o<0?'Neutral':e.o?'Held by '+LORDS[e.o].n:'Yours'}, ${n} defenders. Gives +3 ${RES[e.r].n.toLowerCase()} and +1 of the others a second${e.b?`. ${LAND[e.b][3]}, and it brings in ${MAT[LAND[e.b][2]].n.toLowerCase()}`:''}`:isFinal()&&e.o<0?`${n} guards, more every minute. ${sealed(e)?'The gates open once all three cities have fallen':'Take it, and every isle is yours'}`:tw('bandit')&&e.o<0?`${n} outlaws, more every minute. Each camp you beat makes them 3% weaker, up to ${Math.round(100-100*dif().firm)}%. Take it to win`:sealed(e)?`Its gates open in ${clock(G.crownAt-G.t)}. ${tw('crown')?'Your time there adds up: 10 minutes to win':'Then hold it for 8 minutes to win'}`:`${e.o<0?'Neutral':e.o?'Held by '+LORDS[e.o].n:'Yours'}, ${n} defenders. ${tw('bandit')?'':tw('crown')?`You have ${clock(G.crown.sc[0])} of 10 min`:'Hold it for 8 minutes to win'}`}
+  if(tg.k==='site'){const help=e.o>0?G.armies.filter(a=>a.st==='hold'&&a.o===e.o&&dist(a,e)<130).reduce((n,a)=>n+sum(a.u),0):0,n=Math.floor(sum(e.u))+(help?` and an army of ${Math.floor(help)}`:'');return e.k==='camp'?`${n} bandits. Pays ${60+35*e.lv} of each resource, plus iron, hide and gems${e.loot&&sum3(e.loot)>=1?`, and ${fmt(sum3(e.loot))} stolen goods`:''}`:e.k==='vil'&&!e.o?`Yours, ${n} defenders${e.g&&sum(e.g)>=1?`, ${Math.floor(sum(e.g))} posted`:''}`:e.k==='vil'?`${e.o<0?'Neutral':e.o?'Held by '+LORDS[e.o].n:'Yours'}, ${n} defenders. Gives +3 ${RES[e.r].n.toLowerCase()} and +1 of the others a second${e.b?`. ${LAND[e.b][3]}, and it brings in ${MAT[LAND[e.b][2]].n.toLowerCase()}`:''}`:e.k==='ban'?`${n} of the High King’s men, all ${TR[e.kind].n.toLowerCase()}. ${weak(e)[0].toUpperCase()+weak(e).slice(1)} beat them. While it stands, they will join him when he rides`:isFinal()&&e.o<0?G.king?sealed(e)?'The gates are shut. The High King must be beaten outside first':`${n} guards, and the High King himself. Finish him, and every isle is yours`:`${n} guards, more every minute. The High King wakes once all three cities have fallen`:tw('bandit')&&e.o<0?`${n} outlaws, more every minute. Each camp you beat makes them 3% weaker, up to ${Math.round(100-100*dif().firm)}%. Take it to win`:sealed(e)?`Its gates open in ${clock(G.crownAt-G.t)}. ${tw('crown')?'Your time there adds up: 10 minutes to win':'Then hold it for 8 minutes to win'}`:`${e.o<0?'Neutral':e.o?'Held by '+LORDS[e.o].n:'Yours'}, ${n} defenders. ${tw('bandit')?'':tw('crown')?`You have ${clock(G.crown.sc[0])} of 10 min`:'Hold it for 8 minutes to win'}`}
   if(tg.k==='city')return`${LORDS[e.id].n} the ${PERS[e.id].t}. Keep ${e.b.keep}, ${Math.floor(sum(units(e,'city')))} defenders, walls ${Math.ceil(e.wall/wallMax(e.b.walls)*100)}%${shielded()?`. Every city is shielded ${shieldFor()}, but armies outside are fair game`:''}`;
   return`${Math.floor(e.u.i)} infantry, ${Math.floor(e.u.a)} archers, ${Math.floor(e.u.c)} cavalry${e.u.t>=1?`, ${Math.floor(e.u.t)} trebuchets`:''}`;
 }
@@ -272,7 +273,7 @@ export function show(e,h){const t=document.createElement('template');t.innerHTML
 let hudWas={};
 // The line at the top: what this island is about right now.
 export function status(){
-  if(G.free)return`Your ships sail in ${clock(G.leave-G.t)} · Troops hit 25% harder`;const o=[],f=frost(),c=G.crown;
+  if(G.free)return`Your ships sail in ${clock(G.leave-G.t)} · Troops hit 25% harder`;if(G.king)return kingLine();const o=[],f=frost(),c=G.crown;
   if(f)o.push(f.on?`Winter, ${clock(f.left)} left`:`Winter in ${clock(f.left)}`);
   if(G.pact)o.push(`Joint attack in ${clock(G.pact-G.t)}`);
   if(tw('league')&&G.lords.some(l=>l.id&&l.alive))o.push(`League attack in ${clock(G.hostT-G.t)}`);
@@ -316,6 +317,11 @@ export function toast(s,e,bad){
   s=words(s);  if(!playing)return;if(bad||/yours|fallen|beat |joined/.test(s)){G.ev.push([+(G.t/60).toFixed(1),s]);if(G.ev.length>70)G.ev.shift()}if(bad)sfx('alert');const old=[...$('toast').children].find(b=>b.textContent===s);if(old)return;
   const b=document.createElement('button');b.textContent=s;if(bad)b.className='bad';
   b.onclick=()=>{if(typeof e==='function')e();else if(e){setView('map');if(PCM)look(e);else{cam.x=e.x;cam.y=e.y}}b.remove()};$('toast').append(b);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>b.remove(),bad?5000:3000);
+}
+// A moment everyone should see: a big title in the middle for a few seconds, and the view goes there.
+export function scene(h,t,e){
+  if(!playing)return;G.ev.push([+(G.t/60).toFixed(1),h]);sfx('skill');sfx('lose');if($('scene'))$('scene').remove();const d=document.createElement('div');d.id='scene';d.setAttribute('role','status');d.innerHTML=`<h2>${h}</h2><p>${words(t)}</p>`;$('app').append(d);setTimeout(()=>d.remove(),7000);
+  if(e&&!drag){setView('map');look(e)}
 }
 export function setView(v,keep){if(v!==view){still();putCut(true)}putView(v);allOn=false;if(!keep)closeSheet();hud()}
 $('bPerk').onclick=()=>{sfx('tap');openPerks()};

@@ -1,13 +1,14 @@
 // The camera and the map.
 import {$,R,TAU,clamp,clock,dist,fmt} from '../core/base.js';
 import {G,me,opt,playing,sum} from '../core/state.js';
+import {MARK} from '../core/king.js';
 import {BAND,HR,LORDS,RES,SHIELD,W,cold,frozen,isFinal,shielded,tw,wallMax} from '../core/data.js';
 import {find,heroBy,sealed} from '../core/crew.js';
 import {armyOf} from '../core/rules.js';
 import {units} from '../core/fight.js';
 import {outOf} from '../core/advice.js';
 import {homeOf} from '../core/sim.js';
-import {DPR,FX,LM,LS,VH,VW,WQ,bar,campSprite,citySprite,crownSprite,cx,deco,drawArmy,dashLine,drawDeco,drawWood,fx,land,landSprite,nodeSprite,put,putFX,tag,villSprite,woods} from './art.js';
+import {DPR,FX,LM,LS,VH,VW,WQ,banSprite,bar,campSprite,chargeMark,citySprite,crownSprite,cx,dashLine,deco,drawArmy,drawDeco,drawWood,fx,land,landSprite,nodeSprite,put,putFX,tag,villSprite,woods} from './art.js';
 import {DOCK,PANEL,PCM} from './device.js';
 import {sfx} from './sound.js';
 import {tc} from './town.js';
@@ -57,11 +58,12 @@ export function drawMap(dt){
   // March lines
   for(const m of G.armies){const e=m.st==='home'||m.st==='flee'?homeOf(m):m.st==='go'?find(m.tg):null;if(!e)continue;const foe=m.o&&m.st==='go'&&(m.tg.k==='city'&&!m.tg.id||e.o===0);
     dashLine(g,m.x,m.y,e.x,e.y,foe?'#ff4a35':m.o?'rgba(255,255,255,.3)':'rgba(255,255,255,.85)',(m.o&&!foe?1.5:2.5)/Math.max(z,.6),-G.t*24)}
+  if(G.king&&G.king.mark)chargeMark(g,G.king.mark,(G.king.mark.t-G.t)/MARK);
   const L=[];
   if(z*DPR<=WQ*1.15){for(const o of woods)if(o.x<b.x+60&&o.x+o.w>a.x-20&&o.y<b.y+50&&o.y+o.h>a.y-20)L.push([o.base,()=>drawWood(g,o)])}
   else for(const d of deco)if(see(d))L.push([d.y,()=>drawDeco(g,d)]);
   for(const n of G.nodes)if(!n.back&&see(n))L.push([n.y,()=>put(g,nodeSprite(n.r),n.x,n.y+12)]);
-  for(const s of G.sites)if(!s.back&&see(s))L.push([s.y,()=>{const c=s.o<0?'#8b8f86':LORDS[s.o].c;put(g,s.k==='camp'?campSprite():s.b?landSprite(s.b,c):s.k==='vil'?villSprite(c):crownSprite(c),s.x,s.y+(s.k==='crown'?26:14))}]);
+  for(const s of G.sites)if(!s.back&&see(s))L.push([s.y,()=>{const c=s.o<0?'#8b8f86':LORDS[s.o].c;put(g,s.k==='ban'?banSprite(s.kind):s.k==='camp'?campSprite():s.b?landSprite(s.b,c):s.k==='vil'?villSprite(c):crownSprite(c),s.x,s.y+(s.k==='crown'?26:14))}]);
   for(const l of G.lords)if(l.alive&&see(l))L.push([l.y+20,()=>{put(g,citySprite(l.b.keep,LORDS[l.id].c),l.x,l.y+34,.95+l.b.keep*.02);if(shielded()){g.fillStyle='rgba(150,215,255,.16)';g.strokeStyle='rgba(200,238,255,.85)';g.lineWidth=2.5;g.beginPath();g.ellipse(l.x,l.y+8,88,74,0,0,TAU);g.fill();g.stroke()}}]);
   for(const m of G.armies)if(see(m))L.push([m.y+4,()=>drawArmy(g,m,z)]);
   L.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
@@ -70,7 +72,7 @@ export function drawMap(dt){
     if(hov&&hov.h&&!drag)ring(hov.h.e,hostile(hov.h)?'#ff6a55':'#ffc93c',hov.h.k==='city'?96:hov.h.e.k==='crown'?84:48,hov.h.k==='city'?80:hov.h.e.k==='crown'?50:26)}
   // Labels go over everything
   for(const n of G.nodes)if(!n.back&&see(n)&&z>.42)tag(g,n.x,n.y-42,frozen(n)?'Frozen':fmt(n.amt),frozen(n)?'#5d8fae':'#14302c',z,n.r);
-  for(const s of G.sites)if(!s.back&&see(s)){const c=s.o<0?(s.k==='camp'?'#5a3d33':'#6d736a'):LORDS[s.o].c;tag(g,s.x,s.y-(s.k==='crown'?122:s.k==='vil'?(s.b?72:56):44),(s.k==='camp'?'Lv '+s.lv+' · ':s.k==='vil'&&(z>.6||s.b)?s.n+' · ':'')+(sealed(s)?isFinal()?'Sealed':clock(G.crownAt-G.t):fmt(sum(s.u))),c,z,s.k==='crown'?'k':'x')}
+  for(const s of G.sites)if(!s.back&&see(s)){const c=s.royal&&G.king?'#7e4aaa':s.o<0?(s.k==='camp'?'#5a3d33':'#6d736a'):LORDS[s.o].c;tag(g,s.x,s.y-(s.k==='ban'?112:s.k==='crown'?122:s.k==='vil'?(s.b?72:56):44),(s.k==='camp'?'Lv '+s.lv+' · ':s.k==='vil'&&(z>.6||s.b)?s.n+' · ':'')+(sealed(s)?isFinal()?G.king&&G.king.act===1?'High King':'Sealed':clock(G.crownAt-G.t):fmt(sum(s.u))),c,z,s.k==='crown'?'k':'x')}
   for(const l of G.lords)if(l.alive&&see(l)){tag(g,l.x,l.y-88,LORDS[l.id].n+' · '+fmt(sum(units(l,'city'))),LORDS[l.id].c,z);if(shielded()&&z>.5)tag(g,l.x,l.y+84,tw('crown')?'Shield':'Shield '+clock(SHIELD-G.t),'#2b6a8c',z);if(l.wall<wallMax(l.b.walls)-1)bar(g,l.x,l.y+48,l.wall/wallMax(l.b.walls),'#ff8674',z)}
   // Clashes
   if(!paused)for(const e of [...G.armies,...G.sites,...G.lords])if(G.t-e.ht<.2&&see(e)&&R()<dt*14){const s=e.b?55:18;fx({k:'hit',x:e.x+(R()-.5)*s*1.5,y:e.y-6+(R()-.5)*s,t:.35});sfx('hit')}
@@ -82,12 +84,12 @@ export function drawMap(dt){
     if(drag.hit)tag(g,t.x,t.y+44/Math.min(1,z),nameOf(drag.hit),bad?'#a62c1e':'#14302c',z)}
 }
 const hostile=h=>h.k==='army'||h.k==='site'?h.e.o!==0:h.k==='city'?h.e.id!==0:false;
-export function nameOf(h){const e=h.e;return h.k==='node'?{f:'Wheat field',w:'Timber',s:'Rock face'}[e.r]:h.k==='site'?e.n:h.k==='city'?(e.id?LORDS[e.id].n+'’s city':'Home'):e.o===BAND?'Bandit raiders':e.o?LORDS[e.o].n+'’s army':HR[e.h].n+'’s army'}
+export function nameOf(h){const e=h.e;return h.k==='node'?{f:'Wheat field',w:'Timber',s:'Rock face'}[e.r]:h.k==='site'?e.n:h.k==='city'?(e.id?LORDS[e.id].n+'’s city':'Home'):e.h==='king'?'High King':e.o===BAND?'Bandit raiders':e.o?LORDS[e.o].n+'’s army':HR[e.h].n+'’s army'}
 export function drawMini(){
   const c=$('mini'),n=PCM?400:184;if(c.width!==n)c.width=c.height=n;const g=c.getContext('2d'),s=n/(W+200);g.setTransform(1,0,0,1,0,0);g.drawImage(land,(LM-100)*LS,(LM-100)*LS,(W+200)*LS,(W+200)*LS,0,0,n,n);
   g.setTransform(s,0,0,s,100*s,100*s);const dot=(e,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(e.x,e.y,r,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=10;g.stroke()};
   for(const n of G.nodes)if(!n.back){g.fillStyle=RES[n.r].c;g.fillRect(n.x-20,n.y-20,40,40)}
-  for(const e of G.sites)if(e.k!=='camp')dot(e,e.k==='crown'?58:38,e.o<0?'#8b8f86':LORDS[e.o].c);
+  for(const e of G.sites)if(e.k!=='camp')dot(e,e.k==='crown'?58:38,e.royal&&G.king?'#b06be0':e.o<0?'#8b8f86':LORDS[e.o].c);
   for(const l of G.lords)if(l.alive){g.fillStyle='#fff';g.fillRect(l.x-75,l.y-75,150,150);g.fillStyle=LORDS[l.id].c;g.fillRect(l.x-60,l.y-60,120,120)}
   for(const a of G.armies)dot(a,28,LORDS[a.o].c);
   g.strokeStyle='#fff';g.lineWidth=16;g.strokeRect(cam.x-VW/2/cam.z,cam.y-VH/2/cam.z,VW/cam.z,VH/cam.z);

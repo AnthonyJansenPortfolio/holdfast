@@ -13,5 +13,9 @@ ok('version.json has the version of the game',v.version===VERSION,[v.version,VER
 let said=0;ui.toast=()=>said++;
 for(const [d,isl] of [[0,1],[2,2],[5,4]]){newGame(d,isl);const G=S.G;G.auto=1.5;const t0=Date.now();for(let i=0;i<135000&&!G.over;i++)step(.1);
   const bad=JSON.stringify(G,(k,x)=>typeof x==='number'&&!isFinite(x)?'BAD':x).includes('"BAD"');ok(`difficulty ${d}, isle ${isl}: a whole match in ${((Date.now()-t0)/1000).toFixed(1)} s, over after ${Math.round(G.t/60)} minutes`,!!G.over&&!bad,{t:G.t,over:G.over,bad})}
+// Hunting armies on the move must cost something. Until 0.29.0 they never hit back, and that won the owner every match.
+{const{send}=await at('rules'),hunt=(st,help)=>{newGame(3,3);const G=S.G,l=G.lords[0],e=G.lords[1];G.raidT=1e9;G.t=400;for(const x of G.lords)x.th=1e9;e.tr={i:help?300:60,a:help?300:0,c:0,t:0};l.tr={i:150,a:0,c:0,t:0};l.b.keep=e.b.keep=10;
+  const g=send(e,e.heroes[0].k,{i:60,a:0,c:0,t:0},{k:'pt',x:900,y:900}),a=send(l,l.heroes[0].k,{i:150,a:0,c:0,t:0},{k:'army',id:g.id});for(let i=0;i<20;i++)step(.1);a.x=g.x+30;a.y=g.y;if(st==='flee'){g.u.i=10;g.n0=60}if(help)e.th=0;for(let i=0;i<60;i++)step(.1);return{lost:150-S.sum(a.u),sent:G.armies.filter(x=>x.o===1&&x.tg.k==='army'&&x.tg.id===a.id).length}};
+ const go=hunt('go').lost,run=hunt('flee').lost,r=hunt('go',1);ok('an army on its way hits back',go>1,go);ok('one that breaks gets a few blows in too',run>.05&&run<go,[run,go]);ok('from Tough on, rivals come to help an army you hunt',r.sent>0,r)}
 ok('and the rules told the player things',said>0,said);
 })().catch(e=>{console.log('FAIL '+e.stack);process.exitCode=1});

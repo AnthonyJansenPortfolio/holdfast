@@ -34,6 +34,10 @@ svg.i{width:18px;height:18px;fill:currentColor;vertical-align:-3px;flex:none}svg
 #crownbar:not([hidden])~#toast{top:calc(max(8px,var(--st)) + 88px)}
 #sheet .five{gap:5px;position:static}#app:not(.pc) #sheet .five button{min-height:38px}#sheet .five button{padding:5px 4px;font-size:15px;min-width:0}
 #toast button{pointer-events:auto;min-height:44px;line-height:1.15;padding:5px 12px;font-size:14px;background:rgba(20,48,44,.95);animation:tin .2s}
+/* A big moment: the High King wakes, rides out, makes his last stand. It never takes a touch. */
+#scene{position:absolute;z-index:6;left:50%;top:24%;transform:translateX(-50%);width:min(560px,70%);text-align:center;pointer-events:none;background:rgba(40,20,58,.93);border:2px solid #e8b32e;border-radius:18px;padding:12px 22px;animation:scn 7s both}
+#scene h2{margin:0;font:700 34px/1.1 'Grenze Gotisch',serif;color:#ffc93c}#scene p{margin:4px 0 0;font-size:17px}
+@keyframes scn{0%{opacity:0}6%{opacity:1}88%{opacity:1}100%{opacity:0}}
 #toast .bad{background:#7d2219;border-color:var(--bad)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 #bot{position:absolute;z-index:2;left:max(10px,var(--sl));right:max(10px,var(--sr));bottom:max(12px,var(--sb));display:flex;align-items:flex-end;gap:6px;pointer-events:none}

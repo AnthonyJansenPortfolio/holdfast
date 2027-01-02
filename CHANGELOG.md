@@ -4,6 +4,20 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `game/core/base.js` and `version.json` together, then add an entry here.
 
+## 0.29.0
+
+- **The High King fights back.** Taking the third city on Throne Isle wakes him, and the end is now a fight in three acts:
+  - **Three banners** call his men: one of infantry, one of archers, one of cavalry. Bring what beats them. He rides out after 5 minutes, and every banner still standing joins him.
+  - **He rides at your city** himself, and fights every army near him at once. A red circle shows where he will charge. Get out in time and he is open for 8 seconds: he can't hit back and takes much more damage. Stay, and a charge on Legend kills half an army.
+  - **The last stand.** Below half his men he falls back to his throne and grows more furious every second. Take too long, and he rides again.
+- Camps stay empty while he is up, so there is nothing to farm. At triple speed the game slows down while he charges.
+- **Armies on the move fight back.** An army that was marching or going home never hit back, so hunting small groups on the road cost nothing. Now it does, and a fleeing army still gets some blows in. Yours do too.
+- **Rivals look after their armies.** From Tough up, whoever is at home or near comes to help an army you hunt, if together they can win. Rivals who keep losing armies send bigger groups, stay closer to home and keep more troops there.
+- From Tough up, they also see you coming: when you march on a city, its armies come home in time, not when you stand at the gates.
+- **Brutal and Legend are harder.** Rivals earn more there, most of all on Throne Isle. On Legend they also attack your city more often, with more troops.
+- On the last isle: in a game where the three cities have already fallen, he wakes at once.
+- Saves from this version can't be opened by older ones.
+
 ## 0.28.1
 
 - **Smoother with many armies out.** March lines, flags, rings, trees and labels are drawn in a much lighter way. On a 4K screen with 13 armies out the graphics card does about 40% less work for each picture, and the game no longer fills over 1 GB of its memory.

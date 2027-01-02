@@ -8,6 +8,6 @@ export const crewOf=l=>l.gov?[l.gov,...l.heroes]:l.heroes;
 export const prac=()=>!!(G&&G.tour&&G.tour.prac);
 export const resting=()=>!!G.tour&&(G.tour.prac||G.t<600); // rivals wait while you learn, for up to 10 minutes
 // The shape of G. It goes up whenever that changes: add a step to migrate in ui/saves.js and never remove one.
-export const SCHEMA=9;
+export const SCHEMA=10;
 // Other files can read these but not replace them, so they call these instead.
 export const putG=v=>G=v,putPlaying=v=>playing=v;

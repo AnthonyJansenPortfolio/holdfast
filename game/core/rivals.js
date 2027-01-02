@@ -27,6 +27,8 @@ function callOff(l,a){ // everyone sent at this target turns back
 export function think(l){
   const P=PERS[l.id],D=l.id?dif():AUTO,mine=armyOf(l);
   for(let i=0;i<4;i++)l.grudge[i]*=.997;
+  // hunt: how many of their armies you beat lately, 0 to 4, half of it gone after 5 minutes. wary: what they make of it, by difficulty.
+  if(l.hunt)l.hunt*=.995;const wary=l.id?(l.hunt||0)*WARY[G.diff]:0;
   // Build the best-liked building, saving up for it if it is nearly affordable.
   let saving=null;
   if(l.q.length<builders(l)){
@@ -59,20 +61,23 @@ export function think(l){
     if(e&&a.st==='go'&&(k==='site'||k==='army'||k==='city'&&e!==l)&&!(k==='site'&&e.o===l.id)&&hopeless([a,...mates.filter(x=>x!==a&&x.st==='go')],a.tg,k==='city'?.45:.25)){callOff(l,a);continue}
     if(k==='city'&&a.st==='go'&&e&&e.id!==l.id&&loadOf(a)>carry(a)*.95&&e.wall>wallMax(e.b.walls)*.6&&P.t==='raider')order(a,{k:'city',id:l.id});
   }
+  // Your army is on its way to their city: everyone who can comes home in time, instead of when it stands at the gates.
+  if(l.id&&G.diff>1&&!siege.length&&!shielded()){const c=G.armies.filter(x=>!x.o&&x.st==='go'&&x.tg.k==='city'&&x.tg.id===l.id);if(c.length&&pow(c)>power(l,'city')*.5){for(const a of able)if(a.st!=='home'&&!a.host&&!inFight(a))order(a,{k:'city',id:l.id});return}}
   if(hitHome||muster(l))return;
+  if(l.id&&G.diff>1)rescue(l,able,pow);
   const idle=l.heroes.filter(h=>!h.out);if(!idle.length)return;
   if(l.war&&(G.t>l.war.t||!find(l.war.tg)||(l.war.tg.k==='site'&&find(l.war.tg).o===l.id)))l.war=null;
   if(!l.war)l.war=pickWar(l,P,D);
   const sent=[];
   for(const h of idle.sort((a,b)=>(a.k==='saca')-(b.k==='saca'))){
-    const home=sum(l.tr),spare=l.war?home*.9:home*(1-P.guard);if(spare<12)return;
+    const home=sum(l.tr),spare=l.war?home*.9:home*(1-Math.min(.6,P.guard+.05*wary));if(spare<12)return;
     const cap=armyCap(l,h);
     if(l.war&&h.k!=='saca'){const a=send(l,h.k,fill(l,Math.min(spare,cap),l.war.tg.k==='city'?TK:FOOT),{...l.war.tg});if(a)sent.push(a);continue}
-    const n=Math.min(spare,h.k==='saca'||idle.length>1?cap*.6:cap),p=n*(1+.06*Math.max(0,l.b.smithy-1))*(1+.03*(h.lv-1));
+    const n=Math.min(spare,h.k==='saca'||idle.length>1?cap*Math.min(1,.6+.12*wary):cap),p=n*(1+.06*Math.max(0,l.b.smithy-1))*(1+.03*(h.lv-1));
     let best=null,bs=0;const pick=(s,tg)=>{if(s>bs&&!skips(l,tg)){bs=s;best=tg}};
     const low=Math.min(l.res.f,l.res.w,l.res.s);
     for(const e of G.nodes){if(e.back||e.amt<60||frozen(e)||G.armies.some(a=>a.tg&&a.tg.k==='node'&&a.tg.id===e.id&&a.st!=='home'&&a.st!=='flee'))continue;
-      pick((l.res[e.r]<=low+60?1.5:.9)*Math.min(e.amt,n*K.carry)/(200+dist(l,e))*(h.k==='saca'?1.4:.8),{k:'node',id:e.id})}
+      pick((l.res[e.r]<=low+60?1.5:.9)*Math.min(e.amt,n*K.carry)/(200+dist(l,e)*(1+.35*wary))*(h.k==='saca'?1.4:.8),{k:'node',id:e.id})}
     if(h.k!=='saca')for(const s of G.sites){if(s.back||s.o===l.id||s.k==='crown'||s.o===0&&G.t<(G.siteT||0)||s.o>0&&l.id&&tw('league'))continue;const q=p/power(s,'site');
       if(q>1.35&&!mine.some(a=>a.tg.id===s.id))pick((s.k==='camp'?1.1:P.t==='conqueror'?2.6:1.7)*(s.b?1.5:1)*200/(200+dist(l,s))*(s.o<0?1:s.o===0?.7+.6*D.war:1.2),{k:'site',id:s.id})}
     if(h.k!=='saca'&&G.t>SHIELD&&home>120)for(const s of G.sites)if(s.b&&s.o===l.id&&!(s.g&&sum(s.g)>25)&&!mine.some(a=>a.tg.id===s.id))pick(.5*200/(200+dist(l,s)),{k:'site',id:s.id,post:1}); // leave some troops at a land
@@ -82,6 +87,16 @@ export function think(l){
     else if(best){const s=best.k==='site'&&find(best);if(send(l,h.k,fill(l,Math.floor(n),FOOT),best)&&l.id&&s&&s.o===0)G.siteT=G.t+dif().rest*(.3+R()*.4)}
   }
   together(sent);
+}
+// You are hunting one of their armies: whoever is at home or near goes after the hunter, if together they are stronger.
+const WARY=[0,.4,.7,.9,1,1.15];
+function rescue(l,able,pow){
+  for(const x of G.armies){if(x.o||x.st!=='go'||x.tg.k!=='army')continue;const prey=able.find(a=>a.id===x.tg.id);if(!prey||dist(x,prey)>260||dist(x,l)>900)continue;
+    const tg={k:'army',id:x.id};if(skips(l,tg)||able.some(a=>a.tg.k==='army'&&a.tg.id===x.id))continue;
+    const near=able.filter(a=>a!==prey&&!a.host&&!inFight(a)&&dist(a,x)<420),hs=l.heroes.filter(h=>!h.out&&h.k!=='saca').sort((a,b)=>b.lv-a.lv).slice(0,2);let left=sum(l.tr)*.85;
+    const plan=hs.map(h=>{const n=Math.min(left,armyCap(l,h));left-=n;return{o:l.id,h:h.k,u:fill(l,n,FOOT)}}).filter(p=>sum(p.u)>=12),there=G.armies.filter(a=>!a.o&&a!==x&&a.st!=='home'&&a.st!=='flee'&&dist(a,x)<200);
+    if(pow([prey,...near,...plan])<pow([x,...there])*1.1){skip(l,tg,20);continue}
+    for(const a of near)order(a,{...tg});for(const p of plan)send(l,p.h,p.u,{...tg})}
 }
 // Armies of one attack arrive at the same time.
 export function together(as){if(as.length<2)return;const T=as.map(a=>dist(a,find(a.tg))/pace(heroOf(a),a.u)),m=Math.max(...T);as.forEach((a,i)=>a.pc=clamp(T[i]/m,.05,1))}

@@ -71,7 +71,8 @@ export function migrate(g){
     }
     g.v=8;
   }
-  if(g.v===8)g.v=9; // 0.27.0: the last isle. Older versions don't know it, so they must not open such a save
+  if(g.v===9)g.v=10; // 0.29.0: the High King's fight, which older versions would break on
+  if(g.v===8)g.v=10; // 0.27.0: the last isle. Older versions don't know it, so they must not open such a save
   if(g.tour&&g.tour.prac)delete g.tour; // a code copied on the practice island becomes a normal game
   if(!g.meta.vers.includes(VERSION))g.meta.vers.push(VERSION);
   return g;

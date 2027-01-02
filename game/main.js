@@ -8,6 +8,7 @@ import {CARRY,addXp,at,away,build,builders,capOf,carry,equip,forge,gRate,govP,gp
 import {eff,hurt,power,strike,wallHit} from './core/fight.js';
 import {assign,best,foeAt,predict,suggest} from './core/advice.js';
 import {holdOut,march,pact,raid} from './core/isles.js';
+import {KING,kingArmy,kingLeft} from './core/king.js';
 import {attacker,history,step} from './core/sim.js';
 import {decode,encode,load,migrate,save,saveOpt} from './ui/saves.js';
 import {PCM,SIZES,UI,native,putPCM,putUI,roomy} from './ui/device.js';
@@ -18,7 +19,7 @@ import {cam,camFix,camTick,drawMap,drawMini,still} from './ui/map.js';
 import {drawTown,tc,town} from './ui/town.js';
 import {drag,dragAim,view} from './ui/input.js';
 import {putHov,sel} from './ui/mouse.js';
-import {advise,draft,hud,openPerks,openSend,openSheet,paused,putHudWas,putSheetHtml,recallAll,setView,sheet,status,toast} from './ui/panels.js';
+import {advise,draft,hud,openPerks,openSend,openSheet,paused,putHudWas,putSheetHtml,recallAll,scene,setView,sheet,status,toast} from './ui/panels.js';
 import {TOUR,tourTick,tv} from './ui/tour.js';
 import {choices,dest,menu,pickDest,pickTeam,team,wonHere} from './ui/menus.js';
 import {begin,keyPan} from './ui/keys.js';
@@ -40,7 +41,7 @@ function drawSmooth(dt){
 function frame(now){
   requestAnimationFrame(frame);perfBegin();tagFrame();const dt=Math.min(.1,(now-was)/1000||0);was=now;
   if(playing&&!paused&&!G.over&&!(G.tour&&tv&&tv.read)){
-    acc+=dt*opt.spd;G.meta.real+=dt;G.meta.spd[opt.spd]=(G.meta.spd[opt.spd]||0)+dt;while(acc>=1/30){if(PCM)for(const a of G.armies)trail.set(a,{x:a.x,y:a.y});step(1/30);acc-=1/30}lap('step');
+    acc+=dt*(G.king&&G.king.mark?1:opt.spd);G.meta.real+=dt;G.meta.spd[opt.spd]=(G.meta.spd[opt.spd]||0)+dt;while(acc>=1/30){if(PCM)for(const a of G.armies)trail.set(a,{x:a.x,y:a.y});step(1/30);acc-=1/30}lap('step');
     if(G.over){save();setTimeout(()=>{if(playing&&G.over)menu('over')},900)}
     if((saveT+=dt)>5){saveT=0;save();lap('save')}
   }
@@ -58,6 +59,6 @@ export async function checkUpdate(){
 }
 $('upd').onclick=()=>{save();location.reload()};
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-Object.assign(ui,{toast,sfx,fx,openPerks,saveOpt});
-window.HF={perfLog,THRONE,pact,winBy,isleName,diffText,sealed,TW,PAIRS,tw,frost,cold,race,holdOut,march,status,builders,capOf,choices,wonHere,pickDest,get dest(){return dest},pickTeam,get team(){return team},TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,gp,govP,GV,LK,GK,CREW,hire,crewOf,rivalCrew,strike,eff,carry,gRate,rate,pace,hurt,trCost,opt,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){putG(g)},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
+Object.assign(ui,{scene,toast,sfx,fx,openPerks,saveOpt});
+window.HF={perfLog,KING,kingArmy,kingLeft,THRONE,pact,winBy,isleName,diffText,sealed,TW,PAIRS,tw,frost,cold,race,holdOut,march,status,builders,capOf,choices,wonHere,pickDest,get dest(){return dest},pickTeam,get team(){return team},TR,post,unpost,troopsHome:()=>homeN(),away,wallHit,assign,gp,govP,GV,LK,GK,CREW,hire,crewOf,rivalCrew,strike,eff,carry,gRate,rate,pace,hurt,trCost,opt,milMax,wallMax,siteCap,tierCap,CARRY,lvCap,addXp,SHIELD,STAY,raid,history,attacker,power,menu,get tv(){return tv},TOUR,get draft(){return draft},advise,suggest,recallAll,DIFF,playBar,music,danger,mus,get AC(){return AC},openSheet,get G(){return G},newGame,step,cam,LORDS,begin,troopsAll,openSend,setView,PLOT,spot,best,build,place,raze,forge,equip,temper,plots,at,whyNot,whyNoNew,encode,decode,migrate,load,train,send,order,MAKES,BL,GEAR,tc,VERSION,set G(g){putG(g)},best,predict,foeAt,get town(){return town},get FX(){return FX}}; // used by tools/
 newGame(1);resize();paintLand();menu('main');requestAnimationFrame(frame);checkUpdate();

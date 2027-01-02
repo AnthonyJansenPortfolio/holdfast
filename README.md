@@ -160,6 +160,13 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - Before this, rivals hardly attacked, because their leaders were nearly always out gathering and a war needs one at home. `pact` calls everyone home first (`muster`).
 - Drawing: `man` and `tag` keep pictures instead of painting shapes in every frame. In the Windows app without a frame limit, four big armies together went from 350 to 560 frames a second, and 16 armies with glowing cards from 135 to 360. Animate only `opacity` or `transform`: an animated `box-shadow` paints the whole card again every time.
 
+## The High King, since 0.29.0
+
+- `game/core/king.js`, called by `step` on the last isle once all three rivals are out. `G.king` is its state: `act` 1 banners, 2 riding, 3 last stand.
+- His men fight with `f` of the player's best leader and shrug off `def` (both in `KING`), so levels and gear gained by farming do not make him trivial. What decides it is dodging: on Legend an army like the owner's wins about 1 in 10 without and 10 in 10 with it, in about 10 minutes.
+- `node tools/king.js [difficulty] [fights] [army]` plays it in seconds, without a browser. Run it after any change to fighting, leaders or `KING`, and keep `diffText` in step with `hit`.
+- Elsewhere a place hits back at only one attacker at a time. He hits all of them (`sweep`).
+
 ## The old name
 
 The game was called Holdfast until 0.17.0. The old name stays, on purpose, where changing it would lose saves or break links:

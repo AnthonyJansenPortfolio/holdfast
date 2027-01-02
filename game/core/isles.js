@@ -32,7 +32,7 @@ export function island(dt){
   if(tw('league')&&G.t>=G.hostT){G.hostT+=HOST;march()}
   if(tw('bandit')){
     const s=G.sites.find(s=>s.k==='crown');
-    if(s.o<0){s.cap=holdOut();if(sum(s.u)>s.cap){const k=s.cap/sum(s.u);for(const t of FOOT)s.u[t]*=k}
+    if(s.o<0&&!G.king){s.cap=holdOut();if(sum(s.u)>s.cap){const k=s.cap/sum(s.u);for(const t of FOOT)s.u[t]*=k}
       if((G.bandT-=dt)<=0){G.bandT=130+R()*50;
         const L=G.lords.filter(l=>l.alive),l=L[Math.floor(R()*L.length)],n=Math.round((25+G.t/60*7)*(1+.15*(G.isl-1))*(G.lords[1]===l||l.id?1:.7+.12*G.diff));
         G.armies.push({id:id(),o:BAND,h:'raid',band:1,from:s.id,hx:s.x,hy:s.y,x:s.x,y:s.y+30,u:{i:n*.4,a:n*.3,c:n*.3,t:0},n0:n,lost:zero(),load:{f:0,w:0,s:0},st:'go',tg:{k:'city',id:l.id},rage:0,sh:0,hit:0,ht:-99,face:1,ph:R()*9});

@@ -69,6 +69,16 @@ export const landSprite=(b,col)=>sprite('land'+b+col,150,110,g=>{oval(g,'rgba(20
   if(b==='a'){oval(g,'#5f8f4a',0,-12,60,22);for(const [x,y,s] of [[-34,-20,1.5],[30,-24,1.6],[-8,-30,1.9],[-20,-4,1.3],[24,-4,1.4]])pine(g,x,y,s,'#1f5a44')}
   flag(g,-50,2,42,col);flag(g,52,2,42,col)});
 export const crownSprite=(col)=>sprite('crown'+col,190,190,g=>{oval(g,'rgba(20,40,20,.3)',0,-18,80,32);poly(g,'#8d958c',-74,-14,-50,-44,52,-44,76,-12,40,8,-40,8);poly(g,'#a9b0a3',-74,-14,-50,-44,52,-44,60,-32,-60,-10);tower(g,-42,-22,24,58,'#e4e0d2','#c99a1e');tower(g,42,-22,24,58,'#e4e0d2','#c99a1e');tower(g,0,-28,36,88,'#f1eee2','#e8b32e');box(g,'#d6d2c4',-42,-46,84,36);oval(g,'#4a2f1b',0,-20,10,12);box(g,'#4a2f1b',-10,-20,20,12);flag(g,-54,0,52,col);flag(g,58,0,52,col)});
+// A tall royal banner on a stone foot; the sign on it says which troops stand there.
+export const banSprite=k=>sprite('ban'+k,100,130,g=>{oval(g,'rgba(20,40,20,.3)',0,-6,38,13);poly(g,'#8d958c',-30,-4,-22,-18,22,-18,30,-4,18,4,-18,4);poly(g,'#b4bab0',-30,-4,-22,-18,22,-18,14,-8);box(g,'#5a3b22',-2.5,-108,5,94);box(g,'#5a3b22',-25,-104,50,4);poly(g,'#7e4aaa',-23,-100,23,-100,23,-44,0,-32,-23,-44);poly(g,'#5f3485',-23,-100,-16,-100,-16,-41,-23,-44);g.strokeStyle='#e8b32e';g.lineWidth=2.5;g.beginPath();g.moveTo(-23,-44);g.lineTo(0,-32);g.lineTo(23,-44);g.stroke();oval(g,'#e8b32e',0,-110,5);
+  g.save();g.translate(-15,-90);g.scale(1.25,1.25);for(const [c,q] of A2[k]){g.fillStyle=c;g.fill(q)}g.restore()});
+// The High King's crown, over his army.
+const crownMark=(g,x,y)=>put(g,sprite('kcrown',50,40,g=>{poly(g,'#c99a1e',-17,0,-20,-17,-9,-9,0,-22,9,-9,20,-17,17,0);poly(g,'#ffdb6e',-14,-3,-16,-12,-8,-6,0,-16,8,-6,16,-12,14,-3);oval(g,'#d63c31',0,-6,2.6);oval(g,'#fff6c8',-20,-18,2.4);oval(g,'#fff6c8',0,-23,2.6);oval(g,'#fff6c8',20,-18,2.4)}),x,y);
+// Where he is about to charge: it fills up until he comes.
+export function chargeMark(g,m,left){
+  const q=clamp(1-left,0,1);g.fillStyle='rgba(214,60,49,.2)';g.beginPath();g.ellipse(m.x,m.y,m.r,m.r,0,0,TAU);g.fill();g.fillStyle='rgba(214,60,49,.34)';g.beginPath();g.ellipse(m.x,m.y,m.r*q,m.r*q,0,0,TAU);g.fill();
+  g.strokeStyle='#ff4a35';g.lineWidth=5;g.beginPath();g.ellipse(m.x,m.y,m.r,m.r,0,0,TAU);g.stroke();
+}
 export const campSprite=()=>sprite('camp',100,80,g=>{oval(g,'#8a7a52',0,-10,40,16);for(const [x,y,c] of [[-20,-14,'#6b4a3a'],[18,-16,'#7d5a3f'],[-2,-4,'#5a3d33']]){poly(g,c,x-16,y,x,y-26,x+16,y);poly(g,shade(c,-.35),x-5,y,x,y-18,x+5,y)}oval(g,'#ff9a3c',26,-4,5,6);oval(g,'#ffe08a',26,-3,2.5,3);flag(g,-34,-4,34,'#33302f')});
 export const nodeSprite=(r)=>sprite('n'+r,100,80,g=>{
   if(r==='w'){for(const [x,y,s] of [[-26,-16,1],[24,-18,1.1],[-6,-24,1.2]])pine(g,x,y,s,'#2f6b46');for(let i=0;i<5;i++){const x=-12+(i%3)*11+(i>2?5:0),y=-1-(i>2?8:0);box(g,'#8c5a31',x,y-9,18,9);oval(g,'#e6bd83',x,y-4.5,4.5)}}
@@ -136,7 +146,10 @@ function soldier(g,x,y,c,t,f){
   if(t==='i')oval(g,'#f6f7ee',x-f*2.5,y-5,2.2,3);
 }
 export function drawArmy(g,a,z){
-  const c=LORDS[a.o].c,mv=G.t-(a.mv||-9)<.15,n=sum(a.u),k=clamp(Math.round(2+n/14),2,9),ph=G.t*9+a.ph,f=a.face;
+  if(a.h==='king'&&!a.big){ // twice the size, in his own purple, with the crown above
+    g.save();g.translate(a.x,a.y);g.scale(1.9,1.9);g.translate(-a.x,-a.y);put(g,sprite('kring',80,50,g=>{g.strokeStyle='#ffc93c';g.lineWidth=2.4;g.beginPath();g.ellipse(0,-18,34,17,0,0,TAU);g.stroke()}),a.x,a.y+16);drawArmy(g,{...a,big:1},z);g.restore();
+    crownMark(g,a.x,a.y-64);tag(g,a.x,a.y-112,'High King · '+fmt(sum(a.u)),'#7e4aaa',z,'k');return}
+  const c=a.big?'#7e4aaa':LORDS[a.o].c,mv=G.t-(a.mv||-9)<.15,n=sum(a.u),k=clamp(Math.round(2+n/14),2,9),ph=G.t*9+a.ph,f=a.face;
   if(a.st==='gather'||a.st==='go'&&G.t-a.ht<1||a.st==='hold');
   const u=[];let left=k;for(const t of TK){const q=n>0?Math.round((a.u[t]||0)/n*k):0;for(let i=0;i<q&&left>0;i++,left--)u.push(t)}
   if(a.sh>0){g.strokeStyle='rgba(255,201,60,.9)';g.lineWidth=3;g.beginPath();g.ellipse(a.x,a.y-6,32,20,0,0,TAU);g.stroke()}
@@ -147,7 +160,7 @@ export function drawArmy(g,a,z){
   man(g,a.x+f*12,a.y+1,HR[a.h].col,'c',ph,mv,f);put(g,sprite('flag'+c,50,60,g=>flag(g,0,0,31,c)),a.x+f*2,a.y-2);
   g.globalAlpha=1;
   if(loadOf(a)>10){box(g,'#8c5a31',a.x-7,a.y+9,14,6);oval(g,'#e8bb3d',a.x,a.y+9,6,3)}
-  tag(g,a.x,a.y-42,fmt(Math.max(1,n)),c,z);
+  if(!a.big)tag(g,a.x,a.y-42,fmt(Math.max(1,n)),c,z);
   if(a.st==='gather')bar(g,a.x,a.y+22,loadOf(a)/carry(a),'#ffc93c',z);
 }
 // Labels that stay the same are kept as pictures. A new picture costs graphics memory that comes back only much later, so there are at most POOL

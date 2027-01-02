@@ -90,6 +90,7 @@ export const LK=Object.keys(HR),GK=Object.keys(GV);for(const k of GK)HR[k]=GV[k]
 export const ARMS={bram:'spear',wren:'bow',isol:'lance',deme:'spring',saca:'sickle',hann:'bow',khut:'lance',spar:'spear'}; // the weapon that suits each leader
 export const CREW={gov:'tam',heroes:['bram','wren','isol','saca']}; // who goes unless you choose, and in the tour
 HR.raid={n:'Bandits',col:'#3a2c26'}; // leads the raiders that camps send out
+HR.king={n:'The High King',col:'#e8b32e'}; // see king.js
 // Perks: a hero picks one every 3 levels. PK for leaders, PG for Governors.
 const PK={dmg:['Fierce','Army hits 15% harder'],size:['Commander','Leads 6% more troops'],spd:['Swift','Marches 12% faster'],gath:['Provider','Gathers 15% faster, carries 15% more'],heal:['Healer','15% more of the fallen recover']};
 export const PG={rich:['Treasurer','Farms, mills and quarries make 4% more'],mason:['Mason','Buildings go up 8% faster'],drill:['Drillmaster','Troops train 8% faster'],teach:['Teacher','Leaders learn 8% faster'],guard:['Warden','Defenders are 8% tougher']};
@@ -125,12 +126,12 @@ export const DIFF=[
  {n:'Normal',inc:.77,war:.55,rest:440,sacks:3,hold:3600,    gang:.05,edge:.95,lead:.5, pact:0,  firm:.35},
  {n:'Tough', inc:.85,war:.6, rest:400,sacks:3,hold:3300,    gang:.1, edge:.9, lead:.65,pact:600,share:.42,firm:.42},
  {n:'Hard',  inc:.93,war:.67,rest:365,sacks:3,hold:3000,    gang:.15,edge:.85,lead:.8, pact:480,share:.48,firm:.5},
- {n:'Brutal',inc:1.02,war:.73,rest:330,sacks:2,hold:2700,    gang:.2, edge:.8, lead:.9, pact:390,share:.54,firm:.57},
- {n:'Legend',inc:1.13,war:.8,rest:300,sacks:2,hold:2400,    gang:.25,edge:.75,lead:1,  pact:300,share:.6,firm:.65}];
+ {n:'Brutal',inc:1.08,war:.73,rest:330,sacks:2,hold:2700,    gang:.2, edge:.8, lead:.9, pact:390,share:.54,firm:.57},
+ {n:'Legend',inc:1.25,war:.85,rest:270,sacks:2,hold:2400,    gang:.25,edge:.75,lead:1,  pact:250,share:.68,firm:.65}];
 export const AUTO={war:.8}; // how the simulator plays your seat, the same on every tier
 export const dif=()=>DIFF[G.diff];
 const pct=x=>Math.round(Math.abs(x-1)*100);
-export const wealth=(d,isl,t)=>DIFF[d].inc*(1+.2*Math.min(3,isl-1))*(t[0]==='final'?.85:t.includes('league')?.62:1); // rivals earn more on every new island, up to the fourth, and less where they are allies, who lose nothing to each other
+export const wealth=(d,isl,t)=>DIFF[d].inc*(1+.2*Math.min(3,isl-1))*(t[0]==='final'?.85+.07*Math.max(0,d-3):t.includes('league')?.62:1); // rivals earn more on every new island, up to the fourth, and less where they are allies, who lose nothing to each other
 // What a difficulty changes on this kind of island, in the numbers the game uses.
 export function diffText(d,isl=1,t=['home'],few){ // few: the shortest form, for choosing an isle on a phone
   const D=DIFF[d],k=wealth(d,isl,t),o=[`Rivals earn ${pct(k)?`${pct(k)}% ${k<1?'less':'more'} than you`:'as much as you'}`],T=k=>t.includes(k)||t[0]==='final'&&k!=='crown'&&k!=='winter';
@@ -139,7 +140,7 @@ export function diffText(d,isl=1,t=['home'],few){ // few: the shortest form, for
     if(T('league'))o.push(`Their first joint attack brings ${Math.round((.26+1.5*d/100)*(t.length>1?.8:1)*100)}% of their troops, later ones more`);else if(isl>1)o.push(`They rest about ${Math.round(D.rest/60)} minutes between attacks on your city`);
     o.push(`Breach ${D.sacks+1} ends your rule`)}
   if(isl>1&&D.lead)o.push(`Their leaders start at ${D.lead<1?`${Math.round(D.lead*100)}% of `:''}your best leader’s level`);if(D.pact&&!T('league'))o.push(T('crown')?'They march on the Crown together when you hold it':'They strike together when they can win');
-  if(t[0]==='final')o.push(`The High King starts with ${fmt(THRONE(d))} guards`);else if(T('bandit'))o.push(`Outlaw bands that rob you are ${Math.round((.7+.12*d)*100)}% of full size`);
+  if(t[0]==='final')o.push(`The High King leads ${fmt(THRONE(d))} men, and his charge kills ${Math.round((.2+.06*d)*100)}% of an army`);else if(T('bandit'))o.push(`Outlaw bands that rob you are ${Math.round((.7+.12*d)*100)}% of full size`);
   if(few)return[`Rivals earn ${pct(k)}% ${k<1?'less':'more'}`,...(isl>1&&D.lead?[`leaders ${Math.round(D.lead*100)}% of your best`]:[]),...(T('crown')?[`${RACE[d]/60} min at the Crown`]:[`breach ${D.sacks+1} ends it`]),...(t[0]==='final'?[`${fmt(THRONE(d))} guards`]:D.pact&&!T('league')?['strike together']:[])].join(', ')+'.';
   return o.join('. ')+'.';
 }
@@ -155,7 +156,7 @@ export const TW={
  bandit:{n:'Outlaw Isle',ic:'armor',rule:['An outlaw king sits in the middle and grows stronger','His warbands rob every city, yours too. Each camp you beat makes his stronghold 3% weaker'],win:'Take the outlaw stronghold, or all three rival cities',gift:'Outlaw friends',what:'raiders leave you alone, and camps pay 25% more',tint:'rgba(196,112,44,.26)'},
  crown:{n:'Crown Isle',ic:'k',rule:['No city can be attacked','The Crown Keep opens at minute 8. Your time there adds up, even if you lose it, 25% faster for each special land you hold'],win:'Be first to fill your time at the Crown, 10 minutes for you',gift:'Royal seal',what:'villages and lands pay 25% more',tint:'rgba(232,176,40,.2)'}};
 // The last isle, open once every kind has been won. It has the rules of the League and the Outlaws too: see tw.
-TW.final={n:'Throne Isle',ic:'k',rule:['Your three greatest rivals serve the High King. They attack your city together every 6 minutes from minute 15, and his guards come to rob you','The gates of the High Throne stay shut until all three cities have fallen. His guard grows all the while'],win:'Take all three cities, then the High Throne',gift:'High crown',what:'all your troops hit 10% harder',tint:'rgba(126,74,170,.22)'};
+TW.final={n:'Throne Isle',ic:'k',rule:['Your three greatest rivals serve the High King. They attack your city together every 6 minutes from minute 15, and his guards come to rob you','Once all three cities have fallen the High King wakes. Break his banners, get out of the red circles when he charges, and finish him on his throne'],win:'Take all three cities, then beat the High King',gift:'High crown',what:'all your troops hit 10% harder',tint:'rgba(126,74,170,.22)'};
 export const THRONE=d=>1400+380*d; // the High King's guard at the start, 12 more every minute
 export const FOES=['Genghis Khan','Alexander','Mansa Musa'],isFinal=()=>tw('final');
 export const PAIR={winter:'Winters stop your farms, and every soldier eats',league:'Rivals are allies and attack you together every 6 minutes from minute 15',bandit:'An outlaw king grows stronger and robs every city. Beaten camps weaken him',crown:'Cities are safe. Time at the Crown adds up, faster with special lands'}; // short, for two at once

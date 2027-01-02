@@ -7,15 +7,16 @@ import {byId} from './crew.js';
 import {addXp,carry,gain,gk,gp,gs,heroOf,isGov,landHit,loadOf,lordOf,siteCap} from './rules.js';
 
 // ---------- Fighting ----------
+const OPEN=1.8; // how much harder the High King is hit after a charge that missed
 export const units=(e,k)=>k==='city'?{i:e.tr.i+e.mil,a:e.tr.a,c:e.tr.c,t:e.tr.t||0}:e.u;
 const kindOf=e=>e.b?'city':e.h?'army':'site';
-function atkOf(e,k){
+export function atkOf(e,k){
   const l=k==='city'?e:e.o>=0?lordOf(e):null;let m=l?1+.06*Math.max(0,l.b.smithy-1):1;
   const h=k==='army'?heroOf(e):k==='city'?e.gov:null;if(h)m*=(1+.03*(h.lv-1))*(1+.15*perk(h,'dmg'));if(k==='army'&&l)m*=(1+gp(l,'sunt')/2)*(l.id===0?1+.03*(G.stars||0)+(has(l,'final')?.1:0):1);
-  if(l&&!l.id&&G.free)m*=BLESS;
+  if(l&&!l.id&&G.free)m*=BLESS;if(e.royal&&G.king)m*=G.king.f*G.king.rage; // the High King's men fight like a leader's
   return m;
 }
-export const defOf=(e,k)=>k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(1+(isGov(e,'sunt')?.2:0)+.08*gk(e,'guard')):k==='site'&&e.k!=='camp'?1.15:1;
+export const defOf=(e,k)=>(e.royal&&G.king?G.king.def/(G.t<G.king.open?OPEN:1):1)*(k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(1+(isGov(e,'sunt')?.2:0)+.08*gk(e,'guard')):k==='site'&&e.k!=='camp'?1.15:1);
 const trebHit=(e,k,vk)=>k!=='army'||e.st==='hold'&&e.tg.k==='site'?TREB.guard:vk==='army'?TREB.field:TREB.siege;
 export const wallHit=(e,u=e.u)=>K.siege*(sum(u)+(TREB.wall-1)*u.t)*atkOf(e,'army')*(e.h==='deme'?1.5:1); // damage to walls a second
 export function eff(e,k,u,v,vk){ // troops u of e hitting troops v, who are an army, a site or a city (vk)
@@ -28,7 +29,7 @@ export const power=(e,k)=>sum(units(e,k))*atkOf(e,k)*defOf(e,k);
 export function strike(a,ak,b,bk,dt){
   const ua=units(a,ak),ub=units(b,bk);if(sum(ua)<.5)return;
   b.hit=a.id;b.hk=ak;b.ht=G.t;
-  if(G.t<(a.stun||0))return; // surrounded by Hannibal
+  if(G.t<(a.stun||0)||a.royal&&a.k!=='ban'&&G.king&&G.t<G.king.open)return; // surrounded by Hannibal, or the High King after a charge that missed
   const hit=K.hit*eff(a,ak,ua,ub,bk)**.75;let d=hit*dt;const gov=ak==='city'?a.gov:null;
   if(gov||ak==='army'&&a.o!==BAND){ // a city under its Governor strikes back too
     const h=gov||heroOf(a);a.rage=(a.rage||0)+dt*9*(1+gs(h,'rage'));
@@ -45,6 +46,7 @@ export function strike(a,ak,b,bk,dt){
   hurt(b,bk,d,a,ak);
 }
 export function hurt(b,k,d,src,sk){
+  if(b.safe)return; // the High King on his way back to the throne
   d/=defOf(b,k);if(b.sh>0)d*=.5;
   const l=sk==='army'?lordOf(src):null;if(l)addXp(l,heroOf(src),d*.9);if(sk==='city'&&src.gov)addXp(src,src.gov,d*.9);
   if(l&&src.h==='spar')src.join=(src.join||0)+Math.min(d,sum(units(b,k)))*.15; // some of the beaten follow him home (dock). They don't fight on the way, or his army would never run out
@@ -52,7 +54,7 @@ export function hurt(b,k,d,src,sk){
   const u=k==='army'||k==='site'?b.u:b,n=sum(u);if(n<=0)return;
   const f=Math.min(1,d/n);
   for(const t of TK){const q=u[t]*f;u[t]-=q;if(fell)fell[t]+=q*.4;if(k==='army')b.lost[t]=(b.lost[t]||0)+q;if(k==='site'&&b.g)b.g[t]*=1-f}
-  if(k==='army'&&sum(b.u)<Math.max(1,b.n0*.15))rout(b,src,sk);
+  if(k==='army'&&b.h!=='king'&&sum(b.u)<Math.max(1,b.n0*.15))rout(b,src,sk);
 }
 // Battles you won: a rival's army beaten or driven off by your army, your city or a place of yours, once for each army, and every place or city taken from a rival.
 const mine=(e,k)=>k==='city'?e.id===0:e.o===0;
@@ -60,6 +62,7 @@ function beaten(a){if(a.o<1||a.o===BAND||a.beat)return;a.beat=1;G.st.wins++}
 export function drove(a){ // a rival gives up a fight and goes home: a win too, if it was you they were fighting
   if(G.t-a.ht>3)return;const e=a.hk==='city'?G.lords[a.hit]:byId(a.hk==='site'?G.sites:G.armies,a.hit);if(e&&mine(e,a.hk))beaten(a)}
 function rout(b,src,sk){
+  if(b.o>0&&b.o!==BAND&&b.st!=='flee'&&mine(src,sk)){const l=G.lords[b.o];l.hunt=Math.min(4,(l.hunt||0)+1)} // they learn from it: see think
   b.st='flee';b.sh=0;b.join=0;if(mine(src,sk))beaten(b);
   if(sk==='army'){
     let room=carry(src)-loadOf(src);for(const r in b.load){const q=Math.min(room,b.load[r]);if(q>0){src.load[r]+=q;room-=q}}
@@ -77,6 +80,9 @@ export function siteFalls(a,s){
   if(a.o===BAND){ // raiders drive the owner out and stay, so it is neutral again
     if(!s.o)ui.toast(`Bandits overran ${s.n}!`,s,1);s.o=-1;s.g=null;s.u={...a.u};a.dead=true;a.st='flee';return}
   const l=G.lords[a.o],h=heroOf(a);
+  if(s.k==='ban'){ // one of the High King's banners, see king.js
+    addXp(l,h,150);G.sites=G.sites.filter(x=>x!==s);a.st='home';const n=G.sites.filter(x=>x.k==='ban').length;ui.toast(`${s.n} has fallen! ${n?`${n} left`:'The High King stands alone'}`,s);ui.sfx('win');return;
+  }
   if(s.k==='camp'){
     addXp(l,h,25*s.lv);const more=(h.k==='khut'?1.5:1)*(has(l,'bandit')?1.25:1),v=Math.round((60+35*s.lv)*more);for(const r in a.load)a.load[r]+=v+(s.loot?s.loot[r]:0);const got=s.loot?sum3(s.loot):0;s.loot=null;
     const M={iron:Math.ceil((2+s.lv)*more),hide:Math.ceil((2+s.lv)*more),gem:Math.ceil(s.lv/2*more)};for(const k in M)l.mat[k]+=M[k];
@@ -93,6 +99,7 @@ export function siteFalls(a,s){
   if(s.k==='crown'){G.crown={o:a.o,t:0,sc:G.crown.sc};a.st='hold'}else a.st='home';
 }
 export function cityFalls(a,c){
+  if(a.h==='king'){c.alive=false;return end(false,'The High King took your city.')}
   const l=G.lords[a.o];c.alive=false;if(!a.o&&c.id)G.st.wins++;
   for(const r in l.res)gain(l,r,c.res[r]*.6);
   G.armies=G.armies.filter(x=>{if(x.o===c.id)return false;return true});
@@ -101,12 +108,12 @@ export function cityFalls(a,c){
   for(const x of G.armies)if(x.tg&&x.tg.k==='city'&&x.tg.id===c.id)x.st='home';
   if(!c.id)end(false,`${LORDS[a.o].n} took your city.`);
   else{ui.toast(a.o?`${LORDS[a.o].n} destroyed ${LORDS[c.id].n}'s city`:`${LORDS[c.id].n}'s city has fallen!`,c);ui.sfx('win');
-    if(G.lords.every(x=>!x.id||!x.alive)&&me().alive){if(!isFinal())end(true,'Every rival city has fallen.');else{G.crownAt=G.t;ui.toast('The gates of the High Throne are open. Take it, and every isle is yours!',{x:900,y:900},1)}}}
+    if(G.lords.every(x=>!x.id||!x.alive)&&me().alive){if(!isFinal())end(true,'Every rival city has fallen.')}} // on the last isle the High King wakes: see king.js
 }
 export function sack(a,c){ // a first defeat costs you supplies, not the island
   G.sacks=(G.sacks||0)+1;c.warT=G.t;c.truce=G.t+600;c.wall=wallMax(c.b.walls)*.6;c.ht=-99;
   for(const r in c.res)c.res[r]*=.6;
   for(const x of G.armies)if(x.tg.k==='city'&&x.tg.id===c.id&&x.o!==c.id)x.st='home';
-  ui.toast(`${LORDS[a.o].n} sacked your city and took supplies!${G.sacks<dif().sacks?'':' The next breach ends your rule.'}`,c,1);
+  ui.toast(`${a.h==='king'?'The High King':LORDS[a.o].n} sacked your city and took supplies!${G.sacks<dif().sacks?'':' The next breach ends your rule.'}`,c,1);
 }
 export function end(win,why){if(G.over||prac()||(win&&G.free))return;G.over={win,why};if(win&&isFinal()){opt.crowned=Math.max(opt.crowned??-1,G.diff);ui.saveOpt()}ui.sfx(win?'win':'lose')}

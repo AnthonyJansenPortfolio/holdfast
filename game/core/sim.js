@@ -2,12 +2,13 @@
 import {R,clamp,dist,fmt} from './base.js';
 import {G,crewOf,me,resting,sum} from './state.js';
 import {ui} from './hooks.js';
-import {BAND,BL,FOOT,GOALS,HR,LAND,LORDS,RES,SHIELD,TK,TR,cold,dif,frozen,race,shieldFor,shielded,tw,wallMax,zero} from './data.js';
+import {BAND,BL,FOOT,GOALS,HR,LAND,LORDS,RES,SHIELD,TK,TR,cold,dif,frozen,isFinal,race,shieldFor,shielded,tw,wallMax,zero} from './data.js';
 import {REACH,byId,crownNeed,find,sealed,tally} from './crew.js';
 import {addXp,armyOf,at,carry,fallen,gRate,gain,gk,gp,heroOf,isGov,loadOf,lordOf,mends,milMax,pace,post,rate,troopRoom,troopsAll} from './rules.js';
 import {cityFalls,end,sack,siteFalls,strike,sum3,units,wallHit} from './fight.js';
 import {think} from './rivals.js';
 import {island,pact,raid} from './isles.js';
+import {king,tickKing} from './king.js';
 
 // ---------- Simulation ----------
 function move(a,x,y,r,dt){
@@ -32,11 +33,14 @@ function dock(a,l){
   }
 }
 export const homeOf=a=>a.o===BAND?{x:a.hx,y:a.hy}:G.lords[a.o];
+const MOVING=.75,FLEE=.4; // how hard an army hits back while it marches, and while it runs
 function tickArmy(a,dt){
+  if(a.h==='king')return tickKing(a,dt,move);
   const l=lordOf(a),home=homeOf(a);if(a.sh>0)a.sh-=dt;
-  if(a.st==='flee'||a.st==='home'){if(move(a,home.x,home.y+30,12,dt))dock(a,l);return}
-  // Hit back at whoever is attacking, unless busy attacking something else.
-  const foe=G.t-a.ht<.6?attacker(a):null;
+  // Hit back at whoever is attacking, also on the move. Until 0.29.0 an army on its way never did, so hunting them cost nothing.
+  // One that breaks leaves a rearguard for 2 seconds, although whoever beat it has turned for home by then.
+  const foe=a.st==='flee'?a.hk==='army'&&G.t-a.ht<2?[byId(G.armies,a.hit)].find(x=>x&&x.st!=='flee'&&dist(x,a)<130):null:G.t-a.ht<.6?attacker(a):null,back=k=>{if(foe)strike(a,'army',foe,'army',dt*k)};
+  if(a.st==='flee'||a.st==='home'){back(a.st==='flee'?FLEE:MOVING);if(move(a,home.x,home.y+30,12,dt))dock(a,l);return}
   if(a.st==='hold'){
     const s=find(a.tg);let e=foe;
     if(!e&&s&&s.u&&G.t-s.ht<.6)e=attacker(s);
@@ -56,7 +60,7 @@ function tickArmy(a,dt){
     if(e.back||room<=q+.01)a.st='home';
     return;
   }
-  if(!move(a,e.x,e.y,REACH[k],dt)){a.fight=0;return}
+  if(!move(a,e.x,e.y,REACH[k],dt)){a.fight=0;if(foe!==e)back(MOVING);return}
   if(k==='pt'){a.st='hold';return}
   if(k==='node'){
     const other=G.armies.find(x=>x!==a&&x.st==='gather'&&x.tg.id===e.id);
@@ -109,6 +113,7 @@ export function step(dt){
   for(const l of G.lords)l.land={};
   for(const s of G.sites)if(s.b&&s.o>=0){const l=G.lords[s.o];l.land[s.b]=1;l.mat[LAND[s.b][2]]+=dt/(s.b==='xp'?40:20)}
   for(const s of G.sites){
+    if(G.king&&s.k==='camp'&&s.back){s.back=G.t+70;continue} // nothing to farm while the High King is out
     if(s.back){if(G.t>s.back){s.back=0;s.lv=Math.max(s.lv,Math.min(12,1+Math.floor(G.t/240),s.lv+1));const n=s.cap=12+s.lv*14;s.u={i:n*.4,a:n*.3,c:n*.3};s.x=s.ox+(R()-.5)*50;s.y=s.oy+(R()-.5)*50}continue}
     if(G.t-s.ht>8){const n=sum(s.u)-(s.g?sum(s.g):0);if(n<s.cap){const q=(s.o>=0?2:.5)*dt/3;for(const t of FOOT)s.u[t]+=q}}
     else{const e=attacker(s);if(e&&G.t-s.ht<.6)strike(s,'site',e,'army',dt)}
@@ -116,7 +121,7 @@ export function step(dt){
   for(const n of G.nodes)if(n.back&&G.t>n.back){n.back=0;n.amt=Math.round(n.max*(1+Math.min(5,G.t/900)))}
   for(const a of [...G.armies]){if(G.over)return;if(!a.dead&&lordOf(a).alive)tickArmy(a,dt)}
   G.armies=G.armies.filter(a=>!a.dead);
-  raid(dt);island(dt);if(!resting())pact();
+  raid(dt);island(dt);if(isFinal())king(dt);if(!resting())pact();
   if(G.t>=SHIELD&&G.t-dt<SHIELD&&!tw('crown'))ui.toast('The shields are down. Cities can be attacked now!',null,1);
   if(G.free&&G.t>=G.leave){G.over={win:true,why:'The isle is yours, and your ships are ready.',done:1};return}
   if(!G.opened&&G.t>=G.crownAt){G.opened=1;if(!tw('bandit'))ui.toast('The gates of the Crown Keep are open!',{x:900,y:900},1)}
