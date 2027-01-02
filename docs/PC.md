@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.28.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.28.1. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -8,7 +8,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - Basically the same game, but done properly for PC, to be sold on Steam. It must feel like a finished PC game, in full screen.
 - One shared game. A remake in Godot, like WasteAway Inc., was considered and not chosen: the same rules would have to be kept up twice.
 - Fast rounds of trying things on the PC, without downloading a build or waiting for GitHub each time.
-- The owner's monitor is 2560 by 1440. Check every screen at that size first, then 1920 by 1080 and 1280 by 720.
+- The owner's main monitor is 4K at 150% and 60 Hz, which the game sees as 2560 by 1440. The other two are 2560 by 1440 at 144 Hz. Check every screen at that size first, then 1920 by 1080 and 1280 by 720.
 
 ## Working on the PC
 
@@ -70,6 +70,10 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - The game is split into files: "The files" in `README.md`. Nothing about playing changed.
 - Steam tested with Valve's test game: the app connects, achievements unlock, and the overlay draws over the game. Off until there is an App ID.
 - The owner wants Windows through Steam, iOS and Android. No controller support.
+
+## Done in 0.28.1
+
+- The owner said the game lagged, with 13 armies out. It could not be made to stutter here, but the graphics process was busy for 7 to 10 ms of every frame. Now about 4. Ask whether it is gone, and read the performance log if not: "When the game is slow" in `README.md`.
 
 ## Next
 

@@ -26,6 +26,7 @@ The same page is also the iOS, Android and Steam app: see Apps.
 - **Kinds of isles, the last isle, joint attacks:** `node tools/islands.js [screenshot folder]`
 - **Room for troops, perks, changing keys, dropping off troops, gear, army size, dead spots for the mouse:** `node tools/playtest.js [screenshot folder] [files with save codes]`
 - **The rules alone, without a browser:** `node tools/core.js` plays whole matches in a few seconds
+- **Performance log and stored pictures:** `node tools/perf.js`, see When the game is slow
 - **Steam overlay and achievements:** `node tools/steam.js`, see `steam/README.md`
 - **Release:** bump `VERSION` in `game/core/base.js` and `version.json`, add a changelog entry,
   then push to `main`. Installed copies show a "Tap to update" button.
@@ -34,7 +35,7 @@ The same page is also the iOS, Android and Steam app: see Apps.
 
 | In `game/core/`, the rules | | In `game/ui/`, what the player sees | |
 | --- | --- | --- | --- |
-| `base.js` | small helpers, `VERSION`, storage keys | `device.js` | app or browser, storage, computer layout |
+| `base.js` | small helpers, `VERSION`, storage keys | `device.js`, `perf.js` | app or browser, storage, computer layout, the performance log |
 | `state.js` | `G`, `opt`, `SCHEMA` | `sound.js`, `art.js` | sounds and music, everything drawn |
 | `hooks.js` | `ui`: how the rules tell the player things | `map.js`, `town.js` | the camera and map, the city |
 | `data.js` | costs, heroes, difficulties, goals | `input.js`, `mouse.js` | touch, the mouse on a computer |
@@ -44,9 +45,16 @@ The same page is also the iOS, Android and Steam app: see Apps.
 
 - `core/` never imports from `ui/` and never uses the page, so Node can run it: `tools/core.js`. If the rules must show or play something, add it to `ui` in `hooks.js`, and `main.js` fills it in.
 - Another file can read an exported `let`, but not replace it. For that the owner of the variable has a `put` function: `putG(g)`, `putPaused(true)`.
-- Files may import each other both ways, as long as nothing is used while loading. Each `ui/` file imports the one before it first, so they load, and add their listeners, in one fixed order: device, sound, art, map, town, input, mouse, panels, tour, menus, keys, saves. Keep that first import.
+- Files may import each other both ways, as long as nothing is used while loading. Each `ui/` file imports the one before it first, so they load, and add their listeners, in one fixed order: device, perf, sound, art, map, town, input, mouse, panels, tour, menus, keys, saves. Keep that first import.
 - `version.json` lists every file. `sw.js` keeps them on the phone one version at a time, and only uses a new version when all of it has arrived. A push without a new version number never reaches an installed phone.
 - The split was made by a script from 0.27.0. With the same random numbers both versions played the same matches to the last digit.
+
+### When the game is slow, since 0.28.1
+
+- Ask for a save code made in the same sitting: `node tools/decode.js <file>` prints one line for every 20 seconds of play and the longest gaps. On the owner's PC also read `%APPDATA%/Rival Isles/logs/performance.log`, which has the memory and processor time of every part of the app too, and survives closing the game.
+- `game/ui/perf.js` says what the columns mean. A long gap with much `work` is the game's own code. A long gap with little work is the graphics card, the browser or another program.
+- Measure on the real screen with the real save. The owner's main screen is 4K at 60 Hz, the other two are 2560 by 1440 at 144 Hz.
+- What costs is the graphics side, hardly ever the rules. On the canvas avoid shapes that change in every frame, above all dashed lines (`dashLine`), and a new canvas for every new text (`tag`). Things that stay the same are pictures. Sprites on shared sheets were tried and gained nothing.
 
 Inside them: game data (costs, heroes, personalities, difficulty), state, rules,
 fighting, simulation, rival lords (`think`, `pickWar`), sound, art, map, town,

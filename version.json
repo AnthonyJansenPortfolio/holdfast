@@ -1,4 +1,4 @@
-{"version":"0.28.0","files":[
+{"version":"0.28.1","files":[
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
@@ -29,6 +29,7 @@
   "./game/ui/menus.js",
   "./game/ui/mouse.js",
   "./game/ui/panels.js",
+  "./game/ui/perf.js",
   "./game/ui/saves.js",
   "./game/ui/sound.js",
   "./game/ui/tour.js",

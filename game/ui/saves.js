@@ -25,7 +25,7 @@ function shape(g){
   if(g.v>SCHEMA)throw Error('This save is from a newer version. Update the game first.');
 }
 export function migrate(g){
-  shape(g);
+  shape(g);delete g.perf; // a code brings its performance log along, see ui/perf.js
   if(g.v===1){ // 0.1 to 0.3: one of each building, no gear
     const OLD=['wood','load','up','train','camp','keep3','vil','win','keep5','end'],spots=['farm','mill','barracks','quarry','store','smithy'];
     for(const l of g.lords){

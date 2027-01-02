@@ -1,7 +1,7 @@
 // Sounds and music.
 import {$,R,clamp,dist} from '../core/base.js';
 import {G,me,opt,playing} from '../core/state.js';
-import './device.js';
+import './perf.js';
 import {view} from './input.js';
 import {paused} from './panels.js';
 

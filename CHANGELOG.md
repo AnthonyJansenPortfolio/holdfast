@@ -4,6 +4,11 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `game/core/base.js` and `version.json` together, then add an entry here.
 
+## 0.28.1
+
+- **Smoother with many armies out.** March lines, flags, rings, trees and labels are drawn in a much lighter way. On a 4K screen with 13 armies out the graphics card does about 40% less work for each picture, and the game no longer fills over 1 GB of its memory.
+- **A performance log.** The game notes how smoothly it runs, and a save code brings those notes along, so a slowdown can be looked into. Nothing is sent anywhere.
+
 ## 0.28.0
 
 - **Updates arrive whole or not at all.** With a weak signal the version you have opens, and the new one is ready the next time.

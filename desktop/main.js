@@ -1,5 +1,5 @@
 // The desktop app for Steam, on Windows. A Steam Deck runs the same build through Proton. It shows the same page as the web version.
-const { app, BrowserWindow, Menu, ipcMain, net, protocol } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, protocol, screen } = require('electron');
 const steam = require('./steam'); // before the app is ready: see there
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 
@@ -102,6 +102,31 @@ answer('store', (k, v) => { if (typeof v !== 'string') return false; store(k, v)
 answer('remove', k => { fs.rmSync(path.join(SAVES, k + '.json'), { force: true }); return true; });
 ipcMain.on('full', e => { if (ours(e) && win) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.on('isFull', e => { e.returnValue = ours(e) && !!win && win.isFullScreen(); });
+// The performance log, for finding out later why a game was slow: the page's own numbers (game/ui/perf.js) with the memory and processor use of
+// each part of the app beside them. It stays on this computer, outside the saves folder, so Steam Cloud leaves it alone. At 1 MB it starts over.
+const LOG = path.join(DATA, 'logs', 'performance.log');
+function log(what, x) {
+  try {
+    fs.mkdirSync(path.dirname(LOG), { recursive: true });
+    if (fs.existsSync(LOG) && fs.statSync(LOG).size > 1e6) fs.renameSync(LOG, LOG.replace('.log', '.old.log'));
+    fs.appendFile(LOG, JSON.stringify({ at: new Date().toISOString(), what, ...x }) + '\n', () => {});
+  } catch (e) { /* never worth stopping for */ }
+}
+// Name, memory in MB, and seconds of processor time since the start.
+const parts = () => app.getAppMetrics().map(m => [m.type, Math.round((m.memory.privateBytes || m.memory.workingSetSize) / 1024), Math.round((m.cpu.cumulativeCPUUsage || 0) * 10) / 10]);
+ipcMain.on('log', (e, line) => {
+  if (!ours(e) || typeof line !== 'string' || line.length > 20000) return;
+  let x; try { x = JSON.parse(line); } catch (err) { return; }
+  const d = win && screen.getDisplayMatching(win.getBounds());
+  log('play', { ...x, parts: parts(), screen: d && [d.size.width, d.size.height, d.scaleFactor, d.displayFrequency], focus: !!win && win.isFocused() });
+});
+app.on('child-process-gone', (e, d) => log('gone', { type: d.type, reason: d.reason, code: d.exitCode }));
+app.on('render-process-gone', (e, w, d) => log('gone', { type: 'page', reason: d.reason, code: d.exitCode }));
+app.whenReady().then(async () => {
+  await new Promise(done => setTimeout(done, 5000)); // asked sooner, the graphics card is not known yet
+  let gpu = null; try { gpu = (await app.getGPUInfo('basic')).gpuDevice.map(g => [g.vendorId, g.deviceId, g.active]); } catch (e) { /* not known */ }
+  log('start', { version: app.getVersion(), electron: process.versions.electron, steam: steam.on(), memory: Math.round(process.getSystemMemoryInfo().total / 1024), gpu, features: app.getGPUFeatureStatus().gpu_compositing, screens: screen.getAllDisplays().map(d => [d.size.width, d.size.height, d.scaleFactor, d.displayFrequency]) });
+});
 ipcMain.on('quit', e => { if (ours(e)) app.quit(); });
 
 if (!app.requestSingleInstanceLock()) app.quit();

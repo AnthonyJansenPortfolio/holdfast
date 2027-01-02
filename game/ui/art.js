@@ -4,6 +4,7 @@ import {G,playing,sum} from '../core/state.js';
 import {ART,HR,LORDS,PATH,TK,TW,W} from '../core/data.js';
 import {carry,loadOf} from '../core/rules.js';
 import './sound.js';
+import {picture} from './perf.js';
 
 // ---------- Art ----------
 // Everything is painted on canvas. Sprites are painted once and cached.
@@ -11,7 +12,7 @@ export const cv=$('cv'),cx=cv.getContext('2d'),P2={},A2={};for(const k in PATH)P
 export let VW=0,VH=0,DPR=1;
 const cache={};
 function sprite(key,w,h,draw){ // origin is the bottom centre
-  let s=cache[key];if(!s){const c=document.createElement('canvas'),q=3;c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.translate(w/2,h-6);g.lineJoin='round';draw(g);s=cache[key]={c,w,h}}return s;
+  let s=cache[key];if(!s){picture();const c=document.createElement('canvas'),q=3;c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.translate(w/2,h-6);g.lineJoin='round';draw(g);s=cache[key]={c,w,h}}return s;
 }
 export const put=(g,s,x,y,k=1)=>g.drawImage(s.c,x-s.w/2*k,y-(s.h-6)*k,s.w*k,s.h*k);
 export function shade(h,f){const m=h[0]==='#'?null:h.match(/\d+/g),n=m?(m[0]<<16|m[1]<<8|m[2]):parseInt(h.slice(1),16),q=v=>clamp(Math.round(f<0?v*(1+f):v+(255-v)*f),0,255);return`rgb(${q(n>>16)},${q(n>>8&255)},${q(n&255)})`}
@@ -78,7 +79,7 @@ function pine(g,x,y,s,c){oval(g,'rgba(20,40,20,.25)',x+2*s,y,9*s,3*s);box(g,'#6b
 export const treeSprite=i=>sprite('t'+i,40,48,g=>i<2?pine(g,0,0,.95+i*.2,'#4b8a4f'):(oval(g,'rgba(20,40,20,.22)',2,0,10,3),box(g,'#7a5230',-1.5,-9,3,9),oval(g,'#5f9e4d',0,-17,10,10),oval(g,'#7db75f',-3,-20,6,5)));
 export const rockSprite=()=>sprite('rk',40,30,g=>{poly(g,'#8fa08a',-12,0,-7,-9,3,-12,11,-3,12,0);poly(g,'#b4c1a8',-7,-9,3,-12,1,-4)});
 export function rng(s){return()=>{s=s*1664525+1013904223>>>0;return s/4294967296}}
-export let land=null,deco=[],landSeed=0;
+export let land=null,deco=[],woods=[],landSeed=0;
 export const LM=260,LS=.7; // margin of sea painted round the island, and paint scale
 export function paintLand(){
   if(land&&landSeed===G.seed)return;landSeed=G.seed;const q=rng(G.seed);
@@ -97,14 +98,34 @@ export function paintLand(){
   {const t=G.tw.map(k=>TW[k].tint).filter(Boolean);for(const c of t){g.fillStyle=c;g.fillRect(-LM,-LM,W+LM*2,W+LM*2)}}
   for(let i=0;i<1500;i++){const x=q()*W,y=q()*W;g.strokeStyle=i%3?'rgba(70,120,50,.45)':'rgba(230,240,150,.5)';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+2,y-5);g.moveTo(x+4,y);g.lineTo(x+4,y-6);g.stroke()}
   g.restore();
-  deco=[];const busy=[...LORDS.slice(0,4).map(l=>[l.x,l.y,130]),...V.map(v=>[...v,85]),[900,900,130],...G.nodes.map(n=>[n.x,n.y,55]),...G.sites.map(s=>[s.x,s.y,70])];
-  for(let i=0;i<70;i++){const X=60+q()*(W-120),Y=60+q()*(W-120),n=2+Math.floor(q()*7);for(let j=0;j<n;j++){const x=X+(q()-.5)*110,y=Y+(q()-.5)*80;if(busy.every(b=>Math.hypot(x-b[0],y-b[1])>b[2]))deco.push({x,y,k:q()<.1?3:Math.floor(q()*3)})}}
+  deco=[];woods=[];const busy=[...LORDS.slice(0,4).map(l=>[l.x,l.y,130]),...V.map(v=>[...v,85]),[900,900,130],...G.nodes.map(n=>[n.x,n.y,55]),...G.sites.map(s=>[s.x,s.y,70])];
+  for(let i=0;i<70;i++){const X=60+q()*(W-120),Y=60+q()*(W-120),n=2+Math.floor(q()*7),from=deco.length;for(let j=0;j<n;j++){const x=X+(q()-.5)*110,y=Y+(q()-.5)*80;if(busy.every(b=>Math.hypot(x-b[0],y-b[1])>b[2]))deco.push({x,y,k:q()<.1?3:Math.floor(q()*3)})}wood(deco.slice(from))}
+}
+// Trees and rocks never move, and there are hundreds. So each group is also painted as one picture, WQ pixels to a point, for when the map is
+// too far away to need more (see drawMap): a few dozen pictures in a frame instead of hundreds.
+export const WQ=2;
+export const drawDeco=(g,d)=>put(g,d.k<3?treeSprite(d.k):rockSprite(),d.x,d.y);
+function wood(ds){
+  if(!ds.length)return;const xs=ds.map(d=>d.x),ys=ds.map(d=>d.y),x=Math.min(...xs)-22,y=Math.min(...ys)-44,w=Math.max(...xs)+22-x,h=Math.max(...ys)+8-y;
+  woods.push({ds,x,y,w,h,base:ys.reduce((a,b)=>a+b)/ys.length});
+}
+export function drawWood(g,o){
+  if(!o.c){picture();o.c=document.createElement('canvas');o.c.width=Math.ceil(o.w*WQ);o.c.height=Math.ceil(o.h*WQ);const t=o.c.getContext('2d');t.scale(WQ,WQ);t.translate(-o.x,-o.y);o.ds.slice().sort((a,b)=>a.y-b.y).forEach(d=>drawDeco(t,d))}
+  g.drawImage(o.c,o.x,o.y,o.c.width/WQ,o.c.height/WQ);
 }
 // One soldier; t is the troop type, f the way they face. Painted once and reused: four big armies together are a hundred of them in every frame.
-function man(g,x,y,c,t,ph,mv,f){
-  put(g,sprite('shade',14,12,g=>oval(g,'rgba(20,40,20,.3)',0,0,4.5,1.8)),x,y+.5);
-  put(g,sprite('man'+t+f+c,48,40,g=>soldier(g,0,0,c,t,f)),x,y-(mv?Math.abs(Math.sin(ph))*2:0));
+const shadow=(g,x,y)=>put(g,sprite('shade',14,12,g=>oval(g,'rgba(20,40,20,.3)',0,0,4.5,1.8)),x,y+.5);
+const man=(g,x,y,c,t,ph,mv,f)=>put(g,sprite('man'+t+f+c,48,40,g=>soldier(g,0,0,c,t,f)),x,y-(mv?Math.abs(Math.sin(ph))*2:0));
+// A dashed line that runs, as one stretched picture of dashes. As a real dashed line the graphics card had to work out a new shape for it in
+// every frame, and kept the old ones: with 13 armies out at 4K, lines, rings and flags as pictures took the work of a frame from 7 to 4 ms
+// and the graphics memory from over 1 GB to 560 MB.
+const DASH=17,DASHES=130;
+export function dashLine(g,x1,y1,x2,y2,c,w,off){
+  const d=Math.hypot(x2-x1,y2-y1);if(d<1)return;const s=dashes(c);g.save();g.translate(x1,y1);g.rotate(Math.atan2(y2-y1,x2-x1));const o=((off%DASH)+DASH)%DASH;
+  for(let x=0;x<d;){const n=Math.min(d-x,DASH*(DASHES-1));g.drawImage(s,o*2,0,n*2,12,x,-w*1.5,n,w*3);x+=n}g.restore();
 }
+const strips={};
+function dashes(c){let s=strips[c];if(!s){picture();s=strips[c]=document.createElement('canvas');s.width=DASH*DASHES*2;s.height=12;const g=s.getContext('2d');g.fillStyle=c;for(let i=0;i<DASHES;i++)g.fillRect(i*DASH*2,4,18,4)}return s}
 function soldier(g,x,y,c,t,f){
   if(t==='t'){g.strokeStyle='#6b4527';g.lineWidth=2.2;g.beginPath();g.moveTo(x-8,y);g.lineTo(x,y-12);g.lineTo(x+8,y);g.moveTo(x-9,y-1);g.lineTo(x+9,y-1);g.stroke();
     g.strokeStyle='#a8743f';g.lineWidth=2;g.beginPath();g.moveTo(x+f*6,y-8);g.lineTo(x-f*10,y-20);g.stroke();box(g,c,x+f*6-3,y-9,6,6);oval(g,'#9aa3a6',x-f*10,y-20,2.4);return}
@@ -119,22 +140,33 @@ export function drawArmy(g,a,z){
   if(a.st==='gather'||a.st==='go'&&G.t-a.ht<1||a.st==='hold');
   const u=[];let left=k;for(const t of TK){const q=n>0?Math.round((a.u[t]||0)/n*k):0;for(let i=0;i<q&&left>0;i++,left--)u.push(t)}
   if(a.sh>0){g.strokeStyle='rgba(255,201,60,.9)';g.lineWidth=3;g.beginPath();g.ellipse(a.x,a.y-6,32,20,0,0,TAU);g.stroke()}
-  if(!a.o){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,27,13,0,0,TAU);g.stroke()}
+  if(!a.o)put(g,sprite('ring',60,38,g=>{g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.ellipse(0,-13,27,13,0,0,TAU);g.stroke()}),a.x,a.y+13);
   g.globalAlpha=a.st==='flee'?.55:1;
-  u.forEach((t,i)=>{const r=Math.floor(i/3),x=a.x-f*(6+r*11)+((i%3)-1)*3,y=a.y+((i%3)-1)*8;man(g,x,y,c,t,ph+i*1.7,mv,f)});
-  man(g,a.x+f*12,a.y+1,HR[a.h].col,'c',ph,mv,f);flag(g,a.x+f*2,a.y-2,31,c);
+  const at=i=>[a.x-f*(6+Math.floor(i/3)*11)+((i%3)-1)*3,a.y+((i%3)-1)*8];u.forEach((t,i)=>shadow(g,...at(i)));shadow(g,a.x+f*12,a.y+1); // all shadows first: pictures of one kind in a row are drawn together
+  u.forEach((t,i)=>man(g,...at(i),c,t,ph+i*1.7,mv,f));
+  man(g,a.x+f*12,a.y+1,HR[a.h].col,'c',ph,mv,f);put(g,sprite('flag'+c,50,60,g=>flag(g,0,0,31,c)),a.x+f*2,a.y-2);
   g.globalAlpha=1;
   if(loadOf(a)>10){box(g,'#8c5a31',a.x-7,a.y+9,14,6);oval(g,'#e8bb3d',a.x,a.y+9,6,3)}
   tag(g,a.x,a.y-42,fmt(Math.max(1,n)),c,z);
   if(a.st==='gather')bar(g,a.x,a.y+22,loadOf(a)/carry(a),'#ffc93c',z);
 }
-// Labels are kept as pictures too, from the second time they are drawn: numbers in a fight change too fast for that to help. Only once the fonts are there.
-const tags=new Map(),once=new Set();
+// Labels that stay the same are kept as pictures. A new picture costs graphics memory that comes back only much later, so there are at most POOL
+// of them, used again and again, and a label gets one only after it was drawn KEEP times: numbers that count up or down are simply drawn.
+// (Before 0.28.1 every number got a picture of its own, 90 a second with nobody touching the game.)
+const POOL=160,KEEP=90,tags=new Map(),pool=[],seen=new Map();let tick=0;
+export const tagFrame=()=>{tick++;if(seen.size>1500)seen.clear()}; // once a frame, before any label
 export function tag(g,x,y,s,c,z,ic){
   const k=1/Math.max(.55,Math.min(z,1.1)),q=Math.min(6,Math.ceil(k*z*DPR*2)/2),id=s+c+(ic||'')+q;let t=tags.get(id);
-  if(!t&&(!once.has(id)||document.fonts.status!=='loaded')){if(once.size>2000)once.clear();once.add(id);g.save();g.translate(x,y);g.scale(k,k);label(g,0,0,s,c,ic);g.restore();return}
-  if(!t){if(tags.size>400)tags.clear();cx.save();cx.font=TAGF;const w=cx.measureText(s).width+52;cx.restore();const e=document.createElement('canvas');e.width=Math.ceil(w*q);e.height=Math.ceil(30*q);const h=e.getContext('2d');h.scale(q,q);label(h,w/2,15,s,c,ic);t={e,w:e.width/q,h:e.height/q,m:w/2};tags.set(id,t)}
-  g.drawImage(t.e,x-t.m*k,y-15*k,t.w*k,t.h*k);
+  if(!t){const n=(seen.get(id)||0)+1;if(n>=KEEP&&document.fonts.status==='loaded')t=keepTag(id,s,c,ic,q);if(!t){seen.set(id,n);g.save();g.translate(x,y);g.scale(k,k);label(g,0,0,s,c,ic);g.restore();return}}
+  t.at=tick;g.drawImage(t.e,0,0,t.pw,t.ph,x-t.w/2*k,y-15*k,t.w*k,t.h*k);
+}
+function keepTag(id,s,c,ic,q){
+  let t;if(pool.length<POOL){picture();t={e:document.createElement('canvas')};t.e.width=t.e.height=1;pool.push(t)}
+  else{t=pool.reduce((a,b)=>b.at<a.at?b:a);if(tick-t.at<2)return null;tags.delete(t.id)} // all of them are on the screen
+  cx.save();cx.font=TAGF;const w=cx.measureText(s).width+52;cx.restore();const pw=Math.ceil(w*q),ph=Math.ceil(30*q),h=t.e.getContext('2d');
+  if(t.e.width<pw||t.e.height<ph){t.e.width=Math.max(t.e.width,Math.ceil(pw/128)*128);t.e.height=Math.max(t.e.height,Math.ceil(ph/32)*32)}
+  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,t.e.width,t.e.height);h.scale(q,q);label(h,w/2,15,s,c,ic);
+  Object.assign(t,{id,pw,ph,w:pw/q,h:ph/q,at:tick});tags.set(id,t);seen.delete(id);return t;
 }
 const TAGF="800 13px 'Alegreya Sans',sans-serif";
 function label(g,x,y,s,c,ic){

@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('holdfastNativeApi', {
   full: () => ipcRenderer.send('full'),
   isFull: () => ipcRenderer.sendSync('isFull'),
   onFull: f => { ipcRenderer.on('full', () => f()); },
+  log: line => ipcRenderer.send('log', line), // the performance log
   quit: () => ipcRenderer.send('quit'),
 });

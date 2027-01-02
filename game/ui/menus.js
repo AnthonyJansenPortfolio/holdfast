@@ -7,6 +7,7 @@ import {BAGS,CARRY,lvCap,tierCap} from '../core/rules.js';
 import {history} from '../core/sim.js';
 import {startTour} from './tour.js';
 import {PCM,SIZES,desk,keys,native,unread,words} from './device.js';
+import {withPerf} from './perf.js';
 import {audio,sfx} from './sound.js';
 import {paintLand} from './art.js';
 import {turned} from './input.js';
@@ -137,7 +138,7 @@ export function menu(k){
   if(k==='settings')box.innerHTML=settingsPage();
   if(k==='saves'){const was=box.dataset.k===k&&box.querySelector('.saves'),y=was?was.scrollTop:0;box.innerHTML=savesPage();box.querySelector('.saves').scrollTop=y}
   if(k==='codes'){box.innerHTML=`<h2>Save codes</h2><p class="ver" id="xMsg">Copy a code to back up your kingdom, move it, or share it to talk about balance. To load one, paste it here.</p><textarea id="xCode" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a save code"></textarea><div class="r"><button class="go" data-m="copy" ${playing||hasSave()?'':'disabled'}>Copy my code</button><button data-m="paste">Load pasted code</button></div>${replaced()?'<button data-m="undo">Bring back the game I replaced</button>':''}<button data-m="${playing?'pause':'main'}">Back</button>`;
-    putMyCode('');const src=playing?JSON.stringify(G):rawSave();if(src)encode(src).then(c=>putMyCode(c))}
+    putMyCode('');const src=playing?JSON.stringify(G):rawSave();if(src)encode(withPerf(src)).then(c=>putMyCode(c))}
   if(k==='help')box.innerHTML=`<div class="r"><h2>How to play</h2>${G.tour&&playing?'':'<button data-m="tour" style="flex:none;background:var(--acc);color:#2b2100;border-color:var(--acc)">Take the tour</button>'}<button data-m="${playing?'pause':'main'}" style="flex:none">Back</button></div><div class="seg" style="grid-template-columns:repeat(${how().length},1fr)">${how().map((x,i)=>`<button data-m="how" data-v="${i}" class="${i===howAt?'on':''}">${x[0]}</button>`).join('')}</div><div class="how${how()[howAt][0]==='Keys'?' keys':''}">${how()[howAt][1].map(x=>`<div>${how()[howAt][0]==='Keys'?`<kbd>${x[0]}</kbd>`:ico(x[0])}<span>${x[1]}</span></div>`).join('')}</div>${how()[howAt][0]==='Keys'?'<button data-m="ctrl">Change keys</button>':hasSave()&&!(G.tour&&playing)?'<p class="ver">The tour uses a practice isle. Your game is kept as it is.</p>':''}`;
   if(k==='dest')box.innerHTML=destPage();
   if(k==='gov'||k==='lead')box.innerHTML=teamPage(k);

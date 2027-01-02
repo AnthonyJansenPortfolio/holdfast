@@ -7,7 +7,7 @@ import {armyOf} from '../core/rules.js';
 import {units} from '../core/fight.js';
 import {outOf} from '../core/advice.js';
 import {homeOf} from '../core/sim.js';
-import {DPR,FX,LM,LS,VH,VW,bar,campSprite,citySprite,crownSprite,cx,deco,drawArmy,fx,land,landSprite,nodeSprite,put,putFX,rockSprite,tag,treeSprite,villSprite} from './art.js';
+import {DPR,FX,LM,LS,VH,VW,WQ,bar,campSprite,citySprite,crownSprite,cx,deco,drawArmy,dashLine,drawDeco,drawWood,fx,land,landSprite,nodeSprite,put,putFX,tag,villSprite,woods} from './art.js';
 import {DOCK,PANEL,PCM} from './device.js';
 import {sfx} from './sound.js';
 import {tc} from './town.js';
@@ -56,10 +56,10 @@ export function drawMap(dt){
   const a=toW(-60,-60),b=toW(VW+60,VH+120),see=e=>e.x>a.x-80&&e.x<b.x+80&&e.y>a.y-40&&e.y<b.y+90;
   // March lines
   for(const m of G.armies){const e=m.st==='home'||m.st==='flee'?homeOf(m):m.st==='go'?find(m.tg):null;if(!e)continue;const foe=m.o&&m.st==='go'&&(m.tg.k==='city'&&!m.tg.id||e.o===0);
-    g.strokeStyle=foe?'#ff4a35':m.o?'rgba(255,255,255,.3)':'rgba(255,255,255,.85)';g.lineWidth=(m.o&&!foe?1.5:2.5)/Math.max(z,.6);g.setLineDash([9,8]);g.lineDashOffset=-G.t*24;g.beginPath();g.moveTo(m.x,m.y);g.lineTo(e.x,e.y);g.stroke()}
-  g.setLineDash([]);
+    dashLine(g,m.x,m.y,e.x,e.y,foe?'#ff4a35':m.o?'rgba(255,255,255,.3)':'rgba(255,255,255,.85)',(m.o&&!foe?1.5:2.5)/Math.max(z,.6),-G.t*24)}
   const L=[];
-  for(const d of deco)if(see(d))L.push([d.y,()=>put(g,d.k<3?treeSprite(d.k):rockSprite(),d.x,d.y)]);
+  if(z*DPR<=WQ*1.15){for(const o of woods)if(o.x<b.x+60&&o.x+o.w>a.x-20&&o.y<b.y+50&&o.y+o.h>a.y-20)L.push([o.base,()=>drawWood(g,o)])}
+  else for(const d of deco)if(see(d))L.push([d.y,()=>drawDeco(g,d)]);
   for(const n of G.nodes)if(!n.back&&see(n))L.push([n.y,()=>put(g,nodeSprite(n.r),n.x,n.y+12)]);
   for(const s of G.sites)if(!s.back&&see(s))L.push([s.y,()=>{const c=s.o<0?'#8b8f86':LORDS[s.o].c;put(g,s.k==='camp'?campSprite():s.b?landSprite(s.b,c):s.k==='vil'?villSprite(c):crownSprite(c),s.x,s.y+(s.k==='crown'?26:14))}]);
   for(const l of G.lords)if(l.alive&&see(l))L.push([l.y+20,()=>{put(g,citySprite(l.b.keep,LORDS[l.id].c),l.x,l.y+34,.95+l.b.keep*.02);if(shielded()){g.fillStyle='rgba(150,215,255,.16)';g.strokeStyle='rgba(200,238,255,.85)';g.lineWidth=2.5;g.beginPath();g.ellipse(l.x,l.y+8,88,74,0,0,TAU);g.fill();g.stroke()}}]);
