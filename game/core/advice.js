@@ -3,7 +3,7 @@ import {dist} from './base.js';
 import {G,me,sum} from './state.js';
 import {FOOT,HR,K,TK,TR,frozen,zero} from './data.js';
 import {REACH,byId,find,heroBy} from './crew.js';
-import {armyCap,carry,fill,gRate,hauls,heroOf,homeN,loadOf,pace} from './rules.js';
+import {armyCap,carry,fill,gRate,gs,hauls,heroOf,homeN,loadOf,mends,pace} from './rules.js';
 import {defOf,eff,power,shelling,units} from './fight.js';
 
 // ---------- Advice for the player ----------
@@ -11,19 +11,25 @@ import {defOf,eff,power,shelling,units} from './fight.js';
 export function predict(m,e,k,extra=0){
   const u={...m.u},v={...units(e,k)},n0=sum(u);sum(v);let hp=1;if(k==='city'&&v.t>=1){const f=Math.max(0,1-shelling(e,m)/Math.max(1,n0));for(const t of TK)u[t]*=f;if(f<.15)return{win:false,left:0,foe:1}}const full=sum(v);if(full<1)return{win:true,left:n0};
   const boost=1+extra/Math.max(1,power(e,k)); // other armies helping to defend
+  const ga=e.all&&e.gov,parts=m.n||1;let rage=0;
   for(let i=0;i<900;i++){
+    if(ga&&(rage+=.25*9*(1+gs(ga,'rage'))*parts**.2)>=100){rage=0;const n=sum(u),f=1-Math.min(1/parts,K.hit*eff(e,k,v,u,'army')**.75*(5+1.5*ga.sr)/defOf(m,'army')/Math.max(1,n));for(const t of TK)u[t]*=f} // it hits one army
     const d=K.hit*eff(m,'army',u,v,k)**.75*.25/defOf(e,k)/boost,q=K.hit*(eff(e,k,v,u,'army')*boost)**.75*.25/defOf(m,'army'),n=sum(u),w=sum(v);
     for(const t of TK){v[t]*=Math.max(0,1-d/w);u[t]*=Math.max(0,1-q/n)}
     const stop=k==='army'?full*.15:1;if(sum(v)<=stop)return{win:true,left:sum(u)};if(sum(u)<Math.max(1,n0*.15))return{win:false,left:0,foe:sum(v)/full};
   }
   return{win:false,left:sum(u),foe:sum(v)/full};
 }
+// A rival's city as you will find it: their armies come home when you march on it, and the Governor strikes too (all: see predict).
+// Until 0.29.2 the forecast counted only who was at home: it promised the owner an easy win over 157, and there were 1,800.
+export const backHome=e=>G.armies.filter(a=>a.o===e.id&&!(a.host&&a.st==='go')&&!a.dead).reduce((n,a)=>{for(const t of TK)n[t]+=(a.u[t]||0)+(a.lost&&a.lost[t]||0)*mends(e,a);return n},zero());
+function withHome(e){const b=backHome(e),tr={...e.tr};for(const t of TK)tr[t]=(tr[t]||0)+b[t];return{...e,tr,all:1}}
 // Who has to be beaten at a target: [entity, kind, extra power from helpers] or null.
 export function foeAt(tg){
   const e=find(tg);if(!e||tg.k==='pt')return null;
   if(tg.k==='node'){const a=G.armies.find(x=>x.st==='gather'&&x.tg.id===e.id&&x.o);return a?[a,'army',0]:null}
   if(tg.k==='site'){if(e.o===0)return null;return[e,'site',e.o<0?0:G.armies.filter(a=>a.st==='hold'&&a.o===e.o&&dist(a,e)<130).reduce((p,a)=>p+power(a,'army'),0)]}
-  if(tg.k==='city')return e.id?[e,'city',0]:null;
+  if(tg.k==='city')return e.id?[withHome(e),'city',0]:null;
   return e.o?[e,'army',0]:null;
 }
 export const freeHeroes=()=>me().heroes.filter(h=>!h.out);
@@ -134,6 +140,6 @@ export function eta(a){ // seconds until this army finishes what it is doing
 // Your armies already on their way to a target, or fighting there.
 export const joining=tg=>G.armies.filter(a=>!a.o&&a.tg&&a.tg.k===tg.k&&a.tg.id===tg.id&&(a.st==='go'||a.st==='gather')).reduce((n,a)=>n+sum(a.u),0);
 // Several armies treated as one, led by the strongest hero.
-export function whole(all){const u=zero();for(const x of all)for(const t of TK)u[t]+=x.u[t]||0;return{o:0,h:all[0].h,u}}
+export function whole(all){const u=zero();for(const x of all)for(const t of TK)u[t]+=x.u[t]||0;return{o:0,h:all[0].h,u,n:all.length}}
 // The fight at a target with these picks, counting your armies already on their way there.
 export function forecast(tg,ps,foe){const m=whole(ps),k=1+joining(tg)/sum(m.u);return{k,...predict({...m,u:Object.fromEntries(TK.map(t=>[t,m.u[t]*k]))},...foe)}}

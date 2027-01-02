@@ -55,7 +55,7 @@ function tickArmy(a,dt){
     if(foe){strike(a,'army',foe,'army',dt);return}
     const room=carry(a)-loadOf(a),h=heroOf(a);
     const q=Math.min(gRate(l,h,a.u)*dt,room,e.amt);
-    a.load[e.r]+=q;e.amt-=q;addXp(l,h,q*.05);
+    a.load[e.r]+=q;e.amt-=q;addXp(l,h,q*(h.k==='saca'?.1:.05));
     if(e.amt<=.5||(e.amt<40&&room<=q+.01)){e.back=G.t+50+R()*40}
     if(e.back||room<=q+.01)a.st='home';
     return;

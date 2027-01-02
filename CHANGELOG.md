@@ -4,6 +4,13 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `game/core/base.js` and `version.json` together, then add an entry here.
 
+## 0.29.2
+
+- **Cities can fall again.** Where rivals attack you together, they were back to full strength within seconds and equal to you behind their walls, so on Throne Isle on Legend nobody could take a city. Now each rival whose joint attack you beat is **shaken for 90 seconds**, and that city fights at half strength. The line at the top tells you which one and for how long: strike then.
+- **The march panel tells the truth about cities.** It counted only the troops at home and promised easy wins, while the rival's armies all came back before you arrived. It now counts them, and the strike of their Governor.
+- **You always see how to win.** The goal line says how this isle is won and which rival is weakest or shaken. Tap it to go there with your best army. Help shows the goal of the isle you are on too.
+- **Leaders who fall behind catch up.** They learn 12% faster for each level they are behind your best leader. Sacagawea learns twice as much from gathering. From level 20 on, every level costs the same instead of more and more. All of this goes for rivals too.
+
 ## 0.29.1
 
 - **Your defenders fight everyone at once.** A city or place only ever hit one of the armies attacking it, so three rivals together could take almost any city while two of them fought for nothing. Now all of them are hit. The same goes for rivals' cities when you send several leaders.

@@ -49,12 +49,15 @@ export const pace=(h,u)=>K.speed*(cold()?.75:1)*(1+gp(ownerOf(h),'zhen'))*(u&&u.
 export const heroOf=a=>a.o===BAND?RAIDER:G.lords[a.o].heroes.find(h=>h.k===a.h);
 const RAIDER={k:'raid',lv:1,xp:0,p:{},g:{},sr:0},NOBODY={id:BAND,alive:true,land:{},mat:{},b:{smithy:0,hosp:0,keep:1}};
 export const lordOf=a=>a.o===BAND?NOBODY:G.lords[a.o];
-export const xpNeed=lv=>Math.round(45*lv**1.5);
+// What a level costs. From level 20 on it stays the same: until 0.29.2 it kept growing, and on the last isle a level took about 20 minutes.
+export const xpNeed=lv=>Math.round(45*Math.min(20,lv)**1.5);
+// Leaders who are behind your best one learn faster, for each level they are behind. Without it whoever fights least never catches up: the owner's gatherer was 9 levels behind after 7 isles.
+export const CATCH=.12,catchUp=(l,h)=>l.heroes.includes(h)?CATCH*Math.max(0,Math.max(...l.heroes.map(x=>x.lv))-h.lv):0;
 export const tierCap=(isl=G.isl)=>Math.min(5,2+isl); // best gear tier and skill rank: 3 on the first island, 1 more on each after it. Better things already owned are kept
 export const CARRY=100,BAGS=4; // most of each material, and spare pieces of gear, that sail along or survive a defeat
 export const lvCap=(isl=G.isl)=>Math.min(30,10+5*isl); // 15 on the first island, 5 more on each after it. Heroes already above it keep their level
 export function addXp(l,h,v){if(l===NOBODY)return;if(l.gov&&h!==l.gov){addXp(l,l.gov,v*.3);v*=1+2*gp(l,'flor')+.08*gk(l,'teach')} // the Governor learns along with every leader
-  if(h.lv>=lvCap())return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1);while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(perksOf(h))[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else{const k=opt.perks&&perkPts(h)>0?perkTip(h):'';if(k)perkAll([h]);ui.toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this isle':'')+(k?`, and picked ${perksOf(h)[k][0]}`:perkPts(h)>0?'. Tap here to pick a perk':''),perkPts(h)>0?()=>ui.openPerks(h.k):null)}}if(h.lv>=lvCap())h.xp=0}
+  if(h.lv>=lvCap())return;h.xp+=v*(1+gs(h,'xp'))*(l.land.xp?1.25:1)*(1+catchUp(l,h));while(h.lv<lvCap()&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(l.id||G.auto){if(perkPts(h)>0){const k=Object.keys(perksOf(h))[Math.floor(R()*5)];h.p[k]=perk(h,k)+1}}else{const k=opt.perks&&perkPts(h)>0?perkTip(h):'';if(k)perkAll([h]);ui.toast(`${HR[h.k].n} reached level ${h.lv}`+(h.lv===lvCap()&&h.lv<30?', the highest on this isle':'')+(k?`, and picked ${perksOf(h)[k][0]}`:perkPts(h)>0?'. Tap here to pick a perk':''),perkPts(h)>0?()=>ui.openPerks(h.k):null)}}if(h.lv>=lvCap())h.xp=0}
 export const hauls=(k,t)=>TR[t].carry*(k==='wren'&&t==='a'?2:1),holds=(u,k)=>TK.reduce((n,t)=>n+(u[t]||0)*hauls(k,t),0),works=u=>TK.reduce((n,t)=>n+(u[t]||0)*TR[t].work,0);
 export const carry=a=>holds(a.u,a.h)*(a.h==='saca'?1.4:1)*(1+gp(lordOf(a),'tam')+.15*perk(heroOf(a),'gath')+gs(heroOf(a),'carry')),loadOf=a=>a.load.f+a.load.w+a.load.s;
 export const gRate=(l,h,u)=>(5+works(u)*.07)*(h.k==='saca'?1.5:h.k==='bram'?1+.4*(u.i||0)/(sum(u)||1):1)*(1+.02*h.lv)*(1+.15*perk(h,'gath')+gs(h,'gath'))*inc(l);

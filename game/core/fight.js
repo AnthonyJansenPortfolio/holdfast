@@ -1,5 +1,5 @@
 // Battles, sieges, and how a match ends.
-import {clamp,dist,fmt} from './base.js';
+import {clamp,clock,dist,fmt} from './base.js';
 import {G,id,me,opt,prac,sum} from './state.js';
 import {ui} from './hooks.js';
 import {BAND,BLESS,FOOT,HR,K,LORDS,TK,TR,TREB,dif,has,isFinal,perk,tw,wallMax,zero} from './data.js';
@@ -8,15 +8,18 @@ import {addXp,carry,gain,gk,gp,gs,heroOf,isGov,landHit,loadOf,lordOf,siteCap} fr
 
 // ---------- Fighting ----------
 const OPEN=1.8; // how much harder the High King is hit after a charge that missed
+// A rival whose joint attack you beat is shaken for SHOCK.len seconds: the city hits and holds only this well. Until 0.29.2 it was as strong as ever 15 seconds
+// later, with as many troops as you and behind walls, and nobody could take a city on the last isle on Legend.
+export const SHOCK={len:90,k:.5},shaken=l=>Math.max(0,(l.shock||0)-G.t),shock=(e,k)=>k==='city'&&e.shock>G.t?SHOCK.k:1;
 export const units=(e,k)=>k==='city'?{i:e.tr.i+e.mil,a:e.tr.a,c:e.tr.c,t:e.tr.t||0}:e.u;
 const kindOf=e=>e.b?'city':e.h?'army':'site';
 export function atkOf(e,k){
   const l=k==='city'?e:e.o>=0?lordOf(e):null;let m=l?1+.06*Math.max(0,l.b.smithy-1):1;
   const h=k==='army'?heroOf(e):k==='city'?e.gov:null;if(h)m*=(1+.03*(h.lv-1))*(1+.15*perk(h,'dmg'));if(k==='army'&&l)m*=(1+gp(l,'sunt')/2)*(l.id===0?1+.03*(G.stars||0)+(has(l,'final')?.1:0):1);
   if(l&&!l.id&&G.free)m*=BLESS;if(e.royal&&G.king)m*=G.king.f*G.king.rage; // the High King's men fight like a leader's
-  return m;
+  return m*shock(e,k);
 }
-export const defOf=(e,k)=>(e.royal&&G.king?G.king.def/(G.t<G.king.open?OPEN:1):1)*(k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(1+(isGov(e,'sunt')?.2:0)+.08*gk(e,'guard')):k==='site'&&e.k!=='camp'?1.15:1);
+export const defOf=(e,k)=>shock(e,k)*(e.royal&&G.king?G.king.def/(G.t<G.king.open?OPEN:1):1)*(k==='army'?1+gs(heroOf(e),'def'):k==='city'?(1+.08*e.b.walls)*(1+(isGov(e,'sunt')?.2:0)+.08*gk(e,'guard')):k==='site'&&e.k!=='camp'?1.15:1);
 const trebHit=(e,k,vk)=>k!=='army'||e.st==='hold'&&e.tg.k==='site'?TREB.guard:vk==='army'?TREB.field:TREB.siege;
 export const wallHit=(e,u=e.u)=>K.siege*(sum(u)+(TREB.wall-1)*u.t)*atkOf(e,'army')*(e.h==='deme'?1.5:1); // damage to walls a second
 export function eff(e,k,u,v,vk){ // troops u of e hitting troops v, who are an army, a site or a city (vk)
@@ -52,7 +55,7 @@ export const DEFEND={all:.2};
 export function sweep(e,k,near,dt,all=DEFEND.all){const q=near.length**(all-1);for(const x of near)strike(e,k,x,'army',dt*q)}
 // Trebuchets in a city fire at whoever marches on it, before they reach the walls. Until 0.29.1 a garrison of them was hardly better than any other.
 // Each one more adds less, or a city full of them could not be attacked: 50 fell about 26 in a second, 100 about 40, 400 about 90.
-const stones=(l,t)=>t**.6*TREB.stone*(1+.06*Math.max(0,l.b.smithy-1));
+const stones=(l,t)=>shock(l,'city')*t**.6*TREB.stone*(1+.06*Math.max(0,l.b.smithy-1));
 export function volley(l,near,dt){
   const t=Math.floor(l.tr.t||0);if(t<1||!near.length)return;const a=near.reduce((p,q)=>dist(q,l)<dist(p,l)?q:p);hurt(a,'army',stones(l,t)*dt,l,'city');
   if(G.t>(l.shot||0)){l.shot=G.t+.45;ui.fx({k:'stone',x0:l.x,y0:l.y-60,x:a.x+(G.t*37%24)-12,y:a.y-6,t:.7});if(!l.id||!a.o)ui.sfx('hit')}
@@ -87,7 +90,8 @@ function rout(b,src,sk){
   b.load={f:0,w:0,s:0};
   if(b.o===BAND){b.dead=true;if(sk==='army'&&!src.o)ui.toast(`${HR[src.h].n} wiped out the raiders`);return}
   if(!b.o)ui.toast(`${HR[b.h].n}'s army was beaten and is falling back`,b,1);
-  else if(mine(src,sk))ui.toast(`${sk==='army'?HR[src.h].n:sk==='city'?'Your city':src.n} beat ${LORDS[b.o].n}'s army`);
+  else if(mine(src,sk)){const l=G.lords[b.o],weak=b.host&&l.alive&&!tw('crown');if(weak)l.shock=G.t+SHOCK.len;
+    ui.toast(`${sk==='army'?HR[src.h].n:sk==='city'?'Your city':src.n} beat ${LORDS[b.o].n}'s army${weak?`. ${LORDS[b.o].n}'s city is shaken for ${clock(SHOCK.len)}: strike now!`:''}`,weak?l:undefined)}
 }
 export const sum3=x=>x.f+x.w+x.s;
 export function siteFalls(a,s){

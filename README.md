@@ -166,6 +166,8 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - His men fight with `f` of the player's best leader and shrug off `def` (both in `KING`), so levels and gear gained by farming do not make him trivial. What decides it is dodging: on Legend an army like the owner's wins about 1 in 10 without and 10 in 10 with it, in about 10 minutes.
 - `node tools/king.js [difficulty] [fights] [army]` plays it in seconds, without a browser. Run it after any change to fighting, leaders or `KING`, and keep `diffText` in step with `hit`.
 - Since 0.29.1 every city and place hits all its attackers (`sweep`, `DEFEND`), he harder than others. Changing `DEFEND.all` changes what joint attacks are worth on both sides: keep the forecast honest.
+- Since 0.29.2 a rival whose joint attack the player beats is shaken (`SHOCK`, `shaken` in `game/core/fight.js`): the city fights at half strength for 90 seconds. Rivals have as many troops as the player on Legend and bring them all home, so without it no city could be taken there. After any change to sieges, rivals coming home or recovery, check both sides: that the player's city holds, and that a rival's city can still fall.
+- The forecast for a city counts the armies that would come home and the Governor's strike (`backHome`, `withHome` in `game/core/advice.js`). When testing attacks by hand, send the armies through `together`, as the March button does: one by one they always lose.
 
 ## The old name
 

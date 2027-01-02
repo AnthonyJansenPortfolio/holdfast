@@ -65,7 +65,9 @@ export function bindTo(c){
   binding=null;const o=setKey(k,c);bindSay=`${KEYS[k].t} is now ${esc(keyOf(k))}.${o?` ${KEYS[o].t} moved to ${esc(keyOf(o))}.`:''}`;menu('ctrl');
 }
 const MOUSE=['Orders',[['k','Click a leader, then right-click a target to send them. Hold Shift to pick several. If the fight looks lost, you are asked first.'],['x','Or click a target. They take just enough troops to win safely. Full in the panel, or Shift and a right-click, sends all they can lead.'],['m','Point at anything to see what it is and how a fight there would go. Right-click the ground to move an army, or your city to call it home.'],['h','The builders and the Barracks on the left work from the map too.']]];
-const how=()=>[...(PCM?[MOUSE,...HOW.slice(1)]:HOW),...(keys?[['Keys',keyRows()]]:[])];
+// The page about winning starts with how this isle is won, not the first one.
+const winCard=()=>playing?[['k',`${isleName(G.tw)}: ${winBy(G.tw)[0].toLowerCase()+winBy(G.tw).slice(1)}${G.tw.some(k=>TW[k].win.includes('Crown Keep for'))?' once its gates open':''}.`],...HOW[5][1].slice(1)]:HOW[5][1];
+const how=()=>[...(PCM?[MOUSE,...HOW.slice(1,5)]:HOW.slice(0,5)),['Winning',winCard()],...(keys?[['Keys',keyRows()]]:[])];
 let howAt=0;
 // The two pages before an island: a Governor, then four leaders. to: what happens after, 'new', 'sail', 'retry' or 'now' (a save from before 0.14.0).
 export let team=null,dest=null; // dest: where to sail, {tw, diff}
