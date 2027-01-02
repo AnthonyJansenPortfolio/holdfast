@@ -6,7 +6,7 @@ import {G,id,me,sum} from './state.js';
 import {ui} from './hooks.js';
 import {BAND,THRONE,TK,TR,zero} from './data.js';
 import {crownOf} from './crew.js';
-import {atkOf,cityFalls,defOf,hurt,sack,strike,units,wallHit} from './fight.js';
+import {atkOf,cityFalls,defOf,hurt,sack,strike,sweep,units,wallHit} from './fight.js';
 
 // RIDE: seconds until he rides, whatever still stands. MARK: seconds between the warning on the ground and the charge. R0: how wide the charge is.
 // STAND: seconds his last stand may take before he rides at the city again, so that nobody can sit it out.
@@ -54,7 +54,7 @@ export function tickKing(a,dt,move){
   if(K.act===3){if(move(a,s.x,s.y+30,14,dt))stand(a);return}
   if(a.st==='hold'){if(G.t>a.wait){a.st='go';ui.toast('The High King rides at your city again!',a,1)}}
   const near=G.armies.filter(x=>!x.o&&!x.dead&&x.st!=='flee'&&dist(x,a)<(x.st==='home'?60:115));
-  if(near.length){sweep(a,'army',near,dt);return}
+  if(near.length){sweep(a,'army',near,dt,.65);return}
   if(a.st==='home'){if(move(a,s.x,s.y+40,14,dt)){a.st='hold';a.wait=G.t+45}return}
   if(a.st!=='go'||!move(a,c.x,c.y,76,dt))return;
   if(G.t-c.ht>20)ui.toast('The High King is at your city!',c,1);
@@ -62,8 +62,6 @@ export function tickKing(a,dt,move){
   else{c.hit=a.id;c.hk='army';c.ht=G.t;c.wall-=wallHit(a)*.5*dt;if(c.wall<=0)(G.sacks||0)<KSACK()?sack(a,c):cityFalls(a,c)}
 }
 const KSACK=()=>G.diff>3?1:2;
-// Several armies at once do not share his blows: each takes most of them.
-function sweep(e,k,near,dt){const q=near.length**-.35;for(const x of near)strike(e,k,x,'army',dt*q)}
 function charge(at){
   const K=G.king,D=KING[G.diff],m=K.mark;
   if(m){if(G.t<m.t)return;K.mark=null;K.next=G.t+D.gap*(K.act===3?.75:1);let n=0;
@@ -84,6 +82,5 @@ export function king(dt){
   if(!K.up)return;
   K.rage=Math.min(1.6,K.rage+.004*dt);
   if(G.t>K.t+STAND){G.crownAt=1e9;K.up=0;K.mark=null;return ride()}
-  const near=G.armies.filter(x=>!x.o&&!x.dead&&x.st==='go'&&x.tg.k==='site'&&x.tg.id===s.id&&dist(x,s)<100);if(near.length>1)sweep(s,'site',near.filter(x=>x.id!==s.hit),dt);
   charge(s);
 }

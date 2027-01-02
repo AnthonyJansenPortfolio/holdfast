@@ -1,6 +1,6 @@
 # The PC version: where it stands and what is next
 
-Written on December 30, 2026, and last updated at version 0.29.0. Work in a copy of this repo on the owner's PC.
+Written on December 30, 2026, and last updated at version 0.29.1. Work in a copy of this repo on the owner's PC.
 How the computer layout works in code: "The computer layout" in `README.md`. Update this file as things get done.
 
 ## What the owner wants
@@ -80,6 +80,7 @@ How the computer layout works in code: "The computer layout" in `README.md`. Upd
 - The owner won Throne Isle on Legend and called the end anticlimactic: 20 quiet minutes, 136 camps, then everyone at once. Now the High King's fight, see "The High King" in `README.md`.
 - Not checked: how hard it feels to a person. `tools/king.js` plays it with perfect dodging or none at all. Ask for a save code.
 - Also from the owner: hunting armies on the road cost nothing, and that won every match. Armies now hit back on the move, and rivals help each other's armies (`rescue`), learn from losses (`l.hunt`) and come home when you march on a city.
+- 0.29.1: the owner then lost on Legend at minute 15, before the High King, to 893 allied troops against 573, because the city hit one army at a time. With 720 at home it now holds, before it never did. The High King himself has not been played by a person yet. Trebuchets at home were hardly better than soldiers, so now they shoot at who comes (`volley`, `TREB.stone`).
 
 ## Next
 

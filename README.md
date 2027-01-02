@@ -165,7 +165,7 @@ It can change while playing, when the window changes size. Phones and tablets ne
 - `game/core/king.js`, called by `step` on the last isle once all three rivals are out. `G.king` is its state: `act` 1 banners, 2 riding, 3 last stand.
 - His men fight with `f` of the player's best leader and shrug off `def` (both in `KING`), so levels and gear gained by farming do not make him trivial. What decides it is dodging: on Legend an army like the owner's wins about 1 in 10 without and 10 in 10 with it, in about 10 minutes.
 - `node tools/king.js [difficulty] [fights] [army]` plays it in seconds, without a browser. Run it after any change to fighting, leaders or `KING`, and keep `diffText` in step with `hit`.
-- Elsewhere a place hits back at only one attacker at a time. He hits all of them (`sweep`).
+- Since 0.29.1 every city and place hits all its attackers (`sweep`, `DEFEND`), he harder than others. Changing `DEFEND.all` changes what joint attacks are worth on both sides: keep the forecast honest.
 
 ## The old name
 

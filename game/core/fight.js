@@ -1,5 +1,5 @@
 // Battles, sieges, and how a match ends.
-import {clamp,fmt} from './base.js';
+import {clamp,dist,fmt} from './base.js';
 import {G,id,me,opt,prac,sum} from './state.js';
 import {ui} from './hooks.js';
 import {BAND,BLESS,FOOT,HR,K,LORDS,TK,TR,TREB,dif,has,isFinal,perk,tw,wallMax,zero} from './data.js';
@@ -45,6 +45,20 @@ export function strike(a,ak,b,bk,dt){
   }
   hurt(b,bk,d,a,ak);
 }
+// Several armies at one city or place are all hit at once. The blows are divided, but together they are more: n armies take n to the power ALL
+// times what one would. Until 0.29.1 only one of them was hit, so the others fought for nothing: three rivals together took any city.
+// At .2 the forecast, which counts them as one army, stays true. At .4 it promised wins that were lost.
+export const DEFEND={all:.2};
+export function sweep(e,k,near,dt,all=DEFEND.all){const q=near.length**(all-1);for(const x of near)strike(e,k,x,'army',dt*q)}
+// Trebuchets in a city fire at whoever marches on it, before they reach the walls. Until 0.29.1 a garrison of them was hardly better than any other.
+// Each one more adds less, or a city full of them could not be attacked: 50 fell about 26 in a second, 100 about 40, 400 about 90.
+const stones=(l,t)=>t**.6*TREB.stone*(1+.06*Math.max(0,l.b.smithy-1));
+export function volley(l,near,dt){
+  const t=Math.floor(l.tr.t||0);if(t<1||!near.length)return;const a=near.reduce((p,q)=>dist(q,l)<dist(p,l)?q:p);hurt(a,'army',stones(l,t)*dt,l,'city');
+  if(G.t>(l.shot||0)){l.shot=G.t+.45;ui.fx({k:'stone',x0:l.x,y0:l.y-60,x:a.x+(G.t*37%24)-12,y:a.y-6,t:.7});if(!l.id||!a.o)ui.sfx('hit')}
+}
+// What that costs an army that marches there, for the forecast. 1.35: several armies don't arrive at once, which costs them more (measured).
+export const shelling=(l,m)=>stones(l,Math.floor(l.tr.t||0))*(TREB.range-76)/K.speed*1.35/defOf(m,'army');
 export function hurt(b,k,d,src,sk){
   if(b.safe)return; // the High King on his way back to the throne
   d/=defOf(b,k);if(b.sh>0)d*=.5;

@@ -4,12 +4,12 @@ import {G,me,sum} from './state.js';
 import {FOOT,HR,K,TK,TR,frozen,zero} from './data.js';
 import {REACH,byId,find,heroBy} from './crew.js';
 import {armyCap,carry,fill,gRate,hauls,heroOf,homeN,loadOf,pace} from './rules.js';
-import {defOf,eff,power,units} from './fight.js';
+import {defOf,eff,power,shelling,units} from './fight.js';
 
 // ---------- Advice for the player ----------
 // Plays a fight forward without skills. Returns whether you win and how many troops are left.
 export function predict(m,e,k,extra=0){
-  const u={...m.u},v={...units(e,k)},n0=sum(u);sum(v);let hp=1;const full=sum(v);if(full<1)return{win:true,left:n0};
+  const u={...m.u},v={...units(e,k)},n0=sum(u);sum(v);let hp=1;if(k==='city'&&v.t>=1){const f=Math.max(0,1-shelling(e,m)/Math.max(1,n0));for(const t of TK)u[t]*=f;if(f<.15)return{win:false,left:0,foe:1}}const full=sum(v);if(full<1)return{win:true,left:n0};
   const boost=1+extra/Math.max(1,power(e,k)); // other armies helping to defend
   for(let i=0;i<900;i++){
     const d=K.hit*eff(m,'army',u,v,k)**.75*.25/defOf(e,k)/boost,q=K.hit*(eff(e,k,v,u,'army')*boost)**.75*.25/defOf(m,'army'),n=sum(u),w=sum(v);

@@ -4,6 +4,12 @@ The game was called Holdfast until 0.16.0.
 
 Bump `VERSION` in `game/core/base.js` and `version.json` together, then add an entry here.
 
+## 0.29.1
+
+- **Your defenders fight everyone at once.** A city or place only ever hit one of the armies attacking it, so three rivals together could take almost any city while two of them fought for nothing. Now all of them are hit. The same goes for rivals' cities when you send several leaders.
+- **Trebuchets guard your city.** Those at home now fire at armies on their way to you, before they reach the walls. For the same training time they are worth at least as much as other troops there, and each one more adds a little less. Rivals' trebuchets do the same to you, and the march panel counts it.
+- **A warning before a joint attack.** On isles where your rivals are allies you hear a minute before they march about how many troops are coming, and how many you have.
+
 ## 0.29.0
 
 - **The High King fights back.** Taking the third city on Throne Isle wakes him, and the end is now a fight in three acts:

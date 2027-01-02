@@ -98,7 +98,8 @@ export function drawMini(){
 export function drawFX(g,dt,z){
   putFX(FX.filter(f=>(f.t-=dt)>0));
   for(const f of FX){if(!!f.town!==(view==='town'))continue;const q=f.t/f.m;g.globalAlpha=Math.min(1,q*2);
-    if(f.k==='hit'){g.strokeStyle='#fff6c8';g.lineWidth=2.5;const r=5+9*(1-q);g.beginPath();for(let i=0;i<5;i++){const t=i*TAU/5+f.x;g.moveTo(f.x+Math.cos(t)*r*.4,f.y+Math.sin(t)*r*.4);g.lineTo(f.x+Math.cos(t)*r,f.y+Math.sin(t)*r)}g.stroke()}
+    if(f.k==='stone'){const p=1-q,x=f.x0+(f.x-f.x0)*p,y=f.y0+(f.y-f.y0)*p-Math.sin(p*Math.PI)*70;g.globalAlpha=1;g.fillStyle='#4d555b';g.beginPath();g.ellipse(x,y,5,5,0,0,TAU);g.fill();g.fillStyle='#aab6bd';g.beginPath();g.ellipse(x-1.3,y-1.5,2.4,2.4,0,0,TAU);g.fill()}
+    else if(f.k==='hit'){g.strokeStyle='#fff6c8';g.lineWidth=2.5;const r=5+9*(1-q);g.beginPath();for(let i=0;i<5;i++){const t=i*TAU/5+f.x;g.moveTo(f.x+Math.cos(t)*r*.4,f.y+Math.sin(t)*r*.4);g.lineTo(f.x+Math.cos(t)*r,f.y+Math.sin(t)*r)}g.stroke()}
     else{g.font=`800 ${15/Math.max(z,.6)}px 'Alegreya Sans',sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#14302c';g.fillStyle=f.c;const y=f.y-22*(1-q)-20;g.strokeText(f.s,f.x,y);g.fillText(f.s,f.x,y)}
     g.globalAlpha=1}
 }

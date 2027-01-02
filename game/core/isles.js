@@ -4,7 +4,7 @@ import {G,id,me,resting,sum} from './state.js';
 import {ui} from './hooks.js';
 import {BAND,FOOT,HOST,HR,SHIELD,THRONE,TK,dif,frost,has,isFinal,shielded,tw,zero} from './data.js';
 import {find} from './crew.js';
-import {armyOf,fill,heroOf,send} from './rules.js';
+import {armyCap,armyOf,fill,heroOf,send,troopsAll} from './rules.js';
 import {power} from './fight.js';
 import {inFight,predict} from './advice.js';
 import {together} from './rivals.js';
@@ -29,6 +29,9 @@ export function island(dt){
   if(f){if(f.on&&!G.ice){G.ice=1;ui.toast('Winter is here. Farms stop and every soldier eats',null,1)}else if(!f.on&&G.ice){G.ice=0;ui.toast('The snow melts. Your farms are back')}
     else if(!f.on&&f.left<=60&&f.left+dt>60)ui.toast('Winter comes in a minute. Fill your stores with food',null,1)}
   if(resting())return;
+  if(tw('league')&&G.t>=G.hostT-60&&G.t-dt<G.hostT-60){ // in time to come home and train
+    const n=G.lords.reduce((s,l)=>{const h=l.id&&l.alive&&[...l.heroes].sort((a,b)=>b.lv-a.lv)[0];return h?s+Math.min(troopsAll(l)*hostPart(),armyCap(l,h)):s},0);
+    if(n>=12)ui.toast(`The League marches in a minute, with about ${fmt(n)} troops. You have ${fmt(troopsAll(me()))}: bring them home and train more`,me(),1)}
   if(tw('league')&&G.t>=G.hostT){G.hostT+=HOST;march()}
   if(tw('bandit')){
     const s=G.sites.find(s=>s.k==='crown');
@@ -41,8 +44,9 @@ export function island(dt){
 // Defenders of the outlaw stronghold: more every minute, 3% fewer for each camp you beat.
 export const holdOut=()=>isFinal()?THRONE(G.diff)+12*G.t/60:(800+16*G.t/60)*(1+.25*(G.isl-1))*Math.max(dif().firm,.97**G.st.camps);
 // The League: every rival sends part of their troops, more each time, timed to arrive together.
+const hostPart=()=>Math.min(.55,.26+.015*G.diff+.03*(G.hosts||0))*(G.tw.length>1?.8:1);
 export function march(tg={k:'city',id:0},part=0){
-  const out=[];if(!part){part=Math.min(.55,.26+.015*G.diff+.03*(G.hosts||0))*(G.tw.length>1?.8:1);G.hosts=(G.hosts||0)+1}
+  const out=[];if(!part){part=hostPart();G.hosts=(G.hosts||0)+1}
   for(const l of G.lords){const h=l.id&&l.alive&&[...l.heroes].filter(h=>!h.out).sort((a,b)=>b.lv-a.lv)[0],n=sum(l.tr)*part;if(!h||n<12)continue; // one big army each: many small ones at once would be too strong for any city
     const a=send(l,h.k,fill(l,n),{...tg});if(a){a.host=1;out.push(a)}}
   if(!out.length)return;together(out);

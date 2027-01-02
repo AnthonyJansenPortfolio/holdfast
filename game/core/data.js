@@ -33,9 +33,9 @@ export const ico=k=>ART[k]?`<svg class="i c" viewBox="0 0 24 24" aria-hidden="tr
 // Troops. Each type beats one other: infantry > cavalry > archers > infantry.
 // carry: how much each one hauls. work: how fast it gathers. time: how long training takes, against infantry.
 export const TR={i:{n:'Infantry',beats:'c',cost:{f:10,w:6},carry:5,work:1.3,d:'Strong against cavalry. The fastest gatherers.'},a:{n:'Archers',beats:'i',cost:{f:8,w:10},carry:4,work:1,d:'Strong against infantry. Carry little.'},c:{n:'Cavalry',beats:'a',cost:{f:14,s:7},carry:7,work:.7,d:'Strong against archers. Carry the most, but gather slowly.'},
- t:{n:'Trebuchets',beats:'',cost:{w:22,s:16},carry:2,work:.3,time:2,at:4,d:'Break walls 5 times faster and guard a city or outpost well. Slow, and weak in the open.'}};
+ t:{n:'Trebuchets',beats:'',cost:{w:22,s:16},carry:2,work:.3,time:2,at:4,d:'Break walls 5 times faster. At home they fire at attackers on their way to your walls. Slow, and weak in the open.'}};
 export const TK=['i','a','c','t'],FOOT=['i','a','c']; // FOOT: everyone but the trebuchets
-export const TREB={wall:5,guard:1.6,siege:1.2,field:.5,pace:.75}; // trebuchets: damage to walls, then to troops when guarding, attacking a place and in the open, and march speed
+export const TREB={wall:5,guard:1.6,siege:1.2,field:.5,pace:.75,range:340,stone:2.5}; // range and stone: how far those at home shoot, and how hard (volley). The rest: trebuchets: damage to walls, then to troops when guarding, attacking a place and in the open, and march speed
 export const zero=()=>({i:0,a:0,c:0,t:0});
 // Buildings: base cost, base seconds, how many you may have (max) and the Keep level that allows them (at).
 // The Keep and Walls have fixed places; everything else goes on a plot.

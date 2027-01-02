@@ -2,10 +2,10 @@
 import {R,clamp,dist,fmt} from './base.js';
 import {G,crewOf,me,resting,sum} from './state.js';
 import {ui} from './hooks.js';
-import {BAND,BL,FOOT,GOALS,HR,LAND,LORDS,RES,SHIELD,TK,TR,cold,dif,frozen,isFinal,race,shieldFor,shielded,tw,wallMax,zero} from './data.js';
+import {BAND,BL,FOOT,GOALS,HR,LAND,LORDS,RES,SHIELD,TK,TR,TREB,cold,dif,frozen,isFinal,race,shieldFor,shielded,tw,wallMax,zero} from './data.js';
 import {REACH,byId,crownNeed,find,sealed,tally} from './crew.js';
 import {addXp,armyOf,at,carry,fallen,gRate,gain,gk,gp,heroOf,isGov,loadOf,lordOf,mends,milMax,pace,post,rate,troopRoom,troopsAll} from './rules.js';
-import {cityFalls,end,sack,siteFalls,strike,sum3,units,wallHit} from './fight.js';
+import {cityFalls,end,sack,siteFalls,strike,sum3,sweep,units,volley,wallHit} from './fight.js';
 import {think} from './rivals.js';
 import {island,pact,raid} from './isles.js';
 import {king,tickKing} from './king.js';
@@ -88,6 +88,8 @@ function tickArmy(a,dt){
   }
 }
 export function attacker(e){if(e.hk!=='army')return null;const a=byId(G.armies,e.hit);return a&&a.st!=='flee'&&a.st!=='home'&&dist(a,e)<130?a:null}
+// Everyone who is attacking this city or place right now.
+function besiegers(e,k){const a=attacker(e),near=G.armies.filter(x=>!x.dead&&x.st==='go'&&x.o!==(k==='city'?e.id:e.o)&&x.tg.k===k&&x.tg.id===e.id&&dist(x,e)<REACH[k]+12);if(a&&!near.includes(a))near.push(a);return near}
 export function step(dt){
   if(G.over)return;G.t+=dt;
   for(const l of G.lords){
@@ -103,10 +105,11 @@ export function step(dt){
     if(l.b.hall)for(const h of l.heroes)if(!h.out)addXp(l,h,.07*l.b.hall*dt);
     if(l.tq){l.tq.p+=dt*(1+.2*(l.b.barracks-1))*.9*(1+2*gp(l,'sunt')+.08*gk(l,'drill'))*(l.tq.k==='t'&&isGov(l,'arch')?2:1)/(TR[l.tq.k].time||1);while(l.tq&&l.tq.p>=1){l.tq.p--;l.tr[l.tq.k]=(l.tr[l.tq.k]||0)+1;if(!l.id)G.st.trained++;if(--l.tq.n<=0)l.tq=null}}
     if(cold()&&l.res.f<=0&&rate(l,'f')<0){const f=1-.003*dt;for(const u of [l.tr,...armyOf(l).map(a=>a.u)])for(const t of TK)u[t]=(u[t]||0)*f;if(!l.id&&!(G.t<l.hungry)){l.hungry=G.t+30;ui.toast('No food left! Your troops are deserting',null,1)}}
+    if(l.tr.t>=1)volley(l,G.armies.filter(a=>!a.dead&&!a.safe&&a.o!==l.id&&a.st==='go'&&a.tg.k==='city'&&a.tg.id===l.id&&!(shielded()&&a.o!==BAND)&&dist(a,l)<TREB.range&&dist(a,l)>REACH.city+4),dt);
     const calm=G.t-l.ht>8;
     if(calm&&l.fell){sum(l.tr);for(const t of TK)l.tr[t]+=l.fell[t];l.fell=null}
     if(calm){l.mil=Math.min(milMax(l),l.mil+.5*dt);l.wall=Math.min(wallMax(l.b.walls),l.wall+6*dt)}
-    else{const e=attacker(l);if(e&&sum(units(l,'city'))>=1&&G.t-l.ht<.6)strike(l,'city',e,'army',dt)}
+    else{const near=G.t-l.ht<.6?besiegers(l,'city'):[];if(near.length&&sum(units(l,'city'))>=1)sweep(l,'city',near,dt)}
     if((l.id?!resting():G.auto)&&(l.th-=dt)<=0){l.th=(l.id?1.5:+G.auto||1.5)*(1+R()*.7);think(l)}
     if(G.over)return;
   }
@@ -116,7 +119,7 @@ export function step(dt){
     if(G.king&&s.k==='camp'&&s.back){s.back=G.t+70;continue} // nothing to farm while the High King is out
     if(s.back){if(G.t>s.back){s.back=0;s.lv=Math.max(s.lv,Math.min(12,1+Math.floor(G.t/240),s.lv+1));const n=s.cap=12+s.lv*14;s.u={i:n*.4,a:n*.3,c:n*.3};s.x=s.ox+(R()-.5)*50;s.y=s.oy+(R()-.5)*50}continue}
     if(G.t-s.ht>8){const n=sum(s.u)-(s.g?sum(s.g):0);if(n<s.cap){const q=(s.o>=0?2:.5)*dt/3;for(const t of FOOT)s.u[t]+=q}}
-    else{const e=attacker(s);if(e&&G.t-s.ht<.6)strike(s,'site',e,'army',dt)}
+    else{const near=G.t-s.ht<.6?besiegers(s,'site'):[];if(near.length)sweep(s,'site',near,dt,s.royal&&s.k==='crown'?.65:undefined)}
   }
   for(const n of G.nodes)if(n.back&&G.t>n.back){n.back=0;n.amt=Math.round(n.max*(1+Math.min(5,G.t/900)))}
   for(const a of [...G.armies]){if(G.over)return;if(!a.dead&&lordOf(a).alive)tickArmy(a,dt)}
